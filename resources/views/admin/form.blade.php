@@ -1,0 +1,79 @@
+@extends('layouts.admin', ['title' => ($item->exists ? 'Ubah ' : 'Tambah ') . $r['singular']])
+
+@section('content')
+<div class="admin-head">
+  <div>
+    <a class="back" href="{{ route('admin.index', $resource) }}">← Kembali ke daftar {{ strtolower($r['label']) }}</a>
+    <h1>{{ $item->exists ? 'Ubah' : 'Tambah' }} {{ $r['singular'] }}</h1>
+  </div>
+</div>
+
+<form class="panel admin-form" method="POST" enctype="multipart/form-data"
+      action="{{ $item->exists ? route('admin.update', [$resource, $item->id]) : route('admin.store', $resource) }}">
+  @csrf
+  @if ($item->exists) @method('PUT') @endif
+
+  @if ($errors->any())
+    <div class="alert" role="alert">Periksa lagi isian yang ditandai merah.</div>
+  @endif
+
+  @foreach ($r['fields'] as $name => $f)
+    @php
+      $raw = $item->{$name};
+      $nilai = match ($f['type']) {
+          'tags' => old($name, is_array($raw) ? implode(', ', $raw) : ''),
+          'paragraphs' => old($name, is_array($raw) ? implode("\n\n", $raw) : ''),
+          'date' => old($name, $raw instanceof \Carbon\CarbonInterface ? $raw->format('Y-m-d') : $raw),
+          'select' => old($name, is_bool($raw) ? (int) $raw : $raw),
+          'image' => null,
+          default => old($name, $raw),
+      };
+      $wajib = in_array('required', $f['rules'] ?? [], true);
+      $err = $errors->first($name);
+    @endphp
+    <div class="f-row">
+      <label for="f-{{ $name }}">{{ $f['label'] }} @if ($wajib)<span class="req" aria-hidden="true">*</span>@endif</label>
+
+      @switch ($f['type'])
+        @case('textarea')
+        @case('paragraphs')
+          <textarea id="f-{{ $name }}" name="{{ $name }}" rows="{{ $f['rows'] ?? 4 }}" @required($wajib) @if($err) aria-invalid="true" @endif>{{ $nilai }}</textarea>
+          @break
+        @case('select')
+          <select id="f-{{ $name }}" name="{{ $name }}" @required($wajib) @if($err) aria-invalid="true" @endif>
+            <option value="">Pilih {{ strtolower($f['label']) }}</option>
+            @foreach ($f['options'] as $val => $teks)
+              <option value="{{ $val }}" @selected((string) $nilai === (string) $val)>{{ $teks }}</option>
+            @endforeach
+          </select>
+          @break
+        @case('image')
+          @if ($item->exists && $item->gambarUrl())
+            <div class="f-preview">
+              <img src="{{ $item->gambarUrl() }}" alt="Gambar saat ini">
+              <label class="f-check"><input type="checkbox" name="hapus_{{ $name }}" value="1"> Hapus gambar ini</label>
+            </div>
+          @endif
+          <input id="f-{{ $name }}" type="file" name="{{ $name }}" accept="image/jpeg,image/png,image/webp" @if($err) aria-invalid="true" @endif>
+          @break
+        @default
+          <input id="f-{{ $name }}" name="{{ $name }}" value="{{ $nilai }}"
+                 type="{{ ['date' => 'date', 'number' => 'number'][$f['type']] ?? 'text' }}"
+                 @if (!empty($f['placeholder'])) placeholder="{{ $f['placeholder'] }}" @endif
+                 @if (!empty($f['datalist'])) list="dl-{{ $name }}" @endif
+                 @required($wajib) @if($err) aria-invalid="true" @endif>
+          @if (!empty($f['datalist']))
+            <datalist id="dl-{{ $name }}">@foreach ($datalist[$name] ?? [] as $o)<option value="{{ $o }}">@endforeach</datalist>
+          @endif
+      @endswitch
+
+      @if ($err)<p class="f-err">{{ $err }}</p>@elseif (!empty($f['help']))<p class="f-help">{{ $f['help'] }}</p>@endif
+    </div>
+  @endforeach
+
+  <div class="btns">
+    <button class="btn btn-blue" type="submit">Simpan</button>
+    <a class="btn btn-ghost" href="{{ route('admin.index', $resource) }}">Batal</a>
+  </div>
+</form>
+@endsection

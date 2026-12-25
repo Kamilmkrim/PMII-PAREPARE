@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Admin;
+
+use App\Models\Agenda;
+use App\Models\Artikel;
+use App\Models\Buku;
+use App\Models\Galeri;
+use App\Models\HeroSlide;
+use App\Models\Kader;
+use App\Models\Pengurus;
+
+/**
+ * Definisi setiap jenis data yang dikelola di panel admin.
+ *
+ * Jenis field: text, textarea, date, number, select, image,
+ * tags (dipisah koma, disimpan sebagai array), paragraphs (dipisah baris kosong, disimpan sebagai array).
+ */
+class Resources
+{
+    public static function all(): array
+    {
+        $ilustrasi = ['crowd' => 'Kerumunan', 'class' => 'Ruang kelas', 'outdoor' => 'Luar ruang', 'portrait' => 'Potret'];
+        $gambar = ['type' => 'image', 'label' => 'Foto', 'help' => 'JPG, PNG, atau WEBP, maksimal 2 MB. Bila kosong, dipakai ilustrasi.'];
+        $foto = ['type' => 'select', 'label' => 'Ilustrasi cadangan', 'options' => $ilustrasi, 'rules' => ['required']];
+        $list = fn (string $key) => array_combine(config("organisasi.$key"), config("organisasi.$key"));
+
+        return [
+            'slide' => [
+                'model' => HeroSlide::class,
+                'label' => 'Slide Hero',
+                'singular' => 'slide',
+                'order' => ['urutan', 'asc'],
+                'search' => ['judul', 'kredit'],
+                'columns' => ['judul' => 'Judul', 'urutan' => 'Urutan', 'aktif' => 'Aktif', 'kredit' => 'Kredit foto'],
+                'public' => fn ($m) => route('beranda'),
+                'fields' => [
+                    'judul' => ['type' => 'text', 'label' => 'Judul slide', 'help' => 'Tampil kecil di pojok hero, misalnya: Aksi, Kajian, Forum.', 'rules' => ['required', 'string', 'max:60']],
+                    'gambar' => ['type' => 'image', 'label' => 'Foto', 'max' => 4096, 'help' => 'Foto mendatar, disarankan 1920×1080 px. JPG, PNG, atau WEBP, maksimal 4 MB. Slide tanpa foto tidak ditampilkan.'],
+                    'kredit' => ['type' => 'text', 'label' => 'Kredit foto', 'placeholder' => 'Foto: Nama / Sumber', 'rules' => ['nullable', 'string', 'max:120']],
+                    'urutan' => ['type' => 'number', 'label' => 'Urutan', 'rules' => ['required', 'integer', 'min:0', 'max:999']],
+                    'aktif' => ['type' => 'select', 'label' => 'Tampilkan', 'options' => ['1' => 'Ya', '0' => 'Tidak'], 'rules' => ['required']],
+                ],
+            ],
+            'artikel' => [
+                'model' => Artikel::class,
+                'label' => 'Artikel',
+                'singular' => 'artikel',
+                'order' => ['tanggal', 'desc'],
+                'search' => ['judul', 'penulis'],
+                'columns' => ['judul' => 'Judul', 'kategori' => 'Kategori', 'penulis' => 'Penulis', 'tanggal' => 'Tanggal'],
+                'public' => fn ($m) => route('blog.show', $m),
+                'fields' => [
+                    'judul' => ['type' => 'text', 'label' => 'Judul', 'rules' => ['required', 'string', 'max:255']],
+                    'slug' => ['type' => 'text', 'label' => 'Slug (alamat)', 'help' => 'Kosongkan untuk dibuat otomatis dari judul.', 'rules' => ['nullable', 'alpha_dash', 'max:255', 'unique:artikels,slug,{id}']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_artikel'), 'rules' => ['required']],
+                    'penulis' => ['type' => 'text', 'label' => 'Penulis', 'rules' => ['required', 'string', 'max:255']],
+                    'tanggal' => ['type' => 'date', 'label' => 'Tanggal terbit', 'rules' => ['required', 'date']],
+                    'ringkasan' => ['type' => 'textarea', 'label' => 'Ringkasan', 'rows' => 3, 'rules' => ['required', 'string', 'max:500']],
+                    'isi' => ['type' => 'paragraphs', 'label' => 'Isi artikel', 'help' => 'Pisahkan paragraf dengan satu baris kosong.', 'rows' => 12, 'rules' => ['required', 'string']],
+                    'tags' => ['type' => 'tags', 'label' => 'Tag', 'help' => 'Pisahkan dengan koma, misalnya: Kaderisasi, Opini', 'rules' => ['nullable', 'string', 'max:255']],
+                    'gambar' => $gambar,
+                    'foto' => $foto,
+                ],
+            ],
+            'agenda' => [
+                'model' => Agenda::class,
+                'label' => 'Agenda',
+                'singular' => 'agenda',
+                'order' => ['tanggal', 'desc'],
+                'search' => ['judul', 'lokasi', 'penyelenggara'],
+                'columns' => ['judul' => 'Kegiatan', 'kategori' => 'Kategori', 'tanggal' => 'Tanggal', 'lokasi' => 'Lokasi'],
+                'public' => fn ($m) => route('agenda.show', $m),
+                'fields' => [
+                    'judul' => ['type' => 'text', 'label' => 'Nama kegiatan', 'rules' => ['required', 'string', 'max:255']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_agenda'), 'rules' => ['required']],
+                    'tanggal' => ['type' => 'date', 'label' => 'Tanggal', 'help' => 'Status "Akan Datang" atau "Sudah Terlaksana" dihitung otomatis dari tanggal ini.', 'rules' => ['required', 'date']],
+                    'waktu' => ['type' => 'text', 'label' => 'Waktu', 'placeholder' => '08.00 WIB', 'rules' => ['required', 'string', 'max:20']],
+                    'penyelenggara' => ['type' => 'text', 'label' => 'Penyelenggara', 'rules' => ['required', 'string', 'max:255']],
+                    'lokasi' => ['type' => 'text', 'label' => 'Lokasi', 'rules' => ['required', 'string', 'max:255']],
+                    'deskripsi' => ['type' => 'textarea', 'label' => 'Deskripsi', 'rows' => 6, 'rules' => ['nullable', 'string', 'max:5000']],
+                    'gambar' => $gambar,
+                    'foto' => $foto,
+                ],
+            ],
+            'galeri' => [
+                'model' => Galeri::class,
+                'label' => 'Galeri',
+                'singular' => 'foto',
+                'order' => ['id', 'desc'],
+                'search' => ['caption'],
+                'columns' => ['caption' => 'Keterangan', 'kategori' => 'Kategori'],
+                'public' => fn ($m) => route('galeri'),
+                'fields' => [
+                    'caption' => ['type' => 'text', 'label' => 'Keterangan foto', 'rules' => ['required', 'string', 'max:255']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_galeri'), 'rules' => ['required']],
+                    'gambar' => $gambar,
+                    'foto' => $foto,
+                ],
+            ],
+            'pengurus' => [
+                'model' => Pengurus::class,
+                'label' => 'Pengurus',
+                'singular' => 'pengurus',
+                'order' => ['urutan_grup', 'asc'],
+                'search' => ['nama', 'jabatan', 'grup'],
+                'columns' => ['nama' => 'Nama', 'jabatan' => 'Jabatan', 'grup' => 'Kelompok'],
+                'public' => fn ($m) => route('pengurus'),
+                'fields' => [
+                    'nama' => ['type' => 'text', 'label' => 'Nama', 'rules' => ['required', 'string', 'max:255']],
+                    'jabatan' => ['type' => 'text', 'label' => 'Jabatan', 'rules' => ['required', 'string', 'max:255']],
+                    'grup' => ['type' => 'text', 'label' => 'Kelompok', 'datalist' => 'grup', 'help' => 'Misalnya: Pengurus Inti, Biro, Lembaga.', 'rules' => ['required', 'string', 'max:255']],
+                    'urutan_grup' => ['type' => 'number', 'label' => 'Urutan kelompok', 'rules' => ['required', 'integer', 'min:0', 'max:999']],
+                    'urutan' => ['type' => 'number', 'label' => 'Urutan dalam kelompok', 'rules' => ['required', 'integer', 'min:0', 'max:999']],
+                    'instagram' => ['type' => 'text', 'label' => 'Instagram', 'placeholder' => '@akun', 'rules' => ['nullable', 'string', 'max:100']],
+                    'gambar' => $gambar,
+                ],
+            ],
+            'kader' => [
+                'model' => Kader::class,
+                'label' => 'Kader',
+                'singular' => 'kader',
+                'order' => ['nama', 'asc'],
+                'search' => ['nama', 'nim'],
+                'columns' => ['nama' => 'Nama', 'nim' => 'NIM', 'komisariat' => 'Komisariat', 'jenjang' => 'Jenjang', 'status' => 'Status'],
+                'public' => null,
+                'fields' => [
+                    'nama' => ['type' => 'text', 'label' => 'Nama', 'rules' => ['required', 'string', 'max:255']],
+                    'nim' => ['type' => 'text', 'label' => 'NIM', 'rules' => ['required', 'alpha_num', 'max:30', 'unique:kaders,nim,{id}']],
+                    'komisariat' => ['type' => 'select', 'label' => 'Komisariat', 'options' => $list('komisariat'), 'rules' => ['required']],
+                    'rayon' => ['type' => 'select', 'label' => 'Rayon', 'options' => $list('rayon'), 'rules' => ['required']],
+                    'jenjang' => ['type' => 'select', 'label' => 'Jenjang', 'options' => $list('jenjang'), 'rules' => ['required']],
+                    'status' => ['type' => 'select', 'label' => 'Status', 'options' => ['aktif' => 'Aktif', 'alumni' => 'Alumni'], 'rules' => ['required']],
+                ],
+            ],
+            'buku' => [
+                'model' => Buku::class,
+                'label' => 'Perpustakaan',
+                'singular' => 'buku',
+                'order' => ['id', 'desc'],
+                'search' => ['judul', 'penulis'],
+                'columns' => ['judul' => 'Judul', 'penulis' => 'Penulis', 'kategori' => 'Kategori', 'tahun' => 'Tahun'],
+                'public' => fn ($m) => route('perpus.show', $m),
+                'fields' => [
+                    'judul' => ['type' => 'text', 'label' => 'Judul', 'rules' => ['required', 'string', 'max:255']],
+                    'penulis' => ['type' => 'text', 'label' => 'Penulis', 'rules' => ['required', 'string', 'max:255']],
+                    'penerbit' => ['type' => 'text', 'label' => 'Penerbit', 'rules' => ['required', 'string', 'max:255']],
+                    'tahun' => ['type' => 'number', 'label' => 'Tahun terbit', 'rules' => ['required', 'integer', 'min:1900', 'max:2100']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_buku'), 'rules' => ['required']],
+                    'deskripsi' => ['type' => 'textarea', 'label' => 'Deskripsi', 'rows' => 5, 'rules' => ['nullable', 'string', 'max:5000']],
+                    'gambar' => ['type' => 'image', 'label' => 'Sampul', 'help' => 'JPG, PNG, atau WEBP, maksimal 2 MB. Bila kosong, dipakai sampul warna.'],
+                ],
+            ],
+        ];
+    }
+
+    public static function get(string $key): ?array
+    {
+        return static::all()[$key] ?? null;
+    }
+
+    public static function keys(): array
+    {
+        return ['slide', 'artikel', 'agenda', 'galeri', 'pengurus', 'kader', 'buku'];
+    }
+}

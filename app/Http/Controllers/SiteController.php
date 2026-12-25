@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Agenda;
+use App\Models\Artikel;
+use App\Models\Buku;
+use App\Models\Galeri;
+use App\Models\HeroSlide;
+use App\Models\Kader;
+use App\Models\Pengurus;
+use Illuminate\Http\Request;
+
+class SiteController extends Controller
+{
+    public function beranda()
+    {
+        return view('pages.beranda', [
+            'artikel' => Artikel::orderByDesc('tanggal')->orderBy('id')->take(3)->get(),
+            'agenda' => Agenda::akanDatang()->orderBy('tanggal')->take(2)->get(),
+            'galeri' => Galeri::latest('id')->take(4)->get(),
+            'slides' => HeroSlide::tampil()->get(),
+            'stat' => [
+                'komisariat' => count(config('organisasi.komisariat')),
+                'rayon' => count(config('organisasi.rayon')),
+                'kader' => Kader::where('status', 'aktif')->count(),
+                'alumni' => Kader::where('status', 'alumni')->count(),
+            ],
+        ]);
+    }
+
+    public function pengurus()
+    {
+        $grup = Pengurus::orderBy('urutan_grup')->orderBy('urutan')->orderBy('id')->get()->groupBy('grup');
+
+        return view('pages.pengurus', compact('grup'));
+    }
+
+    public function galeri(Request $request)
+    {
+        $kat = $request->query('kat');
+        if (! in_array($kat, config('organisasi.kategori_galeri'), true)) {
+            $kat = null;
+        }
+
+        $galeri = Galeri::when($kat, fn ($q) => $q->where('kategori', $kat))->latest('id')->get();
+
+        return view('pages.galeri', compact('galeri', 'kat'));
+    }
+
+    public function agenda(Request $request)
+    {
+        $status = in_array($request->query('status'), ['akan', 'selesai'], true) ? $request->query('status') : 'semua';
+        $kat = in_array($request->query('kat'), config('organisasi.kategori_agenda'), true) ? $request->query('kat') : null;
+
+        $agenda = Agenda::query()
+            ->when($status === 'akan', fn ($q) => $q->akanDatang())
+            ->when($status === 'selesai', fn ($q) => $q->selesai())
+            ->when($kat, fn ($q) => $q->where('kategori', $kat))
+            ->orderByDesc('tanggal')
+            ->get();
+
+        return view('pages.agenda', compact('agenda', 'status', 'kat'));
+    }
+
+    public function agendaDetail(Agenda $agenda)
+    {
+        $lain = Agenda::akanDatang()->whereKeyNot($agenda->id)->orderBy('tanggal')->take(3)->get();
+
+        return view('pages.agenda-detail', compact('agenda', 'lain'));
+    }
+
+    public function blog(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $kat = in_array($request->query('kat'), config('organisasi.kategori_artikel'), true) ? $request->query('kat') : null;
+        $tag = trim((string) $request->query('tag', ''));
+
+        // Tag populer: dihitung dari semua artikel, urut dari yang paling sering dipakai.
+        $tagPopuler = Artikel::pluck('tags')->flatten()->filter()->countBy()->sortDesc()->take(12)->keys();
+
+        $artikel = Artikel::query()
+            ->when($kat, fn ($w) => $w->where('kategori', $kat))
+            ->when($tag !== '', fn ($w) => $w->where('tags', 'like', '%' . json_encode($tag) . '%'))
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s
+                ->where('judul', 'like', "%{$q}%")
+                ->orWhere('ringkasan', 'like', "%{$q}%")
+                ->orWhere('penulis', 'like', "%{$q}%")))
+            ->orderByDesc('tanggal')->orderBy('id')
+            ->paginate(4)
+            ->withQueryString();
+
+        return view('pages.blog', compact('artikel', 'q', 'kat', 'tag', 'tagPopuler'));
+    }
+
+    public function artikel(Artikel $artikel)
+    {
+        // Artikel terkait: kategori yang sama lebih dulu, lalu yang terbaru.
+        $lain = Artikel::whereKeyNot($artikel->id)
+            ->orderByRaw('kategori = ? desc', [$artikel->kategori])
+            ->orderByDesc('tanggal')->orderBy('id')
+            ->take(3)->get();
+
+        return view('pages.artikel', compact('artikel', 'lain'));
+    }
+
+    public function kader(Request $request)
+    {
+        $f = [
+            'nim' => trim((string) $request->query('nim', '')),
+            'jenjang' => in_array($request->query('jenjang'), config('organisasi.jenjang'), true) ? $request->query('jenjang') : '',
+            'kom' => in_array($request->query('kom'), config('organisasi.komisariat'), true) ? $request->query('kom') : '',
+            'rayon' => in_array($request->query('rayon'), config('organisasi.rayon'), true) ? $request->query('rayon') : '',
+            'status' => in_array($request->query('status'), ['aktif', 'alumni'], true) ? $request->query('status') : '',
+        ];
+
+        $kader = Kader::query()
+            ->when($f['nim'] !== '', fn ($q) => $q->where('nim', 'like', "%{$f['nim']}%"))
+            ->when($f['jenjang'], fn ($q) => $q->where('jenjang', $f['jenjang']))
+            ->when($f['kom'], fn ($q) => $q->where('komisariat', $f['kom']))
+            ->when($f['rayon'], fn ($q) => $q->where('rayon', $f['rayon']))
+            ->when($f['status'], fn ($q) => $q->where('status', $f['status']))
+            ->orderBy('id')
+            ->get();
+
+        $perJenjang = Kader::selectRaw('jenjang, count(*) as jumlah')->groupBy('jenjang')->pluck('jumlah', 'jenjang');
+
+        return view('pages.kader', [
+            'kader' => $kader,
+            'total' => Kader::count(),
+            'perJenjang' => $perJenjang,
+            'f' => $f,
+        ]);
+    }
+
+    public function perpus(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $kat = in_array($request->query('kat'), config('organisasi.kategori_buku'), true) ? $request->query('kat') : null;
+
+        $buku = Buku::query()
+            ->when($kat, fn ($w) => $w->where('kategori', $kat))
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s
+                ->where('judul', 'like', "%{$q}%")
+                ->orWhere('penulis', 'like', "%{$q}%")))
+            ->latest('id')
+            ->get();
+
+        return view('pages.perpus', compact('buku', 'q', 'kat'));
+    }
+
+    public function buku(Buku $buku)
+    {
+        return view('pages.buku', compact('buku'));
+    }
+}

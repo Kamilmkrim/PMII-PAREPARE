@@ -1,0 +1,280 @@
+(() => {
+/* ==================== FOTO ILUSTRASI (SVG) ==================== */
+let uid = 0;
+const SKIN = ['#f1c27d','#e0ac69','#c68642','#a86b3c','#f5d0a9'];
+const CLOTH = ['#1d4ed8','#1e3a8a','#facc15','#0a0a0a','#f8fafc','#475569','#0e7490','#b45309'];
+const HIJAB = ['#1e3a8a','#facc15','#f1f5f9','#0a0a0a','#64748b','#9d174d','#1d4ed8'];
+const rng = seed => { let s = (seed * 2654435761) >>> 0 || 7; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
+const pick = (a, r) => a[Math.floor(r() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function person(x, y, sc, r) {
+  const sk = pick(SKIN, r), cl = pick(CLOTH, r);
+  const head = r() < .45
+    ? `<path d="M-17 -60Q-19 -92 0 -92Q19 -92 17 -60Q10 -50 0 -50Q-10 -50 -17 -60Z" fill="${pick(HIJAB, r)}"/><ellipse cy="-71" rx="9.5" ry="11.5" fill="${sk}"/>`
+    : `<circle cy="-72" r="13" fill="${sk}"/><path d="M-13.5 -73Q-14 -88 0 -88Q14 -88 13.5 -73Q8 -80 0 -80Q-8 -80 -13.5 -73Z" fill="#1f1b18"/>`;
+  const stroke = cl === '#f8fafc' ? ' stroke="#cbd5e1" stroke-width="1"' : '';
+  return `<g transform="translate(${x.toFixed(1)} ${y}) scale(${sc})"><rect x="-5" y="-62" width="10" height="16" fill="${sk}"/><path d="M-27 0Q-27 -46 0 -50Q27 -46 27 0Z" fill="${cl}"${stroke}/>${head}</g>`;
+}
+function row(y, sc, gap, r, start = -10) {
+  let s = '';
+  for (let x = start + r() * gap * .5; x < 420; x += gap * (.8 + r() * .4)) s += person(x, y, sc, r);
+  return s;
+}
+function textBars(x, y, w, col, r, n = 2) {
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<rect x="${x}" y="${y + i * 14}" width="${(w * (.55 + r() * .45)).toFixed(0)}" height="7" rx="3" fill="${col}"/>`;
+  return s;
+}
+
+function photo(seed, kind, label) {
+  const r = rng(seed + 11), id = 'p' + (++uid);
+  const wall = pick([['#e0e7ff','#f8fafc'],['#fef3c7','#fffbeb'],['#dbeafe','#eff6ff'],['#e2e8f0','#f8fafc']], r);
+  let body = '';
+  if (kind === 'crowd') {
+    body = `<rect width="400" height="300" fill="url(#${id}w)"/>
+      <rect x="70" y="26" width="260" height="70" rx="4" fill="#1e3a8a"/><rect x="70" y="26" width="10" height="70" fill="#facc15"/>
+      ${textBars(96, 42, 200, '#ffffff', r)}<rect x="96" y="76" width="90" height="6" rx="3" fill="#facc15"/>
+      <rect y="190" width="400" height="110" fill="#cbd5e1"/>
+      ${row(205, .55, 34, r)}${row(250, .78, 52, r)}${row(318, 1.1, 82, r, 10)}`;
+  } else if (kind === 'class') {
+    body = `<rect width="400" height="300" fill="url(#${id}w)"/>
+      <rect x="28" y="40" width="190" height="112" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+      ${textBars(46, 60, 150, '#1d4ed8', r, 3)}<rect x="46" y="112" width="80" height="6" rx="3" fill="#facc15"/>
+      <rect y="210" width="400" height="90" fill="#d6d3d1"/>
+      <rect x="250" y="170" width="110" height="10" rx="2" fill="#78350f"/><rect x="258" y="180" width="8" height="40" fill="#78350f"/><rect x="344" y="180" width="8" height="40" fill="#78350f"/>
+      ${person(300, 172, .9, r)}
+      ${row(330, 1.25, 96, r, 20)}`;
+  } else if (kind === 'outdoor') {
+    body = `<rect width="400" height="300" fill="url(#${id}s)"/>
+      <circle cx="${(60 + r() * 280).toFixed(0)}" cy="58" r="26" fill="#facc15" opacity=".9"/>
+      ${[0,1,2,3,4,5,6].map(i => { const h = 50 + r() * 70, w = 40 + r() * 30; return `<rect x="${(i * 62 - 10).toFixed(0)}" y="${(200 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="#1e3a8a" opacity="${(.25 + r() * .25).toFixed(2)}"/>`; }).join('')}
+      <rect y="200" width="400" height="100" fill="#94a3b8"/><rect y="236" width="400" height="4" fill="#e2e8f0" opacity=".7"/>
+      <line x1="110" y1="140" x2="110" y2="250" stroke="#334155" stroke-width="4"/><line x1="290" y1="140" x2="290" y2="250" stroke="#334155" stroke-width="4"/>
+      <rect x="110" y="140" width="180" height="46" fill="#ffffff"/><rect x="110" y="140" width="180" height="8" fill="#facc15"/>
+      ${textBars(128, 158, 140, '#1d4ed8', r)}
+      ${row(262, .8, 50, r)}${row(326, 1.15, 86, r, 0)}`;
+  } else if (kind === 'portrait') {
+    const bg = pick(['#dbeafe','#fef9c3','#e2e8f0','#e0e7ff'], r);
+    body = `<rect width="400" height="300" fill="${bg}"/><circle cx="200" cy="120" r="120" fill="#ffffff" opacity=".55"/>${person(200, 330, 3.1, r)}`;
+  } else {
+    body = `<rect width="400" height="300" fill="url(#${id}w)"/>`;
+  }
+  const aria = label ? `role="img" aria-label="Foto ilustrasi: ${esc(label)}"` : 'aria-hidden="true"';
+  return `<svg class="pimg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" ${aria}>
+    <defs>
+      <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wall[0]}"/><stop offset="1" stop-color="${wall[1]}"/></linearGradient>
+      <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+      <radialGradient id="${id}v" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+    </defs>${body}<rect width="400" height="300" fill="url(#${id}v)"/></svg>`;
+}
+
+const BOOKC = [['#1d4ed8','#ffffff'],['#facc15','#0a0a0a'],['#0a0a0a','#facc15'],['#1e3a8a','#ffffff'],['#ffffff','#0a0a0a']];
+function coverArt(seed) {
+  const r = rng(seed + 3), c = BOOKC[seed % BOOKC.length], ink = c[1];
+  let s = '';
+  for (let i = 0; i < 4; i++) s += `<circle cx="${(r() * 300).toFixed(0)}" cy="${(80 + r() * 260).toFixed(0)}" r="${(30 + r() * 90).toFixed(0)}" fill="${ink}" opacity="${(.06 + r() * .1).toFixed(2)}"/>`;
+  for (let i = 0; i < 3; i++) s += `<rect x="0" y="${(250 + i * 18).toFixed(0)}" width="300" height="6" fill="${ink}" opacity=".18"/>`;
+  return `<svg class="pimg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="400" fill="${c[0]}"/>${s}</svg>`;
+}
+
+/* Isi semua slot foto yang dirender Blade: <span data-foto="crowd" data-seed="101" data-label="..."> */
+function hydrate(root = document) {
+  root.querySelectorAll('[data-foto]').forEach(el => {
+    el.outerHTML = photo(Number(el.dataset.seed) || 0, el.dataset.foto, el.dataset.label || '');
+  });
+  root.querySelectorAll('[data-cover]').forEach(el => {
+    const seed = Number(el.dataset.cover) || 0, c = BOOKC[seed % BOOKC.length];
+    const spine = el.parentElement;
+    spine.style.color = c[1];
+    if (c[0] === '#ffffff') spine.style.boxShadow = 'inset 0 0 0 1px #d4d4d8';
+    el.outerHTML = coverArt(seed);
+  });
+}
+
+/* ==================== HELPERS ==================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ==================== MENU ==================== */
+const burger = $('#burger'), menu = $('#menu');
+burger?.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toast]');
+  if (t) toast(t.dataset.toast);
+  const s = e.target.closest('[data-scroll]');
+  if (s) {
+    const el = document.getElementById(s.dataset.scroll);
+    el?.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  }
+});
+
+/* Select filter langsung mengirim form */
+$$('[data-autosubmit]').forEach(el => el.addEventListener('change', () => el.form.requestSubmit()));
+
+/* ==================== SLIDER HERO (kubus 3D) ==================== */
+// Tanpa tombol kontrol (keputusan pemilik). Pergantian berhenti saat kursor atau fokus ada di hero,
+// saat tab tidak terlihat, dan sama sekali tidak berjalan bila pengunjung memilih kurangi gerak.
+const heroSlider = $('[data-hero-slider]');
+if (heroSlider) {
+  const stage = heroSlider.querySelector('.hero-stage');
+  const faces = [...stage.querySelectorAll('.hero-face')];
+  let idx = 0, timer = null, busy = false, hover = false;
+
+  const setHalf = () => stage.style.setProperty('--half', stage.offsetWidth / 2 + 'px');
+  const next = () => {
+    if (busy) return;
+    const from = faces[idx];
+    idx = (idx + 1) % faces.length;
+    const to = faces[idx];
+    busy = true;
+    to.classList.add('is-on', 'in-next');
+    from.classList.add('out-next');
+    to.addEventListener('animationend', () => {
+      from.classList.remove('is-on', 'out-next');
+      to.classList.remove('in-next');
+      busy = false;
+    }, { once: true });
+  };
+  const schedule = () => {
+    clearInterval(timer);
+    if (!reduce.matches && !hover && !document.hidden) timer = setInterval(next, 6000);
+  };
+
+  setHalf();
+  addEventListener('resize', setHalf);
+  heroSlider.addEventListener('mouseenter', () => { hover = true; schedule(); });
+  heroSlider.addEventListener('mouseleave', () => { hover = false; schedule(); });
+  heroSlider.addEventListener('focusin', () => { hover = true; schedule(); });
+  heroSlider.addEventListener('focusout', e => { if (!heroSlider.contains(e.relatedTarget)) { hover = false; schedule(); } });
+  document.addEventListener('visibilitychange', schedule);
+  reduce.addEventListener?.('change', schedule);
+  // Muat foto berikutnya setelah halaman selesai, supaya pergantian pertama tidak kosong.
+  addEventListener('load', () => faces.forEach(f => { const img = f.querySelector('img'); if (img) img.loading = 'eager'; }));
+  schedule();
+}
+
+/* ==================== TAB PROFIL ==================== */
+const tabBtns = $$('.tabbtn');
+tabBtns.forEach((b, i) => b.addEventListener('click', () => {
+  tabBtns.forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-selected', k === i); });
+  $$('[data-tabpanel]').forEach((p, k) => { p.hidden = k !== i; });
+}));
+
+/* ==================== MODAL ==================== */
+const modal = $('#modal');
+let tiles = [], modalIdx = -1, lastFocus = null;
+function openModal(html, cls = '') {
+  if (!modal) return;
+  if (!modal.classList.contains('show')) lastFocus = document.activeElement;
+  modal.innerHTML = `<div class="modal-box ${cls}">${html}<button class="modal-close" aria-label="Tutup">×</button></div>`;
+  modal.classList.add('show'); document.body.classList.add('lock');
+  modal.querySelector('.modal-close').focus();
+}
+function closeModal() {
+  modal.classList.remove('show'); document.body.classList.remove('lock'); modalIdx = -1;
+  lastFocus?.focus?.();
+}
+
+/* Galeri: foto unggahan (data-src) atau ilustrasi */
+function openGaleri(list, i) {
+  tiles = list; modalIdx = i;
+  const t = tiles[i];
+  const big = t.dataset.src
+    ? `<img class="pimg" src="${esc(t.dataset.src)}" alt="${esc(t.dataset.cap)}">`
+    : photo(Number(t.dataset.seed), t.dataset.kind, t.dataset.cap);
+  openModal(`
+    <div class="modal-big">${big}</div>
+    <div class="modal-bar">
+      <p>${esc(t.dataset.cap)}<small>${esc(t.dataset.kat)} · ${i + 1} dari ${tiles.length}</small></p>
+      <div class="modal-nav">
+        <button data-step="-1" aria-label="Foto sebelumnya">‹</button>
+        <button data-step="1" aria-label="Foto berikutnya">›</button>
+      </div>
+    </div>`);
+}
+const stepGaleri = d => { if (modalIdx >= 0) openGaleri(tiles, (modalIdx + d + tiles.length) % tiles.length); };
+
+$$('.gallery').forEach(g => {
+  const list = [...g.querySelectorAll('.tile')];
+  list.forEach((t, i) => t.addEventListener('click', () => openGaleri(list, i)));
+});
+
+/* Dialog teks dari <template>, misalnya detail jenjang kaderisasi */
+$$('[data-dialog]').forEach(b => b.addEventListener('click', () => {
+  const tpl = document.getElementById(b.dataset.dialog);
+  if (tpl) openModal(tpl.innerHTML, 'small');
+}));
+
+modal?.addEventListener('click', e => {
+  if (e.target === modal || e.target.closest('.modal-close')) return closeModal();
+  const s = e.target.closest('[data-step]');
+  if (s) stepGaleri(Number(s.dataset.step));
+});
+window.addEventListener('keydown', e => {
+  if (!modal?.classList.contains('show')) return;
+  if (e.key === 'Escape') closeModal();
+  if (modalIdx >= 0 && e.key === 'ArrowLeft') stepGaleri(-1);
+  if (modalIdx >= 0 && e.key === 'ArrowRight') stepGaleri(1);
+});
+
+/* ==================== SALIN TAUTAN & KONFIRMASI HAPUS ==================== */
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]');
+  if (!c) return;
+  try { await navigator.clipboard.writeText(c.dataset.copy); toast('Tautan disalin'); }
+  catch { toast('Tidak bisa menyalin. Salin dari bilah alamat.'); }
+});
+$$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => {
+  if (!confirm(f.dataset.confirm)) e.preventDefault();
+}));
+
+/* ==================== HITUNG ANGKA JARINGAN KADER ==================== */
+// Angka sudah tertulis di HTML (tetap benar tanpa JavaScript). Saat bagian ini pertama terlihat,
+// angka dihitung naik dari 0 untuk menarik mata ke data. Dilewati bila kurangi gerak.
+const jaringan = $('.jaringan');
+if (jaringan) {
+  const tampil = () => {
+    if (reduce.matches) return;
+    jaringan.querySelectorAll('[data-hitung]').forEach(el => {
+      const target = +el.dataset.hitung, mulai = performance.now(), lama = 1200;
+      const jalan = t => {
+        const p = Math.min(1, (t - mulai) / lama);
+        el.textContent = Math.round(target * (1 - (1 - p) ** 3));
+        if (p < 1) requestAnimationFrame(jalan);
+      };
+      requestAnimationFrame(jalan);
+    });
+  };
+  if ('IntersectionObserver' in window) {
+    const io2 = new IntersectionObserver(([en]) => { if (en.isIntersecting) { tampil(); io2.disconnect(); } }, { threshold: .35 });
+    io2.observe(jaringan);
+  } else tampil();
+}
+
+/* ==================== ANIMASI SAAT DIGULIR ==================== */
+if ('IntersectionObserver' in window && !reduce.matches && !document.body.classList.contains('admin')) {
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.head, .head-row, .card, .step, .event, .tile, .book, .article, .kstat, .profile-grid, .cta-inner').forEach((el, i) => {
+    el.classList.add('reveal');
+    el.style.animationDelay = (i % 4) * 70 + 'ms';
+    io.observe(el);
+  });
+}
+
+hydrate();
+if (document.body.dataset.flash) toast(document.body.dataset.flash);
+})();

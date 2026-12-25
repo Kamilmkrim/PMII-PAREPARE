@@ -1,0 +1,56 @@
+@extends('layouts.app', ['title' => 'Data Kader'])
+
+@section('content')
+<x-page-head crumb="Kader" title="Data Kader"
+  text="Basis data kader {{ config('organisasi.cabang') }}. Halaman ini hanya untuk pengurus yang sudah masuk." :seed="260" />
+
+<section class="section">
+  <div class="container">
+    <div class="kstats">
+      @foreach (config('organisasi.jenjang') as $j)
+        <div class="kstat"><small>{{ $j }}</small><b>{{ $perJenjang[$j] ?? 0 }}</b></div>
+      @endforeach
+    </div>
+
+    <form class="filters" method="GET" action="{{ route('kader') }}">
+      <div class="field"><input type="search" name="nim" inputmode="numeric" placeholder="Cari NIM lalu Enter" value="{{ $f['nim'] }}" aria-label="NIM"></div>
+      @foreach ([['jenjang', 'Jenjang', config('organisasi.jenjang')], ['kom', 'Komisariat', config('organisasi.komisariat')], ['rayon', 'Rayon', config('organisasi.rayon')], ['status', 'Status', ['aktif' => 'Aktif', 'alumni' => 'Alumni']]] as [$key, $label, $opsi])
+        <div class="field">
+          <select name="{{ $key }}" aria-label="{{ $label }}" data-autosubmit>
+            <option value="">{{ $label }}: Semua</option>
+            @foreach ($opsi as $val => $o)
+              @php($val = is_int($val) ? $o : $val)
+              <option value="{{ $val }}" @selected($f[$key] === $val)>{{ $o }}</option>
+            @endforeach
+          </select>
+        </div>
+      @endforeach
+      <a class="btn btn-ghost" href="{{ route('kader') }}">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>No</th><th>Nama</th><th>NIM</th><th>Komisariat</th><th>Rayon</th><th>Jenjang</th><th>Status</th></tr></thead>
+          <tbody>
+            @forelse ($kader as $m)
+              <tr>
+                <td>{{ $loop->iteration }}</td>
+                <td><span class="who"><span class="mini"><x-foto kind="portrait" :seed="1000 + $m->id" /></span>{{ $m->nama }}</span></td>
+                <td>{{ $m->nim }}</td>
+                <td>{{ $m->komisariat }}</td>
+                <td>{{ $m->rayon }}</td>
+                <td>{{ $m->jenjang }}</td>
+                <td><span class="badge {{ $m->status === 'alumni' ? 'b-done' : 'b-soft' }}">{{ ucfirst($m->status) }}</span></td>
+              </tr>
+            @empty
+              <tr><td colspan="7">Tidak ditemukan data yang sesuai</td></tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+      <div class="count">Menampilkan {{ $kader->count() }} dari {{ $total }} data</div>
+    </div>
+  </div>
+</section>
+@endsection
