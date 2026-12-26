@@ -170,7 +170,7 @@ class DataPmiiSeeder extends Seeder
                 'Konfercab XXIV PMII Parepare pada 22–23 Maret 2025 memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri.',
                 ['Konferensi Cabang ke-24 PMII Parepare digelar pada 22–23 Maret 2025 di Balai Ainun Habibie dan Kantor NU Parepare dengan tema transformasi gerakan dan penguatan sinergi.',
                  'Agung Arra terpilih sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri, keduanya secara aklamasi karena masing-masing menjadi satu-satunya kandidat yang lolos berkas. Ketua panitia Konfercab adalah Muhammad Irghi Almanugrah.',
-                 'Kegiatan ini dirangkai dengan temu kader dan alumni serta buka puasa bersama. Agung menekankan pembenahan kaderisasi di semua tingkat, dari cabang sampai rayon.']],
+                 'Kegiatan ini dirangkai dengan temu kader dan buka puasa bersama. Agung menekankan pembenahan kaderisasi di semua tingkat, dari cabang sampai rayon.']],
             ['BERITA', 'class', 'Kawal Kaderisasi, Ketua PC PMII Parepare Buka PKD PK PMII IAIN Parepare', $pc, '2024-07-22',
                 self::BLOG . 'berita-2/kawal-kaderisasi-ketua-pc-pmii-parepare-buka-kegiatan-pkd-pk-pmii-komisariat-iain-parepare-2', ['PKD', 'Kaderisasi', 'IAIN Parepare'],
                 'Ketua PC PMII Parepare membuka Pelatihan Kader Dasar yang diselenggarakan Komisariat IAIN Parepare.',
@@ -203,7 +203,7 @@ class DataPmiiSeeder extends Seeder
             ['2026-10-20', 'Informal', 'outdoor', 'Aksi Evaluasi Dua Tahun Kabinet Merah Putih', 'PC PMII Kota Parepare', 'Sekretariat PC PMII, lalu gerbang IAIN Parepare, Monumen Cinta Habibie-Ainun, dan Patung Kuda Kencana', '14.00 WITA',
                 "Massa berkumpul di sekretariat cabang lalu bergerak ke tiga titik kota.\n\nSumber: Indozone, 20 Oktober 2026."],
             ['2025-03-22', 'Formal', 'crowd', 'Konferensi Cabang XXIV PMII Kota Parepare', 'PC PMII Kota Parepare', 'Balai Ainun Habibie dan Kantor NU Parepare', '22–23 Maret',
-                "Konfercab dua hari yang memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri masa khidmat 2025–2026. Dirangkai dengan temu kader, alumni, dan buka puasa bersama.\n\nSumber: Maupa.id, 25 Maret 2025."],
+                "Konfercab dua hari yang memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri masa khidmat 2025–2026. Dirangkai dengan temu kader dan buka puasa bersama.\n\nSumber: Maupa.id, 25 Maret 2025."],
         ];
         foreach ($data as [$tgl, $kat, $foto, $judul, $oleh, $lokasi, $waktu, $desk]) {
             Agenda::create([

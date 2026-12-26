@@ -25,7 +25,7 @@ class SiteController extends Controller
                 // Angka resmi dari config, kecuali daftar di admin sudah lebih lengkap.
                 'komisariat' => max(config('organisasi.jumlah_komisariat', 0), count(Pilihan::daftar('komisariat'))),
                 'rayon' => max(config('organisasi.jumlah_rayon', 0), count(Pilihan::daftar('rayon'))),
-                'kader' => Kader::where('status', 'aktif')->count(),
+                'kader' => Kader::count(),
             ],
         ]);
     }
@@ -115,7 +115,6 @@ class SiteController extends Controller
             'jenjang' => in_array($request->query('jenjang'), Pilihan::daftar('jenjang'), true) ? $request->query('jenjang') : '',
             'kom' => in_array($request->query('kom'), Pilihan::daftar('komisariat'), true) ? $request->query('kom') : '',
             'rayon' => in_array($request->query('rayon'), Pilihan::daftar('rayon'), true) ? $request->query('rayon') : '',
-            'status' => in_array($request->query('status'), ['aktif', 'alumni'], true) ? $request->query('status') : '',
         ];
 
         $kader = Kader::query()
@@ -123,7 +122,6 @@ class SiteController extends Controller
             ->when($f['jenjang'], fn ($q) => $q->where('jenjang', $f['jenjang']))
             ->when($f['kom'], fn ($q) => $q->where('komisariat', $f['kom']))
             ->when($f['rayon'], fn ($q) => $q->where('rayon', $f['rayon']))
-            ->when($f['status'], fn ($q) => $q->where('status', $f['status']))
             ->orderBy('id')
             ->get();
 

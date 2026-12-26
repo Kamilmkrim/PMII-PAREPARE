@@ -14,7 +14,7 @@
 
     <form class="filters" method="GET" action="{{ route('kader') }}">
       <div class="field"><input type="search" name="nim" inputmode="numeric" placeholder="Cari NIM lalu Enter" value="{{ $f['nim'] }}" aria-label="NIM"></div>
-      @foreach ([['jenjang', 'Jenjang', \App\Models\Pilihan::daftar('jenjang')], ['kom', 'Komisariat', \App\Models\Pilihan::daftar('komisariat')], ['rayon', 'Rayon', \App\Models\Pilihan::daftar('rayon')], ['status', 'Status', ['aktif' => 'Aktif', 'alumni' => 'Alumni']]] as [$key, $label, $opsi])
+      @foreach ([['jenjang', 'Jenjang', \App\Models\Pilihan::daftar('jenjang')], ['kom', 'Komisariat', \App\Models\Pilihan::daftar('komisariat')], ['rayon', 'Rayon', \App\Models\Pilihan::daftar('rayon')]] as [$key, $label, $opsi])
         <div class="field">
           <select name="{{ $key }}" aria-label="{{ $label }}" data-autosubmit>
             <option value="">{{ $label }}: Semua</option>
@@ -31,7 +31,7 @@
     <div class="table-wrap">
       <div class="tscroll">
         <table>
-          <thead><tr><th>No</th><th>Nama</th><th>NIM</th><th>Komisariat</th><th>Rayon</th><th>Jenjang</th><th>Status</th></tr></thead>
+          <thead><tr><th>No</th><th>Nama</th><th>NIM</th><th>Komisariat</th><th>Rayon</th><th>Jenjang</th></tr></thead>
           <tbody>
             @forelse ($kader as $m)
               <tr>
@@ -41,10 +41,9 @@
                 <td>{{ $m->komisariat }}</td>
                 <td>{{ $m->rayon }}</td>
                 <td>{{ $m->jenjang }}</td>
-                <td><span class="badge {{ $m->status === 'alumni' ? 'b-done' : 'b-soft' }}">{{ ucfirst($m->status) }}</span></td>
               </tr>
             @empty
-              <tr><td colspan="7">Tidak ditemukan data yang sesuai</td></tr>
+              <tr><td colspan="6">Tidak ditemukan data yang sesuai</td></tr>
             @endforelse
           </tbody>
         </table>

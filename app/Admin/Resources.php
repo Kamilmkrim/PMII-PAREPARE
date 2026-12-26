@@ -126,7 +126,7 @@ class Resources
                 'singular' => 'kader',
                 'order' => ['nama', 'asc'],
                 'search' => ['nama', 'nim'],
-                'columns' => ['nama' => 'Nama', 'nim' => 'NIM', 'komisariat' => 'Komisariat', 'jenjang' => 'Jenjang', 'status' => 'Status'],
+                'columns' => ['nama' => 'Nama', 'nim' => 'NIM', 'komisariat' => 'Komisariat', 'jenjang' => 'Jenjang'],
                 'public' => null,
                 'fields' => [
                     'nama' => ['type' => 'text', 'label' => 'Nama', 'rules' => ['required', 'string', 'max:255']],
@@ -134,7 +134,6 @@ class Resources
                     'komisariat' => ['type' => 'select', 'label' => 'Komisariat', 'options' => $list('komisariat'), 'pilihan' => 'komisariat', 'rules' => ['required']],
                     'rayon' => ['type' => 'select', 'label' => 'Rayon', 'options' => $list('rayon'), 'pilihan' => 'rayon', 'rules' => ['required']],
                     'jenjang' => ['type' => 'select', 'label' => 'Jenjang', 'options' => $list('jenjang'), 'pilihan' => 'jenjang', 'rules' => ['required']],
-                    'status' => ['type' => 'select', 'label' => 'Status', 'options' => ['aktif' => 'Aktif', 'alumni' => 'Alumni'], 'rules' => ['required']],
                 ],
             ],
             'buku' => [
