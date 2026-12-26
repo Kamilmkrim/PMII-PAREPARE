@@ -30,18 +30,26 @@
   <div class="container nav">
     <a class="brand" href="{{ route('beranda') }}">
       <span class="logo">{{ config('organisasi.inisial') }}</span>
-      <span>{{ config('organisasi.nama') }}<small>{{ config('organisasi.cabang') }}</small></span>
+      <span>{{ config('organisasi.nama') }}<small>{{ config('organisasi.cabang_singkat') }}</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="Menu utama">
       @foreach ($menu as $rute => $label)
         @php($aktif = request()->routeIs($rute, $rute . '.*'))
         <a href="{{ route($rute) }}" @class(['active' => $aktif]) @if($aktif) aria-current="page" @endif>{{ $label }}</a>
       @endforeach
+      @auth
+        {{-- Di layar HP tombol akun pindah ke sini supaya header tidak melebar. --}}
+        <a class="menu-hp" href="{{ route('admin.dashboard') }}">Panel admin</a>
+        <form class="menu-hp" method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit">Keluar</button>
+        </form>
+      @endauth
     </nav>
     <div class="nav-right">
       @auth
-        <a class="btn btn-outline btn-sm" href="{{ route('admin.dashboard') }}">Admin</a>
-        <form method="POST" action="{{ route('logout') }}">
+        <a class="btn btn-outline btn-sm akun-btn" href="{{ route('admin.dashboard') }}">Admin</a>
+        <form class="akun-btn" method="POST" action="{{ route('logout') }}">
           @csrf
           <button class="btn btn-yellow btn-sm" type="submit">Keluar</button>
         </form>

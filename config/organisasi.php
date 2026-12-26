@@ -15,6 +15,7 @@ return [
     'nama' => 'PMII Kota Parepare',
     'inisial' => 'P',
     'cabang' => 'Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare',
+    'cabang_singkat' => 'Pengurus Cabang Kota Parepare',
     'kota' => 'Kota Parepare',
     'deskripsi' => 'Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia (PMII) Kota Parepare, Sulawesi Selatan. Wadah kaderisasi, kajian, dan gerakan mahasiswa.',
 
@@ -47,10 +48,10 @@ return [
             'ttd' => 'Muhammad Irgi Almanugrah<small>Ketua PC PMII Kota Parepare 2026–2027</small>',
         ],
         [
-            'tab' => 'Tujuan PMII',
-            'judul' => 'Tujuan dan Nilai',
+            'tab' => 'Visi & Misi',
+            'judul' => 'Visi dan Misi',
             'foto' => ['class', 31],
-            'isi' => '<p><strong>Tujuan PMII:</strong> terbentuknya pribadi muslim Indonesia yang bertakwa kepada Allah SWT, berbudi luhur, berilmu, cakap, dan bertanggung jawab dalam mengamalkan ilmunya, serta komitmen memperjuangkan cita-cita kemerdekaan Indonesia.</p><ul class="checklist"><li>Tri Motto: Dzikir, Fikir, Amal Sholeh</li><li>Tri Khidmat: Taqwa, Intelektualitas, Profesionalitas</li><li>Tri Komitmen: Kejujuran, Kebenaran, Keadilan</li><li>Landasan berpikir: Ahlussunnah wal Jama\'ah dan Nilai Dasar Pergerakan (NDP)</li></ul>',
+            'isi' => '<p><strong>Visi:</strong> terbentuknya pribadi muslim Indonesia yang bertakwa kepada Allah SWT, berbudi luhur, berilmu, cakap, dan bertanggung jawab dalam mengamalkan ilmunya, serta komitmen memperjuangkan cita-cita kemerdekaan Indonesia.</p><p><strong>Misi:</strong></p><ul class="checklist"><li>Memperkuat kapasitas dan kaderisasi anggota di setiap komisariat dan rayon</li><li>Mengawal isu-isu kerakyatan di Kota Parepare</li><li>Membangun kerja sama dengan masyarakat dan pemerintah kota</li><li>Menjaga PMII tetap terbuka bagi semua kalangan mahasiswa</li></ul><p class="profil-catatan">Visi mengikuti tujuan PMII dalam AD/ART. Misi disusun dari arah kerja Ketua Cabang 2026–2027 yang disampaikan usai Konfercab XXV.</p>',
             'ttd' => null,
         ],
         [
