@@ -16,8 +16,8 @@ php -d memory_limit=-1 ~/composer.phar install --no-dev --optimize-autoloader --
 echo "3/5 Menjalankan migrasi database..."
 php artisan migrate --force
 
-echo "4/5 Menyalin CSS dan JS ke public_html..."
-cp -r public/css public/js public/fonts "$WEB"/
+echo "4/5 Menyalin CSS, JS, font, dan ikon ke public_html..."
+cp -r public/css public/js public/fonts public/ikon public/favicon.ico "$WEB"/
 
 echo "5/5 Memperbarui cache..."
 php artisan config:cache
