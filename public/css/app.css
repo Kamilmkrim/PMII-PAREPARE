@@ -22,15 +22,16 @@ body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-.container{width:min(1140px,92%);margin:0 auto}
+/* Lebar mengikuti layar: jarak tepi 16 px di HP sampai 64 px di layar lebar, batas 1920 px supaya tidak terlalu melebar
+   di monitor sangat besar. Paragraf dan artikel punya batas lebar sendiri agar tetap nyaman dibaca. */
+:root{--tepi:clamp(16px,3vw,64px)}
+.container{width:min(1920px,calc(100% - 2 * var(--tepi)));margin:0 auto}
 .pimg{position:absolute;inset:0;width:100%;height:100%;display:block}
 img.pimg{object-fit:cover}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ---------- HEADER ---------- */
 .header{position:sticky;top:0;z-index:50;background:var(--blue-dark);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08)}
-/* Header lebih lebar dari isi halaman supaya logo dan menu dekat ke tepi layar. */
-@media (min-width:1201px){.header .container{width:min(1440px,calc(100% - 48px))}}
 .nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;line-height:1.2;flex:none}
 .brand small{white-space:nowrap}
@@ -233,7 +234,7 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .org-card.utama .org-av{width:96px;height:96px;font-size:28px;background:var(--blue-dark);color:#fff;border-color:var(--yellow)}
 .org-av img{width:100%;height:100%;object-fit:cover}
 .org-av.sm{width:48px;height:48px;margin:0;font-size:16px;border-width:2px}
-.biro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.biro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:18px}
 .biro{padding:22px 22px 20px;background:#fff;border:1px solid var(--line);border-radius:18px}
 .biro h3{margin:0 0 16px;font-family:inherit;font-size:16px;font-weight:800;line-height:1.35;color:var(--blue-dark)}
 .biro-koor{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;background:var(--yellow-soft);border:2px solid transparent}
@@ -247,7 +248,6 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .biro-teks b{font-size:14px;font-weight:600;line-height:1.3}
 .biro-teks small{font-size:12px;font-weight:700;color:var(--gray)}
 .org-av.xs{width:40px;height:40px;margin:0;font-size:14px;border-width:2px}
-@media (max-width:860px){.biro-grid{grid-template-columns:1fr}}
 @media (max-width:640px){
   .org-row{gap:10px}
   .org-card{width:calc(50% - 5px);padding:16px 10px}
@@ -292,6 +292,8 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 
 /* ---------- BLOG ---------- */
 .blog-list{display:grid;gap:22px}
+/* Layar lebar: daftar artikel jadi dua kolom supaya kartu tidak melar. */
+@media (min-width:1500px){.blog-list{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-list>.empty{grid-column:1/-1}}
 .article{display:grid;grid-template-columns:300px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.25s;color:inherit}
 .article:hover{box-shadow:0 18px 40px -18px rgba(10,10,10,.25);transform:translateY(-3px)}
 .article .cover{height:100%;min-height:220px}
@@ -517,7 +519,7 @@ tbody tr:last-child td{border-bottom:none}
 .adm-burger{width:44px;height:44px;border-radius:12px;border:1px solid var(--clear-line);background:var(--clear);display:grid;place-items:center;cursor:pointer;flex:none}
 .adm-burger span{width:18px;height:2px;background:#fff;box-shadow:0 -6px #fff,0 6px #fff}
 .adm-shade{position:fixed;inset:0;background:rgba(10,10,10,.5);z-index:70}
-.adm-main{padding:36px clamp(20px,4vw,48px) 72px;min-width:0;width:100%;max-width:1240px}
+.adm-main{padding:36px clamp(20px,4vw,48px) 72px;min-width:0;width:100%;max-width:1680px}
 .adm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
 .adm-head h1{font-size:clamp(24px,3vw,32px);font-family:"Cinzel",Georgia,serif;line-height:1.2}
 .adm-head h1::after{content:"";display:block;width:64px;height:4px;background:var(--yellow);border-radius:2px;margin-top:14px}
