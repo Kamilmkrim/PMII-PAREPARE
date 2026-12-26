@@ -33,7 +33,9 @@
     </a>
     <nav class="menu" id="menu" aria-label="Menu utama">
       @foreach ($menu as $rute => $label)
-        @php($aktif = request()->routeIs($rute, $rute . '.*'))
+        @php
+          $aktif = request()->routeIs($rute, $rute . '.*');
+        @endphp
         <a href="{{ route($rute) }}" @class(['active' => $aktif]) @if($aktif) aria-current="page" @endif>{{ $label }}</a>
       @endforeach
       @auth
@@ -52,8 +54,6 @@
           @csrf
           <button class="btn btn-yellow btn-sm" type="submit">Keluar</button>
         </form>
-      @else
-        <a class="btn btn-yellow btn-sm" href="{{ route('login') }}">Login</a>
       @endauth
       <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="menu">
         <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#fff" stroke-width="2"/></svg>
@@ -93,14 +93,24 @@
         <h4>Sekretariat</h4>
         <ul>
           <li><a href="{{ config('organisasi.kontak.peta') }}" target="_blank" rel="noopener">{{ config('organisasi.kontak.alamat') }}</a></li>
-          <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', config('organisasi.kontak.telepon')) }}">{{ config('organisasi.kontak.telepon') }}</a></li>
-          <li><a href="mailto:{{ config('organisasi.kontak.email') }}">{{ config('organisasi.kontak.email') }}</a></li>
+          @php
+            // Nomor WhatsApp internasional: buang selain angka, 0 di depan jadi 62.
+            $wa = preg_replace('/^0/', '62', preg_replace('/\D/', '', (string) config('organisasi.kontak.telepon')));
+          @endphp
+          @if ($wa)
+            <li><a href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo ' . config('organisasi.nama') . ', ') }}" target="_blank" rel="noopener" aria-label="Kirim pesan WhatsApp ke {{ config('organisasi.kontak.telepon') }}">{{ config('organisasi.kontak.telepon') }}</a></li>
+          @endif
+          @if (config('organisasi.kontak.email'))
+            <li><a href="mailto:{{ config('organisasi.kontak.email') }}?subject={{ rawurlencode('Pesan dari website ' . config('organisasi.nama')) }}" aria-label="Kirim email ke {{ config('organisasi.kontak.email') }}">{{ config('organisasi.kontak.email') }}</a></li>
+          @endif
+          @guest
+            <li><a class="foot-login" href="{{ route('login') }}">Login</a></li>
+          @endguest
         </ul>
       </div>
     </div>
     <div class="copy">
       <span>© {{ now()->year }} {{ config('organisasi.cabang') }}</span>
-      @guest<span><a href="{{ route('login') }}">Masuk admin</a></span>@endguest
     </div>
   </div>
 </footer>
