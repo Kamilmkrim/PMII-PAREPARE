@@ -1,8 +1,7 @@
 @extends('layouts.app', ['title' => 'Galeri'])
 
 @section('content')
-<x-page-head crumb="Galeri" title="Galeri Dokumentasi"
-  text="Dokumentasi kegiatan kaderisasi, kajian, dan aksi organisasi." :seed="909" kind="outdoor" />
+<x-page-head halaman="galeri" crumb="Galeri" :seed="909" kind="outdoor" />
 
 <section class="section">
   <div class="container">

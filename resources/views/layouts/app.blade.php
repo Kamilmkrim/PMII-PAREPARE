@@ -28,7 +28,7 @@
 <header class="header">
   <div class="container nav">
     <a class="brand" href="{{ route('beranda') }}">
-      <span class="logo">{{ config('organisasi.inisial') }}</span>
+      @include('partials.logo')
       <span>{{ config('organisasi.nama') }}<small>{{ config('organisasi.cabang_singkat') }}</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="Menu utama">
@@ -70,10 +70,10 @@
   <div class="container">
     <div class="foot-grid">
       <div class="foot-brand">
-        <a class="brand" href="{{ route('beranda') }}"><span class="logo">{{ config('organisasi.inisial') }}</span><span>{{ config('organisasi.nama') }}</span></a>
+        <a class="brand" href="{{ route('beranda') }}">@include('partials.logo')<span>{{ config('organisasi.nama') }}</span></a>
         <p>{{ config('organisasi.deskripsi') }}</p>
         <div class="socials">
-          @foreach (config('organisasi.sosial') as [$kunci, $nama, $url])
+          @foreach (collect(config('organisasi.sosial'))->filter(fn ($s) => filled($s[2])) as [$kunci, $nama, $url])
             <a class="so-{{ $kunci }}" href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $nama }} {{ config('organisasi.nama') }}" title="{{ $nama }}">@include('partials.ikon-sosial', ['ikon' => $kunci])</a>
           @endforeach
         </div>

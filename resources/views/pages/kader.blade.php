@@ -1,8 +1,7 @@
 @extends('layouts.app', ['title' => 'Data Kader'])
 
 @section('content')
-<x-page-head crumb="Kader" title="Data Kader"
-  text="Basis data kader {{ config('organisasi.cabang') }}. Halaman ini hanya untuk pengurus yang sudah masuk." :seed="260" />
+<x-page-head halaman="kader" crumb="Kader" :seed="260" />
 
 <section class="section">
   <div class="container">

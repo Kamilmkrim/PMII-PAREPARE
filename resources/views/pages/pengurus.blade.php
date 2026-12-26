@@ -6,8 +6,7 @@
 @endphp
 
 @section('content')
-<x-page-head crumb="Struktur Pengurus" title="Struktur Pengurus"
-  text="Susunan Pengurus Cabang PMII Kota Parepare masa khidmat 2026–2027. Klik nama atau foto untuk melihat profil." :seed="47" />
+<x-page-head halaman="pengurus" crumb="Struktur Pengurus" :seed="47" />
 
 <section class="section">
   <div class="container">

@@ -8,12 +8,17 @@
  * - Konfercab XXV: https://smartnewscelebes.com/2026/09/28/muhammad-irgi-almanugrah-resmi-nahkodai-pmii-parepare-periode-2026-2027/
  * - Konfercab XXIV: https://maupa.id/usai-konfercab-lahirlah-wajah-baru-pmii-parepare/
  * Tujuan, tri motto, dan jenjang kaderisasi mengikuti ketentuan PMII secara nasional.
- * Perbarui file ini bila ada data resmi yang berubah.
+ * Ini nilai BAWAAN. Teks dan gambar yang diubah di admin (menu "Teks & gambar situs") disimpan di tabel
+ * pengaturans dan menimpa nilai di sini, jadi admin tidak perlu menyentuh file ini.
+ * Teks berformat (isi profil) memakai format sederhana: baris kosong = paragraf baru, "- " = daftar,
+ * **teks** = tebal, "> " di awal paragraf = catatan kecil.
  */
 
 return [
     'nama' => 'PMII Kota Parepare',
     'inisial' => 'P',
+    // Gambar logo (jalur di storage publik). Kosong = kotak kuning berisi inisial.
+    'logo' => null,
     'cabang' => 'Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare',
     'cabang_singkat' => 'Pengurus Cabang Kota Parepare',
     'kota' => 'Kota Parepare',
@@ -36,6 +41,9 @@ return [
     'hero' => [
         'lead' => 'Ruang kaderisasi, kajian, dan gerakan mahasiswa Islam di kampus-kampus Kota Parepare.',
         'motto' => 'Dzikir, Fikir, Amal Sholeh',
+        'tombol_agenda' => 'Lihat agenda terdekat',
+        'tombol_jadwal' => 'Lihat jadwal kegiatan',
+        'tombol_profil' => 'Profil dan sejarah',
         // Foto latar hero diatur di panel admin, menu "Slide Hero".
     ],
 
@@ -44,23 +52,74 @@ return [
             'tab' => 'Ketua Cabang',
             'judul' => 'Ketua Cabang 2026–2027',
             'foto' => ['crowd', 1],
-            'isi' => '<p>Muhammad Irghi Almanugrah terpilih sebagai Ketua PC PMII Kota Parepare masa khidmat 2026–2027 melalui Konferensi Cabang XXV pada September 2026. Pada Konfercab sebelumnya (Maret 2025) ia menjadi ketua panitia.</p><p>Dalam pemberitaan usai terpilih, ia menyebut tiga arah kerja: memperkuat kapasitas kader, mengawal isu kerakyatan di Parepare, dan membangun kerja sama dengan masyarakat serta pemerintah kota.</p>',
-            'ttd' => 'Muhammad Irghi Almanugrah<small>Ketua PC PMII Kota Parepare 2026–2027</small>',
+            'isi' => "Muhammad Irghi Almanugrah terpilih sebagai Ketua PC PMII Kota Parepare masa khidmat 2026–2027 melalui Konferensi Cabang XXV pada September 2026. Pada Konfercab sebelumnya (Maret 2025) ia menjadi ketua panitia.\n\nDalam pemberitaan usai terpilih, ia menyebut tiga arah kerja: memperkuat kapasitas kader, mengawal isu kerakyatan di Parepare, dan membangun kerja sama dengan masyarakat serta pemerintah kota.",
+            'ttd' => 'Muhammad Irghi Almanugrah',
+            'ttd_jabatan' => 'Ketua PC PMII Kota Parepare 2026–2027',
+            'gambar' => null,
         ],
         [
             'tab' => 'Visi & Misi',
             'judul' => 'Visi dan Misi',
             'foto' => ['class', 31],
-            'isi' => '<p><strong>Visi:</strong> terbentuknya pribadi muslim Indonesia yang bertakwa kepada Allah SWT, berbudi luhur, berilmu, cakap, dan bertanggung jawab dalam mengamalkan ilmunya, serta komitmen memperjuangkan cita-cita kemerdekaan Indonesia.</p><p><strong>Misi:</strong></p><ul class="checklist"><li>Memperkuat kapasitas dan kaderisasi anggota di setiap komisariat dan rayon</li><li>Mengawal isu-isu kerakyatan di Kota Parepare</li><li>Membangun kerja sama dengan masyarakat dan pemerintah kota</li><li>Menjaga PMII tetap terbuka bagi semua kalangan mahasiswa</li></ul><p class="profil-catatan">Visi mengikuti tujuan PMII dalam AD/ART. Misi disusun dari arah kerja Ketua Cabang 2026–2027 yang disampaikan usai Konfercab XXV.</p>',
+            'isi' => "**Visi:** terbentuknya pribadi muslim Indonesia yang bertakwa kepada Allah SWT, berbudi luhur, berilmu, cakap, dan bertanggung jawab dalam mengamalkan ilmunya, serta komitmen memperjuangkan cita-cita kemerdekaan Indonesia.\n\n**Misi:**\n- Memperkuat kapasitas dan kaderisasi anggota di setiap komisariat dan rayon\n- Mengawal isu-isu kerakyatan di Kota Parepare\n- Membangun kerja sama dengan masyarakat dan pemerintah kota\n- Menjaga PMII tetap terbuka bagi semua kalangan mahasiswa\n\n> Visi mengikuti tujuan PMII dalam AD/ART. Misi disusun dari arah kerja Ketua Cabang 2026–2027 yang disampaikan usai Konfercab XXV.",
             'ttd' => null,
+            'ttd_jabatan' => null,
+            'gambar' => null,
         ],
         [
             'tab' => 'Sejarah Singkat',
             'judul' => 'Sejarah Singkat',
             'foto' => ['crowd', 47],
-            'isi' => '<p>PMII berdiri pada 17 April 1960 di Surabaya, dengan Mahbub Djunaidi sebagai ketua umum pertama. Organisasi ini tumbuh menjadi salah satu organisasi mahasiswa Islam terbesar di Indonesia.</p><p>Di Parepare, PMII hadir melalui Pengurus Cabang yang kini membawahi 4 komisariat dan 4 rayon, termasuk Komisariat IAIN Parepare. Konfercab XXIV pada 22–23 Maret 2025 memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri. Konfercab XXV pada September 2026 memilih Muhammad Irghi Almanugrah.</p>',
+            'isi' => "PMII berdiri pada 17 April 1960 di Surabaya, dengan Mahbub Djunaidi sebagai ketua umum pertama. Organisasi ini tumbuh menjadi salah satu organisasi mahasiswa Islam terbesar di Indonesia.\n\nDi Parepare, PMII hadir melalui Pengurus Cabang yang kini membawahi 4 komisariat dan 4 rayon, termasuk Komisariat IAIN Parepare. Konfercab XXIV pada 22–23 Maret 2025 memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri. Konfercab XXV pada September 2026 memilih Muhammad Irghi Almanugrah.",
             'ttd' => null,
+            'ttd_jabatan' => null,
+            'gambar' => null,
         ],
+    ],
+
+    // Judul dan teks bagian-bagian beranda. ":komisariat" dan ":kota" diganti otomatis dengan angkanya.
+    'beranda' => [
+        'profil_label' => 'Profil Organisasi',
+        'profil_judul' => 'Mengenal Kami Lebih Dekat',
+        'jaringan_label' => 'Jaringan kader',
+        'jaringan_judul' => 'Satu cabang, :komisariat komisariat',
+        'jaringan_teks' => 'Kader PMII berhimpun di komisariat dan rayon di kampus-kampus :kota. Jumlah komisariat dan rayon mengikuti profil resmi PC PMII Kota Parepare.',
+        'kabar_label' => 'Kabar Terbaru',
+        'kabar_judul' => 'Kabar Pergerakan',
+        'kabar_tombol' => 'Lihat semua artikel',
+        'agenda_label' => 'Jadwal',
+        'agenda_judul' => 'Agenda Mendatang',
+        'agenda_tombol' => 'Lihat semua agenda',
+        'agenda_kosong' => 'Belum ada agenda mendatang.',
+        'jenjang_label' => 'Jenjang',
+        'jenjang_judul' => 'Jenjang Kaderisasi',
+        'jenjang_teks' => 'Empat tahap pembentukan kader yang dirancang bertahap, dari pengenalan hingga tingkat nasional.',
+        'galeri_label' => 'Dokumentasi',
+        'galeri_judul' => 'Galeri Pilihan',
+        'galeri_tombol' => 'Buka galeri',
+        'galeri_kosong' => 'Dokumentasi kegiatan belum diunggah.',
+        'cta_label' => 'Bergabung',
+        'cta_judul' => 'Jadilah Bagian dari Pergerakan',
+        'cta_teks' => 'Ikuti kaderisasi, kajian, dan kegiatan sosial bersama kami. Informasi pendaftaran akan diumumkan melalui agenda.',
+        'cta_tombol' => 'Lihat Agenda',
+    ],
+
+    // Kepala tiap halaman: judul, teks pengantar, dan gambar latar (kosong = ilustrasi).
+    'halaman' => [
+        'blog' => ['judul' => 'Blog & Artikel', 'teks' => 'Berita, artikel, dan tulisan terbaru dari Pengurus Cabang.', 'gambar' => null],
+        'agenda' => ['judul' => 'Agenda Kegiatan', 'teks' => 'Daftar kegiatan Pengurus Cabang, lengkap dengan kategori dan status.', 'gambar' => null],
+        'galeri' => ['judul' => 'Galeri Dokumentasi', 'teks' => 'Dokumentasi kegiatan kaderisasi, kajian, dan aksi organisasi.', 'gambar' => null],
+        'pengurus' => ['judul' => 'Struktur Pengurus', 'teks' => 'Susunan Pengurus Cabang PMII Kota Parepare masa khidmat 2026–2027. Klik nama atau foto untuk melihat profil.', 'gambar' => null],
+        'kader' => ['judul' => 'Data Kader', 'teks' => 'Basis data kader Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare. Halaman ini hanya untuk pengurus yang sudah masuk.', 'gambar' => null],
+        'perpus' => ['judul' => 'Perpustakaan', 'teks' => 'Koleksi buku dan bacaan yang dapat diakses oleh seluruh kader.', 'gambar' => null],
+    ],
+
+    'login' => [
+        'judul' => 'Masuk ke Akun Anda',
+        'teks' => 'Gunakan akun kader untuk mengakses layanan.',
+        'gambar_judul' => 'Satu akun untuk seluruh layanan kader.',
+        'gambar_teks' => 'Data kader, perpustakaan, dan agenda dalam satu tempat.',
+        'gambar' => null,
     ],
 
     'jenjang_kaderisasi' => [

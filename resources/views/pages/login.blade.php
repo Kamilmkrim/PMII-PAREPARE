@@ -2,14 +2,15 @@
 
 @section('content')
 <section class="login-wrap">
-  <div class="login-art"><x-foto kind="crowd" :seed="77" />
-    <div class="cap"><b>Satu akun untuk seluruh layanan kader.</b>Data kader, perpustakaan, dan agenda dalam satu tempat.</div>
+  @php($lg = config('organisasi.login'))
+  <div class="login-art"><x-foto kind="crowd" :seed="77" :src="!empty($lg['gambar']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($lg['gambar']) : null" :eager="true" />
+    <div class="cap"><b>{{ $lg['gambar_judul'] }}</b>{{ $lg['gambar_teks'] }}</div>
   </div>
   <div class="login-side">
     <div class="login-card">
-      <div class="logo">{{ config('organisasi.inisial') }}</div>
-      <h2>Masuk ke Akun Anda</h2>
-      <p>Gunakan akun kader untuk mengakses layanan.</p>
+      @include('partials.logo')
+      <h2>{{ $lg['judul'] }}</h2>
+      <p>{{ $lg['teks'] }}</p>
       <form class="form" method="POST" action="{{ route('login.store') }}" novalidate>
         @csrf
         @if ($errors->any())

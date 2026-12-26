@@ -25,14 +25,14 @@
       <span aria-hidden="true"></span>
     </button>
     <a class="adm-brand" href="{{ route('admin.dashboard') }}">
-      <span class="logo">{{ config('organisasi.inisial') }}</span>
+      @include('partials.logo')
       <span>Panel Admin<small>{{ config('organisasi.nama') }}</small></span>
     </a>
   </header>
 
   <aside class="adm-side" id="adm-side">
     <a class="adm-brand" href="{{ route('admin.dashboard') }}">
-      <span class="logo">{{ config('organisasi.inisial') }}</span>
+      @include('partials.logo')
       <span>Panel Admin<small>{{ config('organisasi.nama') }}</small></span>
     </a>
 
@@ -48,6 +48,7 @@
         @endforeach
       @endforeach
       <p class="adm-nav-title">Pengaturan</p>
+      <a href="{{ route('admin.teks') }}" @class(['on' => request()->routeIs('admin.teks')]) @if(request()->routeIs('admin.teks')) aria-current="page" @endif>Teks &amp; gambar situs</a>
       <a href="{{ route('admin.pilihan') }}" @class(['on' => request()->routeIs('admin.pilihan')]) @if(request()->routeIs('admin.pilihan')) aria-current="page" @endif>Kategori &amp; pilihan</a>
       <a href="{{ route('admin.akun') }}" @class(['on' => request()->routeIs('admin.akun')]) @if(request()->routeIs('admin.akun')) aria-current="page" @endif>Akun saya</a>
     </nav>

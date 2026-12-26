@@ -1,8 +1,7 @@
 @extends('layouts.app', ['title' => 'Agenda'])
 
 @section('content')
-<x-page-head crumb="Agenda" title="Agenda Kegiatan"
-  text="Daftar kegiatan Pengurus Cabang, lengkap dengan kategori dan status." :seed="120" kind="class" />
+<x-page-head halaman="agenda" crumb="Agenda" :seed="120" kind="class" />
 
 <section class="section">
   <div class="container">

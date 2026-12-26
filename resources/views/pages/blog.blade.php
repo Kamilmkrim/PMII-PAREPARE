@@ -1,8 +1,7 @@
 @extends('layouts.app', ['title' => 'Blog'])
 
 @section('content')
-<x-page-head crumb="Blog" title="Blog & Artikel"
-  text="Berita, artikel, dan tulisan terbaru dari Pengurus Cabang." :seed="512" kind="class" />
+<x-page-head halaman="blog" crumb="Blog" :seed="512" kind="class" />
 
 <section class="section">
   <div class="container">

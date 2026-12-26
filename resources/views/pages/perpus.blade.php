@@ -1,8 +1,7 @@
 @extends('layouts.app', ['title' => 'Perpustakaan'])
 
 @section('content')
-<x-page-head crumb="Perpustakaan" title="Perpustakaan"
-  text="Koleksi buku dan bacaan yang dapat diakses oleh seluruh kader." :seed="333" kind="class" />
+<x-page-head halaman="perpus" crumb="Perpustakaan" :seed="333" kind="class" />
 
 <section class="section">
   <div class="container">

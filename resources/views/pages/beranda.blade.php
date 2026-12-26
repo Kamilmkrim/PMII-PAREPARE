@@ -3,6 +3,8 @@
 @section('content')
 @php
   $hero = config('organisasi.hero');
+  $b = config('organisasi.beranda');
+  $isi = fn ($teks) => strtr($teks, [':komisariat' => $stat['komisariat'], ':rayon' => $stat['rayon'], ':kota' => config('organisasi.kota')]);
   $terdekat = $agenda->first();
   $ukuran = fn ($s) => @getimagesize(\Illuminate\Support\Facades\Storage::disk('public')->path($s->gambar)) ?: [1920, 1080];
 @endphp
@@ -27,11 +29,11 @@
       <p class="hero-motto">“{{ $hero['motto'] }}”</p>
       <div class="hero-btns">
         @if ($terdekat)
-          <a class="btn btn-yellow" href="{{ route('agenda.show', $terdekat) }}">Lihat agenda terdekat</a>
+          <a class="btn btn-yellow" href="{{ route('agenda.show', $terdekat) }}">{{ $hero['tombol_agenda'] }}</a>
         @else
-          <a class="btn btn-yellow" href="{{ route('agenda') }}">Lihat jadwal kegiatan</a>
+          <a class="btn btn-yellow" href="{{ route('agenda') }}">{{ $hero['tombol_jadwal'] }}</a>
         @endif
-        <a class="btn btn-outline" href="#profil">Profil dan sejarah</a>
+        <a class="btn btn-outline" href="#profil">{{ $hero['tombol_profil'] }}</a>
       </div>
     </div>
 
@@ -64,8 +66,8 @@
 <section class="section" id="profil">
   <div class="container">
     <div class="head">
-      <span class="eyebrow">Profil Organisasi</span>
-      <h2>Mengenal Kami Lebih Dekat</h2>
+      <span class="eyebrow">{{ $b['profil_label'] }}</span>
+      <h2>{{ $b['profil_judul'] }}</h2>
     </div>
     <div class="tabs" role="tablist">
       @foreach (config('organisasi.profil') as $i => $t)
@@ -74,11 +76,11 @@
     </div>
     @foreach (config('organisasi.profil') as $i => $t)
       <div class="profile-grid" data-tabpanel role="tabpanel" @if($i !== 0) hidden @endif>
-        <div class="photo"><x-foto :kind="$t['foto'][0]" :seed="$t['foto'][1]" :label="$t['judul']" /></div>
+        <div class="photo"><x-foto :kind="$t['foto'][0]" :seed="$t['foto'][1]" :label="$t['judul']" :src="!empty($t['gambar']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($t['gambar']) : null" /></div>
         <div class="profile-text">
           <h3>{{ $t['judul'] }}</h3>
-          {!! $t['isi'] !!}
-          @if ($t['ttd'])<div class="sig">{!! $t['ttd'] !!}</div>@endif
+          {!! \App\Support\Konten::html($t['isi']) !!}
+          @if (!empty($t['ttd']))<div class="sig">{{ $t['ttd'] }}@if (!empty($t['ttd_jabatan']))<small>{{ $t['ttd_jabatan'] }}</small>@endif</div>@endif
         </div>
       </div>
     @endforeach
@@ -89,9 +91,9 @@
 <section class="jaringan" aria-labelledby="jaringan-title">
   <div class="container jaringan-grid">
     <div class="jaringan-intro">
-      <p class="jaringan-kicker">Jaringan kader</p>
-      <h2 id="jaringan-title">Satu cabang, {{ $stat['komisariat'] }} komisariat</h2>
-      <p>Kader PMII berhimpun di komisariat dan rayon di kampus-kampus {{ config('organisasi.kota') }}. Jumlah komisariat dan rayon mengikuti profil resmi PC PMII Kota Parepare.</p>
+      <p class="jaringan-kicker">{{ $b['jaringan_label'] }}</p>
+      <h2 id="jaringan-title">{{ $isi($b['jaringan_judul']) }}</h2>
+      <p>{{ $isi($b['jaringan_teks']) }}</p>
     </div>
 
     <div class="jaringan-data">
@@ -118,8 +120,8 @@
 <section class="section">
   <div class="container">
     <div class="head-row">
-      <div class="head"><span class="eyebrow">Kabar Terbaru</span><h2>Kabar Pergerakan</h2></div>
-      <a class="btn btn-ghost btn-sm" href="{{ route('blog') }}">Lihat semua artikel</a>
+      <div class="head"><span class="eyebrow">{{ $b['kabar_label'] }}</span><h2>{{ $b['kabar_judul'] }}</h2></div>
+      <a class="btn btn-ghost btn-sm" href="{{ route('blog') }}">{{ $b['kabar_tombol'] }}</a>
     </div>
     <div class="grid-3">
       @foreach ($artikel as $a)
@@ -132,13 +134,13 @@
 <section class="section alt">
   <div class="container">
     <div class="head-row">
-      <div class="head"><span class="eyebrow">Jadwal</span><h2>Agenda Mendatang</h2></div>
-      <a class="btn btn-ghost btn-sm" href="{{ route('agenda') }}">Lihat semua agenda</a>
+      <div class="head"><span class="eyebrow">{{ $b['agenda_label'] }}</span><h2>{{ $b['agenda_judul'] }}</h2></div>
+      <a class="btn btn-ghost btn-sm" href="{{ route('agenda') }}">{{ $b['agenda_tombol'] }}</a>
     </div>
     @forelse ($agenda as $e)
       @include('partials.event', ['e' => $e])
     @empty
-      <div class="empty">Belum ada agenda mendatang.</div>
+      <div class="empty">{{ $b['agenda_kosong'] }}</div>
     @endforelse
   </div>
 </section>
@@ -146,9 +148,9 @@
 <section class="section">
   <div class="container">
     <div class="head center">
-      <span class="eyebrow">Jenjang</span>
-      <h2>Jenjang Kaderisasi</h2>
-      <p class="lead">Empat tahap pembentukan kader yang dirancang bertahap, dari pengenalan hingga tingkat nasional.</p>
+      <span class="eyebrow">{{ $b['jenjang_label'] }}</span>
+      <h2>{{ $b['jenjang_judul'] }}</h2>
+      @if ($b['jenjang_teks'])<p class="lead">{{ $b['jenjang_teks'] }}</p>@endif
     </div>
     <div class="steps">
       @foreach (config('organisasi.jenjang_kaderisasi') as $i => $j)
@@ -175,14 +177,14 @@
 <section class="section alt">
   <div class="container">
     <div class="head-row">
-      <div class="head"><span class="eyebrow">Dokumentasi</span><h2>Galeri Pilihan</h2></div>
-      <a class="btn btn-ghost btn-sm" href="{{ route('galeri') }}">Buka galeri</a>
+      <div class="head"><span class="eyebrow">{{ $b['galeri_label'] }}</span><h2>{{ $b['galeri_judul'] }}</h2></div>
+      <a class="btn btn-ghost btn-sm" href="{{ route('galeri') }}">{{ $b['galeri_tombol'] }}</a>
     </div>
     <div class="gallery">
       @forelse ($galeri as $g)
         @include('partials.tile', ['g' => $g])
       @empty
-        <div class="empty" style="grid-column:1/-1">Dokumentasi kegiatan belum diunggah.</div>
+        <div class="empty" style="grid-column:1/-1">{{ $b['galeri_kosong'] }}</div>
       @endforelse
     </div>
   </div>
@@ -191,11 +193,11 @@
 <section class="cta">
   <div class="container cta-inner">
     <div>
-      <span class="eyebrow">Bergabung</span>
-      <h2>Jadilah Bagian dari Pergerakan</h2>
-      <p>Ikuti kaderisasi, kajian, dan kegiatan sosial bersama kami. Informasi pendaftaran akan diumumkan melalui agenda.</p>
+      <span class="eyebrow">{{ $b['cta_label'] }}</span>
+      <h2>{{ $b['cta_judul'] }}</h2>
+      @if ($b['cta_teks'])<p>{{ $b['cta_teks'] }}</p>@endif
     </div>
-    <a class="btn btn-blue" href="{{ route('agenda') }}">Lihat Agenda</a>
+    <a class="btn btn-blue" href="{{ route('agenda') }}">{{ $b['cta_tombol'] }}</a>
   </div>
 </section>
 @endsection

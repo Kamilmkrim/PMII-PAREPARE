@@ -3,6 +3,7 @@
 use App\Admin\Resources;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PilihanController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->prefix('admin/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::put('{bagian}', 'update')->name('.update');
+    Route::delete('{bagian}', 'reset')->name('.reset');
+});
 
 Route::middleware('auth')->prefix('admin/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
     Route::get('/', 'index');
