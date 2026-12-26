@@ -32,9 +32,12 @@ class SiteController extends Controller
 
     public function pengurus()
     {
-        $grup = Pengurus::orderBy('urutan_grup')->orderBy('urutan')->orderBy('id')->get()->groupBy('grup');
+        // Bagian (BPH, Biro, Badan Semi Otonom) berisi beberapa kelompok; urutan bagian mengikuti kelompok pertamanya.
+        $bagian = Pengurus::orderBy('urutan_grup')->orderBy('urutan')->orderBy('id')->get()
+            ->groupBy('bagian')->map(fn ($orang) => $orang->groupBy('grup'));
+        $jumlah = Pengurus::count();
 
-        return view('pages.pengurus', compact('grup'));
+        return view('pages.pengurus', compact('bagian', 'jumlah'));
     }
 
     public function galeri(Request $request)

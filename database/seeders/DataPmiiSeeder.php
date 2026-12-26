@@ -8,7 +8,6 @@ use App\Models\Buku;
 use App\Models\Galeri;
 use App\Models\HeroSlide;
 use App\Models\Kader;
-use App\Models\Pengurus;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -79,18 +78,18 @@ class DataPmiiSeeder extends Seeder
                 'PC PMII Kota Parepare menggelar aksi konsolidasi di depan Masjid Terapung B.J. Habibie dengan enam tuntutan untuk pemerintah pusat.',
                 ['PC PMII Kota Parepare menggelar aksi konsolidasi di depan Masjid Terapung B.J. Habibie pada Rabu, 21 Oktober 2026, sebagai evaluasi dua tahun pemerintahan Prabowo-Gibran.',
                  'Aksi ini membawa enam tuntutan, antara lain soal program Makan Bergizi Gratis, Koperasi Desa Merah Putih, krisis ekologi dan ekonomi, gelombang PHK, pendidikan, serta menurunnya kepercayaan publik. Koordinator lapangan aksi adalah Sufriyadi.',
-                 'Ketua PC PMII Kota Parepare, Muhammad Irgi Almanugrah, menegaskan bahwa seluruh tuntutan itu sama-sama menjadi prioritas.']],
+                 'Ketua PC PMII Kota Parepare, Muhammad Irghi Almanugrah, menegaskan bahwa seluruh tuntutan itu sama-sama menjadi prioritas.']],
             ['BERITA', 'outdoor', 'PMII Parepare Turun ke Tiga Titik Kota, Evaluasi Dua Tahun Kabinet Merah Putih', 'Indozone', '2026-10-20',
                 'https://news.indozone.id/tau-gak-sih/amp/2486738315/peringati-2-tahun-kabinet-merah-putih-pmii-parepare-gelar-aksi-demo-di-3-lokasi', ['Aksi', 'Kebijakan Publik'],
                 'Massa aksi bergerak dari sekretariat cabang menuju gerbang IAIN Parepare, Monumen Cinta Habibie-Ainun, dan berakhir di Patung Kuda Kencana.',
                 ['Pengurus Cabang PMII Kota Parepare menggelar unjuk rasa pada 20 Oktober 2026 untuk mengevaluasi dua tahun pemerintahan Prabowo-Gibran. Massa berkumpul di sekretariat PC PMII Parepare sekitar pukul 14.00 WITA.',
                  'Rute aksi melewati tiga titik: gerbang IAIN Parepare di Jalan Poros Parepare-Pinrang, Monumen Cinta Habibie-Ainun di Kecamatan Ujung, dan berakhir di Patung Kuda Kencana, Sumpang Minangae.',
                  'Kritik yang disampaikan mencakup pendidikan dan program unggulan pemerintah, harga energi, daya beli, kebebasan berpendapat, peran militer di ranah sipil, dan lingkungan hidup.']],
-            ['BERITA', 'crowd', 'Muhammad Irgi Almanugrah Terpilih Menjadi Ketua PC PMII Parepare 2026–2027', 'Smart News Celebes', '2026-09-28',
+            ['BERITA', 'crowd', 'Muhammad Irghi Almanugrah Terpilih Menjadi Ketua PC PMII Parepare 2026–2027', 'Smart News Celebes', '2026-09-28',
                 'https://smartnewscelebes.com/2026/09/28/muhammad-irgi-almanugrah-resmi-nahkodai-pmii-parepare-periode-2026-2027/', ['Konfercab', 'Organisasi'],
-                'Konferensi Cabang XXV menetapkan Muhammad Irgi Almanugrah sebagai Ketua PC PMII Kota Parepare masa khidmat 2026–2027.',
-                ['Konferensi Cabang XXV PMII Kota Parepare menuntaskan seluruh agenda sidang dan memilih Muhammad Irgi Almanugrah sebagai ketua cabang untuk masa khidmat 2026–2027.',
-                 'Usai terpilih, Irgi menyebut prioritasnya adalah memperkuat kapasitas internal kader dan mengawal isu-isu kerakyatan di Parepare. Ia juga ingin membangun kerja sama dengan masyarakat dan pemerintah kota, serta menjaga PMII tetap terbuka bagi semua kalangan mahasiswa.']],
+                'Konferensi Cabang XXV menetapkan Muhammad Irghi Almanugrah sebagai Ketua PC PMII Kota Parepare masa khidmat 2026–2027.',
+                ['Konferensi Cabang XXV PMII Kota Parepare menuntaskan seluruh agenda sidang dan memilih Muhammad Irghi Almanugrah sebagai ketua cabang untuk masa khidmat 2026–2027.',
+                 'Usai terpilih, Irghi menyebut prioritasnya adalah memperkuat kapasitas internal kader dan mengawal isu-isu kerakyatan di Parepare. Ia juga ingin membangun kerja sama dengan masyarakat dan pemerintah kota, serta menjaga PMII tetap terbuka bagi semua kalangan mahasiswa.']],
             ['BERITA', 'class', 'PMII Komisariat IAIN Parepare Buka Pendaftaran MAPABA 2026', 'LPM Red Line', '2026-09-06',
                 'https://www.lpmredline.com/2026/09/pmii-iain-parepare-buka-mapaba-dorong.html', ['MAPABA', 'Kaderisasi', 'IAIN Parepare'],
                 'PK PMII IAIN Parepare membuka pendaftaran MAPABA, jenjang pertama kaderisasi PMII, bagi mahasiswa baru.',
@@ -170,7 +169,7 @@ class DataPmiiSeeder extends Seeder
                 'https://maupa.id/usai-konfercab-lahirlah-wajah-baru-pmii-parepare/', ['Konfercab', 'Organisasi', 'Kopri'],
                 'Konfercab XXIV PMII Parepare pada 22–23 Maret 2025 memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri.',
                 ['Konferensi Cabang ke-24 PMII Parepare digelar pada 22–23 Maret 2025 di Balai Ainun Habibie dan Kantor NU Parepare dengan tema transformasi gerakan dan penguatan sinergi.',
-                 'Agung Arra terpilih sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri, keduanya secara aklamasi karena masing-masing menjadi satu-satunya kandidat yang lolos berkas. Ketua panitia Konfercab adalah Muhammad Irgi Almanugrah.',
+                 'Agung Arra terpilih sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri, keduanya secara aklamasi karena masing-masing menjadi satu-satunya kandidat yang lolos berkas. Ketua panitia Konfercab adalah Muhammad Irghi Almanugrah.',
                  'Kegiatan ini dirangkai dengan temu kader dan alumni serta buka puasa bersama. Agung menekankan pembenahan kaderisasi di semua tingkat, dari cabang sampai rayon.']],
             ['BERITA', 'class', 'Kawal Kaderisasi, Ketua PC PMII Parepare Buka PKD PK PMII IAIN Parepare', $pc, '2024-07-22',
                 self::BLOG . 'berita-2/kawal-kaderisasi-ketua-pc-pmii-parepare-buka-kegiatan-pkd-pk-pmii-komisariat-iain-parepare-2', ['PKD', 'Kaderisasi', 'IAIN Parepare'],
@@ -214,36 +213,9 @@ class DataPmiiSeeder extends Seeder
         }
     }
 
-    /**
-     * Nama yang tercantum di sumber publik. Struktur lengkap 2026–2027 belum dipublikasikan,
-     * jadi pengurus inti 2025–2026 dari profil resmi tetap ditampilkan dengan label periodenya.
-     */
+    /** Susunan pengurus 2026–2027 ada di PengurusSeeder supaya bisa diperbarui sendiri. */
     private function pengurus(): void
     {
-        Pengurus::query()->delete();
-        $grup = [
-            'Ketua Cabang 2026–2027' => [
-                ['Muhammad Irgi Almanugrah', 'Ketua Cabang'],
-            ],
-            'Pengurus Inti 2025–2026' => [
-                ['Agung Arra', 'Ketua Umum'],
-                ['Muhammad Royyan Duntu', 'Sekretaris Umum'],
-                ['Muh. Renaldi', 'Bendahara Umum'],
-                ['Rieyandy Aries', 'Ketua I Bidang Kaderisasi'],
-            ],
-            'Kopri 2025–2026' => [
-                ['Hajrawati', 'Ketua Kopri'],
-            ],
-        ];
-        $g = 0;
-        foreach ($grup as $nama => $anggota) {
-            $g++;
-            foreach ($anggota as $u => [$orang, $jabatan]) {
-                Pengurus::create([
-                    'grup' => $nama, 'urutan_grup' => $g, 'urutan' => $u + 1,
-                    'nama' => $orang, 'jabatan' => $jabatan, 'instagram' => null,
-                ]);
-            }
-        }
+        $this->call(PengurusSeeder::class);
     }
 }

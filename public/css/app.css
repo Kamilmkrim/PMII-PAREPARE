@@ -185,6 +185,53 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .inisial{position:absolute;inset:0;display:grid;place-items:center;font-family:"Cinzel",Georgia,serif;font-weight:800;font-size:32px;color:var(--blue-dark)}
 .profile-text .profil-catatan{margin-top:16px;font-size:13px;color:var(--gray)}
 .sumber{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:32px 0 0;padding:18px 20px;border-radius:var(--radius);background:var(--blue-soft);color:var(--blue-dark);font-size:15px}
+/* Struktur pengurus: BPH dan BSO sebagai bagan bertingkat (Ketua di atas), biro sebagai kotak koordinator + anggota. */
+.org-jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:40px}
+.org-jump a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.org-jump a:hover{border-color:var(--blue);color:var(--blue)}
+.org-jump span{font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue-dark);border-radius:999px;padding:2px 8px}
+.org-bagian{scroll-margin-top:96px}
+.org-bagian+.org-bagian{margin-top:72px}
+.org-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:28px;border-bottom:3px solid var(--blue-dark)}
+.org-head h2{font-size:clamp(22px,3vw,30px)}
+.org-head p{margin:0;font-size:14px;font-weight:600;color:var(--gray)}
+.org-tier{position:relative;padding:4px 0 8px}
+.org-tier+.org-tier{margin-top:28px;padding-top:28px;border-top:1px dashed var(--line)}
+.org-tier-title{margin:0 0 16px;text-align:center;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue)}
+.org-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.org-row+.org-row{margin-top:16px;padding-top:16px;position:relative}
+.org-row+.org-row::before{content:"";position:absolute;top:-6px;left:50%;width:2px;height:16px;background:var(--yellow);transform:translateX(-50%)}
+.org-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:200px;padding:20px 14px 18px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.org-card b{font-size:15px;font-weight:700;line-height:1.3}
+.org-card small{font-size:13px;font-weight:600;color:var(--blue)}
+.org-card.utama{width:260px;padding:26px 18px 22px;border:2px solid var(--yellow);box-shadow:0 10px 30px rgba(30,58,138,.10)}
+.org-card.utama b{font-size:17px}
+.org-card.kepala{border:2px solid var(--yellow)}
+.org-av{display:grid;place-items:center;flex:none;width:72px;height:72px;margin-bottom:10px;border-radius:50%;overflow:hidden;background:var(--blue-soft);color:var(--blue-dark);font-weight:800;font-size:22px;border:3px solid var(--yellow-soft)}
+.org-card.utama .org-av{width:96px;height:96px;font-size:28px;background:var(--blue-dark);color:#fff;border-color:var(--yellow)}
+.org-av img{width:100%;height:100%;object-fit:cover}
+.org-av.sm{width:48px;height:48px;margin:0;font-size:16px;border-width:2px}
+.biro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.biro{padding:22px 22px 20px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.biro h3{margin:0 0 16px;font-family:inherit;font-size:16px;font-weight:800;line-height:1.35;color:var(--blue-dark)}
+.biro-koor{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--yellow-soft)}
+.biro-koor p{margin:0;display:flex;flex-direction:column}
+.biro-koor b{font-size:15px}
+.biro-koor small{font-size:12px;font-weight:700;color:#854d0e}
+.biro-label{margin:16px 0 6px;font-size:12px;font-weight:700;color:var(--gray)}
+.biro-anggota{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.biro-anggota li{position:relative;padding:5px 0 5px 14px;font-size:14px;line-height:1.4}
+.biro-anggota li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.biro-anggota small{color:var(--gray)}
+@media (max-width:860px){.biro-grid{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .org-row{gap:10px}
+  .org-card{width:calc(50% - 5px);padding:16px 10px}
+  .org-card.utama{width:100%;max-width:300px}
+  .org-av{width:60px;height:60px;font-size:19px}
+  .biro{padding:18px}
+}
+@media (max-width:380px){.biro-anggota{grid-template-columns:1fr}}
 .group-title{display:flex;align-items:center;gap:14px;margin:56px 0 22px;font-size:20px;font-weight:800}
 .group-title:first-child{margin-top:0}
 .group-title::after{content:"";flex:1;height:1px;background:var(--line)}

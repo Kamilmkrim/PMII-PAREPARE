@@ -29,6 +29,8 @@ Setelah masuk, buka `/admin`. Dasbor menampilkan tombol cepat (tulis artikel, ta
 
 Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
 
+**Struktur pengurus.** Susunan masa khidmat 2026–2027 (BPH, 10 biro, KOPRI) ada di `database/seeders/PengurusSeeder.php`. Untuk memasang atau mengembalikan susunan ini tanpa menyentuh data lain: `php artisan db:seed --class=PengurusSeeder --force` (mengganti semua data pengurus). Di admin, kolom **Bagian** menentukan letaknya: BPH dan Badan Semi Otonom tampil sebagai bagan, Biro tampil sebagai kotak koordinator dan anggota.
+
 **Foto dan kompresi.** Batas unggah foto 2 MB. Foto besar dari HP atau kamera dikecilkan dan dikompres otomatis di browser sebelum dikirim, lalu server mengompresnya lagi (`app/Support/KompresGambar.php`): diputar sesuai EXIF, sisi terpanjang maksimal 1920 px (slide beranda 2560 px, sampul buku 1200 px), disimpan sebagai WebP kualitas 82, dan metadata seperti lokasi GPS dibuang. Untuk mengompres foto yang sudah terlanjur diunggah: `php artisan gambar:kompres` (tambahkan `--coba` untuk melihat perkiraan dulu).
 
 Menu **Kategori & pilihan** (`/admin/pilihan`) mengatur isi daftar pilihan: kategori artikel, agenda, galeri, dan perpustakaan, serta komisariat, rayon, dan jenjang kaderisasi. Di sana Anda bisa menambah, mengganti nama, mengubah urutan, dan menghapus pilihan. Mengganti nama ikut mengganti semua data yang memakainya; pilihan yang masih dipakai tidak bisa dihapus. Isi awalnya diambil dari `config/organisasi.php` saat migrasi pertama.
