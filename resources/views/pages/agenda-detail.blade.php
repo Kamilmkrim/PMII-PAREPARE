@@ -3,21 +3,27 @@
 @section('content')
 @php($past = $agenda->sudahLewat())
 <section class="section">
-  <div class="container article-page">
-    <a class="back" href="{{ route('agenda') }}">← Kembali ke agenda</a>
-    <div class="pills" style="display:flex;gap:8px;flex-wrap:wrap">
-      <span class="badge b-soft">{{ $agenda->kategori }}</span>
-      <span class="badge {{ $past ? 'b-done' : 'b-yellow' }}">{{ $past ? 'Sudah Terlaksana' : 'Akan Datang' }}</span>
-    </div>
-    <h1 style="margin-top:14px">{{ $agenda->judul }}</h1>
+  <div class="container article-page baca">
+    <header class="baca-kepala">
+      <a class="back" href="{{ route('agenda') }}">← Kembali ke agenda</a>
+      <div class="pills" style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge b-soft">{{ $agenda->kategori }}</span>
+        <span class="badge {{ $past ? 'b-done' : 'b-yellow' }}">{{ $past ? 'Sudah Terlaksana' : 'Akan Datang' }}</span>
+      </div>
+      <h1>{{ $agenda->judul }}</h1>
+    </header>
 
+    <aside class="baca-samping baca-samping-atas" aria-label="Info kegiatan">
     <dl class="ev-facts">
       <div><dt>Tanggal</dt><dd>{{ $agenda->tanggal->translatedFormat('l, d F Y') }}</dd></div>
       <div><dt>Waktu</dt><dd>{{ $agenda->waktu }}</dd></div>
       <div><dt>Lokasi</dt><dd>{{ $agenda->lokasi }}</dd></div>
       <div><dt>Penyelenggara</dt><dd>{{ $agenda->penyelenggara }}</dd></div>
     </dl>
+    @include('partials.share', ['url' => route('agenda.show', $agenda), 'judul' => $agenda->judul])
+    </aside>
 
+    <div class="baca-utama">
     <div class="cover"><x-foto :kind="$agenda->foto" :seed="700 + $agenda->id" :src="$agenda->gambarUrl()" :label="$agenda->judul" eager /></div>
     <figcaption>{{ $agenda->gambar ? 'Dokumentasi kegiatan.' : 'Foto ilustrasi.' }}</figcaption>
 
@@ -30,8 +36,7 @@
         <p>Informasi lengkap kegiatan ini akan diumumkan kemudian.</p>
       @endif
     </div>
-
-    @include('partials.share', ['url' => route('agenda.show', $agenda), 'judul' => $agenda->judul])
+    </div>
   </div>
 </section>
 
