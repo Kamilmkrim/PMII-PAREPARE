@@ -1,0 +1,32 @@
+# BEGIN cache-pmii
+# Simpan file statis di browser pengunjung supaya kunjungan berikutnya tidak mengunduh ulang.
+# CSS dan JS selalu dipanggil dengan ?v=<waktu ubah>, jadi aman disimpan 1 tahun: begitu file
+# berubah, alamatnya ikut berubah dan browser mengambil yang baru. Font tidak pernah berubah.
+# Gambar disimpan 30 hari. Halaman HTML tidak disimpan (isinya dinamis dan memuat token keamanan).
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(webp|png|jpe?g|gif|svg|ico)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+# Kompres teks sebelum dikirim (server LiteSpeed biasanya sudah memakai Brotli; ini cadangan).
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+# END cache-pmii

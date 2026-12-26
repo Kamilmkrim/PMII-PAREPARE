@@ -29,6 +29,8 @@ Setelah masuk, buka `/admin`. Dasbor menampilkan tombol cepat (tulis artikel, ta
 
 Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
 
+**Cache browser.** `deploy/cache.htaccess` menyuruh browser menyimpan CSS, JS, dan font selama 1 tahun (alamatnya selalu memakai `?v=` waktu ubah, jadi versi baru tetap terambil) dan gambar selama 30 hari. `deploy.sh` memasang blok ini di `public_html/.htaccess` tanpa mengubah baris lain, dan menyimpan cadangan di `.htaccess.sebelum-deploy`.
+
 **Teks & gambar situs.** Menu admin `/admin/teks-situs` mengatur identitas dan logo, kontak dan media sosial, teks beranda (bagian atas, profil, jaringan, kabar, agenda, jenjang kaderisasi, galeri, ajakan bergabung), kepala tiap halaman beserta gambar latarnya, dan halaman login. Nilai bawaan ada di `config/organisasi.php`; perubahan dari admin disimpan di tabel `pengaturans` dan menimpanya (`App\Models\Pengaturan::terapkan()` di `AppServiceProvider`). Daftar isian ada di `app/Admin/TeksSitus.php`: untuk menambah teks baru yang bisa diedit, tambahkan bawaannya di config, daftarkan kuncinya di situ, lalu baca dengan `config('organisasi.<kunci>')` di view.
 
 **Struktur pengurus.** Susunan masa khidmat 2026–2027 (BPH, 10 biro, KOPRI) ada di `database/seeders/PengurusSeeder.php`. Untuk memasang atau mengembalikan susunan ini tanpa menyentuh data lain: `php artisan db:seed --class=PengurusSeeder --force` (mengganti semua data pengurus). Di admin, kolom **Bagian** menentukan letaknya: BPH dan Badan Semi Otonom tampil sebagai bagan, Biro tampil sebagai kotak koordinator dan anggota.
