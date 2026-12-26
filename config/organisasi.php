@@ -26,10 +26,10 @@ return [
     ],
 
     'sosial' => [
-        ['Fb', 'Facebook', 'https://www.facebook.com/profile.php?id=61575085155646'],
-        ['Ig', 'Instagram', 'https://www.instagram.com/pmiiparepareofficial'],
-        ['Yt', 'YouTube', 'https://www.youtube.com/@PMIIParepare'],
-        ['Tt', 'TikTok', 'https://www.tiktok.com/@pmii.parepare'],
+        ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61575085155646'],
+        ['instagram', 'Instagram', 'https://www.instagram.com/pmiiparepareofficial'],
+        ['youtube', 'YouTube', 'https://www.youtube.com/@PMIIParepare'],
+        ['tiktok', 'TikTok', 'https://www.tiktok.com/@pmii.parepare'],
     ],
 
     'hero' => [

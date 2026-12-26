@@ -66,8 +66,8 @@
         <a class="brand" href="{{ route('beranda') }}"><span class="logo">{{ config('organisasi.inisial') }}</span><span>{{ config('organisasi.nama') }}</span></a>
         <p>{{ config('organisasi.deskripsi') }}</p>
         <div class="socials">
-          @foreach (config('organisasi.sosial') as [$singkat, $nama, $url])
-            <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $nama }} {{ config('organisasi.nama') }}">{{ $singkat }}</a>
+          @foreach (config('organisasi.sosial') as [$kunci, $nama, $url])
+            <a class="so-{{ $kunci }}" href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $nama }} {{ config('organisasi.nama') }}" title="{{ $nama }}">@include('partials.ikon-sosial', ['ikon' => $kunci])</a>
           @endforeach
         </div>
       </div>
