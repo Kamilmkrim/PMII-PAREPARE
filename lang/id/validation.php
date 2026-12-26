@@ -10,8 +10,9 @@ return [
     'image' => 'Isian :attribute harus berupa gambar.',
     'in' => 'Pilihan :attribute tidak valid.',
     'integer' => 'Isian :attribute harus berupa bilangan bulat.',
+    'dimensions' => 'Resolusi :attribute terlalu besar (maksimal 8000 px per sisi).',
     'max' => [
-        'file' => 'Ukuran :attribute tidak boleh lebih dari :max kilobyte.',
+        'file' => 'Ukuran :attribute melebihi batas unggah 2 MB. Pilih ulang fotonya agar dikompres otomatis, atau perkecil dulu.',
         'numeric' => 'Isian :attribute tidak boleh lebih dari :max.',
         'string' => 'Isian :attribute tidak boleh lebih dari :max karakter.',
     ],

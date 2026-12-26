@@ -22,7 +22,7 @@ class Resources
     public static function all(): array
     {
         $ilustrasi = ['crowd' => 'Kerumunan', 'class' => 'Ruang kelas', 'outdoor' => 'Luar ruang', 'portrait' => 'Potret'];
-        $gambar = ['type' => 'image', 'label' => 'Foto', 'help' => 'JPG, PNG, atau WEBP, maksimal 2 MB. Bila kosong, dipakai ilustrasi.'];
+        $gambar = ['type' => 'image', 'label' => 'Foto', 'help' => 'JPG, PNG, atau WEBP. Foto besar dari HP atau kamera otomatis dikecilkan ke Full HD dan dikompres sebelum diunggah (batas 2 MB). Bila kosong, dipakai ilustrasi.'];
         $foto = ['type' => 'select', 'label' => 'Ilustrasi cadangan', 'options' => $ilustrasi, 'rules' => ['required']];
         // Daftar pilihan diatur admin di menu "Kategori & pilihan" (tabel pilihans).
         $list = fn (string $key) => array_combine(Pilihan::daftar($key), Pilihan::daftar($key));
@@ -38,7 +38,7 @@ class Resources
                 'public' => fn ($m) => route('beranda'),
                 'fields' => [
                     'judul' => ['type' => 'text', 'label' => 'Judul slide', 'help' => 'Tampil kecil di pojok hero, misalnya: Aksi, Kajian, Forum.', 'rules' => ['required', 'string', 'max:60']],
-                    'gambar' => ['type' => 'image', 'label' => 'Foto', 'max' => 4096, 'help' => 'Foto mendatar, disarankan 1920×1080 px. JPG, PNG, atau WEBP, maksimal 4 MB. Slide tanpa foto tidak ditampilkan.'],
+                    'gambar' => ['type' => 'image', 'label' => 'Foto', 'sisi' => 2560, 'help' => 'Foto mendatar, disarankan minimal 1920×1080 px. Foto besar otomatis dikecilkan ke 2560 px dan dikompres sebelum diunggah (batas 2 MB). Slide tanpa foto tidak tampil di beranda.'],
                     'kredit' => ['type' => 'text', 'label' => 'Kredit foto', 'placeholder' => 'Foto: Nama / Sumber', 'rules' => ['nullable', 'string', 'max:120']],
                     'urutan' => ['type' => 'number', 'label' => 'Urutan', 'rules' => ['required', 'integer', 'min:0', 'max:999']],
                     'aktif' => ['type' => 'select', 'label' => 'Tampilkan', 'options' => ['1' => 'Ya', '0' => 'Tidak'], 'rules' => ['required']],
@@ -151,7 +151,7 @@ class Resources
                     'tahun' => ['type' => 'number', 'label' => 'Tahun terbit', 'rules' => ['required', 'integer', 'min:1900', 'max:2100']],
                     'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_buku'), 'pilihan' => 'kategori_buku', 'rules' => ['required']],
                     'deskripsi' => ['type' => 'textarea', 'label' => 'Deskripsi', 'rows' => 5, 'rules' => ['nullable', 'string', 'max:5000']],
-                    'gambar' => ['type' => 'image', 'label' => 'Sampul', 'help' => 'JPG, PNG, atau WEBP, maksimal 2 MB. Bila kosong, dipakai sampul warna.'],
+                    'gambar' => ['type' => 'image', 'label' => 'Sampul', 'sisi' => 1200, 'help' => 'JPG, PNG, atau WEBP. Foto besar otomatis dikecilkan dan dikompres sebelum diunggah (batas 2 MB). Bila kosong, dipakai sampul warna.'],
                 ],
             ],
         ];

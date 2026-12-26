@@ -541,6 +541,8 @@ td.t-empty .btn{margin-left:10px}
 .f-row input:focus,.f-row select:focus,.f-row textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,216,.18)}
 .f-row [aria-invalid=true]{border-color:#dc2626}
 .f-help{margin:0;font-size:13px;color:var(--gray)}
+.f-kompres{margin:0;font-size:13px;font-weight:600;color:#166534}
+.f-kompres.is-salah{color:#b91c1c}
 .f-err{margin:0;font-size:13px;color:#b91c1c;font-weight:600}
 .f-preview{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .f-preview img{width:160px;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}

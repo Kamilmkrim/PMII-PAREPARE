@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use App\Support\KompresGambar;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -173,7 +175,8 @@ class AdminController extends Controller
             // Singkatan seperti "NIM" tetap huruf besar, label lain jadi huruf kecil di pesan galat.
             $labels[$name] = mb_strtoupper($f['label']) === $f['label'] ? $f['label'] : mb_strtolower($f['label']);
             if ($f['type'] === 'image') {
-                $rules[$name] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . ($f['max'] ?? 2048)];
+                // Batas unggah 2 MB. Browser sudah mengecilkan foto besar sebelum dikirim (lihat app.js).
+                $rules[$name] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=8000,max_height=8000'];
                 continue;
             }
             $aturan = $f['rules'] ?? ['nullable'];
@@ -202,7 +205,11 @@ class AdminController extends Controller
                     unset($data[$name]);
                     if ($request->hasFile($name)) {
                         $this->hapusGambar($item);
-                        $data[$name] = $request->file($name)->store($r['singular'] === 'foto' ? 'galeri' : Str::slug($r['label']), 'public');
+                        try {
+                            $data[$name] = KompresGambar::simpan($request->file($name), $r['singular'] === 'foto' ? 'galeri' : Str::slug($r['label']), $f['sisi'] ?? KompresGambar::SISI);
+                        } catch (\RuntimeException $e) {
+                            throw ValidationException::withMessages([$name => $e->getMessage()]);
+                        }
                     } elseif ($request->boolean('hapus_' . $name)) {
                         $this->hapusGambar($item);
                         $data[$name] = null;

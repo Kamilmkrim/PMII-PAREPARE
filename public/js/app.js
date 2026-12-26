@@ -291,6 +291,69 @@ if ('IntersectionObserver' in window && !reduce.matches && !document.body.classL
   });
 }
 
+/* ==================== KOMPRES FOTO SEBELUM UNGGAH ====================
+   Foto dikecilkan ke sisi terpanjang data-sisi (Full HD / 2560 px), diputar sesuai EXIF, lalu disimpan ulang
+   sebagai WebP kualitas tinggi. Kualitas diturunkan bertahap hanya bila hasil masih di atas target.
+   Server tetap mengompres ulang (KompresGambar.php), jadi ini terutama supaya foto HP 5 sampai 10 MB lolos batas 2 MB. */
+const BATAS_UNGGAH = 2 * 1024 * 1024;
+const ukuran = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const keBlob = (canvas, tipe, q) => new Promise(res => canvas.toBlob(res, tipe, q));
+
+async function kompresFoto(file, sisi) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { bmp = await createImageBitmap(file); }
+  const skala = Math.min(1, sisi / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * skala), h = Math.round(bmp.height * skala);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+
+  const target = Math.round(600 * 1024 * Math.max(1, (sisi / 1920) ** 2));
+  let tipe = 'image/webp', q = 0.86, blob = await keBlob(canvas, tipe, q);
+  if (!blob || blob.type !== 'image/webp') { tipe = 'image/jpeg'; blob = await keBlob(canvas, tipe, q); }
+  while (blob && blob.size > target && q > 0.7) { q -= 0.04; blob = await keBlob(canvas, tipe, q); }
+  if (!blob) throw new Error('gagal');
+  const nama = file.name.replace(/\.[^.]+$/, '') + (tipe === 'image/webp' ? '.webp' : '.jpg');
+  return { file: new File([blob], nama, { type: tipe, lastModified: Date.now() }), w, h };
+}
+
+document.addEventListener('change', async e => {
+  const input = e.target.closest('input[type=file][data-kompres]');
+  if (!input || !input.files.length || input.dataset.sibuk) return;
+  const asli = input.files[0];
+  const info = document.getElementById(input.getAttribute('aria-describedby'));
+  const tulis = (teks, salah) => { if (!info) return; info.hidden = false; info.textContent = teks; info.classList.toggle('is-salah', !!salah); };
+  const tombol = input.form?.querySelector('[type=submit]');
+  if (!/^image\/(jpeg|png|webp)$/.test(asli.type)) { tulis('Format tidak didukung. Pilih foto JPG, PNG, atau WEBP.', true); input.value = ''; return; }
+
+  input.dataset.sibuk = '1';
+  if (tombol) tombol.disabled = true;
+  tulis('Mengompres foto…');
+  try {
+    const { file, w, h } = await kompresFoto(asli, Number(input.dataset.sisi) || 1920);
+    // Pakai hasil kompres hanya bila lebih kecil; foto yang sudah ringan dibiarkan apa adanya.
+    const pakai = file.size < asli.size ? file : asli;
+    if (pakai.size > BATAS_UNGGAH) throw new Error('besar');
+    if (pakai !== asli) {
+      const dt = new DataTransfer(); dt.items.add(pakai); input.files = dt.files;
+      tulis(`Foto dikompres: ${ukuran(asli.size)} menjadi ${ukuran(pakai.size)} (${w}×${h} px). Siap disimpan.`);
+    } else {
+      tulis(`Foto sudah ringan (${ukuran(asli.size)}), diunggah tanpa diubah.`);
+    }
+  } catch (err) {
+    if (asli.size <= BATAS_UNGGAH) tulis(`Foto diunggah apa adanya (${ukuran(asli.size)}). Server akan mengompresnya.`);
+    else { tulis(`Foto ini ${ukuran(asli.size)} dan tidak bisa dikompres di browser ini. Batas unggah 2 MB; perkecil foto dulu lalu pilih lagi.`, true); input.value = ''; }
+  } finally {
+    delete input.dataset.sibuk;
+    if (tombol) tombol.disabled = false;
+  }
+});
+
 hydrate();
 if (document.body.dataset.flash) toast(document.body.dataset.flash);
 })();

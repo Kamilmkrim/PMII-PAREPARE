@@ -54,7 +54,9 @@
               <label class="f-check"><input type="checkbox" name="hapus_{{ $name }}" value="1"> Hapus gambar ini</label>
             </div>
           @endif
-          <input id="f-{{ $name }}" type="file" name="{{ $name }}" accept="image/jpeg,image/png,image/webp" @if($err) aria-invalid="true" @endif>
+          <input id="f-{{ $name }}" type="file" name="{{ $name }}" accept="image/jpeg,image/png,image/webp"
+                 data-kompres data-sisi="{{ $f['sisi'] ?? \App\Support\KompresGambar::SISI }}" aria-describedby="kompres-{{ $name }}" @if($err) aria-invalid="true" @endif>
+          <p class="f-kompres" id="kompres-{{ $name }}" role="status" aria-live="polite" hidden></p>
           @break
         @default
           <input id="f-{{ $name }}" name="{{ $name }}" value="{{ $nilai }}"
