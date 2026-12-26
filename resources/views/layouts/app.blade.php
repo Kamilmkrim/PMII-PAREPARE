@@ -7,9 +7,8 @@
 <script>document.documentElement.classList.replace('no-js', 'js')</script>
 <title>{{ $title ?? 'Beranda' }} · {{ config('organisasi.nama') }}</title>
 <meta name="description" content="Website {{ config('organisasi.nama') }}: profil, struktur pengurus, galeri, agenda, blog, data kader, dan perpustakaan.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/cinzel-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body @if(session('toast')) data-flash="{{ session('toast') }}" @endif>
