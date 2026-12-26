@@ -100,7 +100,7 @@
     </div>
     <div class="copy">
       <span>© {{ now()->year }} {{ config('organisasi.cabang') }}</span>
-      <span>@guest<a href="{{ route('login') }}">Masuk admin</a> · @endguest Foto latar beranda: Unsplash</span>
+      @guest<span><a href="{{ route('login') }}">Masuk admin</a></span>@endguest
     </div>
   </div>
 </footer>

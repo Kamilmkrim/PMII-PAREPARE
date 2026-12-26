@@ -414,7 +414,7 @@ tbody tr:last-child td{border-bottom:none}
 .so-youtube{background:#ff0000}
 .so-tiktok{background:#000;border:1px solid rgba(255,255,255,.28)}
 .so-tiktok svg{filter:drop-shadow(-1.5px -1px 0 #25f4ee) drop-shadow(1.5px 1px 0 #fe2c55)}
-.copy{border-top:1px solid rgba(255,255,255,.1);padding:16px 0;font-size:13px;color:#a1a1aa;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.copy{border-top:1px solid rgba(255,255,255,.1);padding:16px 0;font-size:13px;color:#a1a1aa;display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:8px 16px}
 .copy a{color:#d4d4d8;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- MODAL & TOAST ---------- */
