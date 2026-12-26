@@ -53,8 +53,7 @@ class TeksSitus
                 'cabang' => ['label' => 'Nama lengkap cabang', 'type' => 'text', 'help' => 'Tampil di atas judul beranda dan di baris copyright.'],
                 'cabang_singkat' => ['label' => 'Nama singkat (di bawah nama situs pada header)', 'type' => 'text'],
                 'kota' => ['label' => 'Kota', 'type' => 'text'],
-                'inisial' => ['label' => 'Inisial logo', 'type' => 'text', 'max' => 3, 'help' => 'Dipakai bila belum ada gambar logo.'],
-                'logo' => ['label' => 'Gambar logo', 'type' => 'image', 'sisi' => 512, 'help' => 'Sebaiknya persegi dengan latar transparan (PNG atau WEBP).'],
+                'logo' => ['label' => 'Gambar logo', 'type' => 'image', 'sisi' => 512, 'help' => 'Kosong = logo PMII bawaan. Sebaiknya persegi dengan latar transparan (PNG atau WEBP).'],
                 'deskripsi' => ['label' => 'Deskripsi singkat', 'type' => 'textarea', 'help' => 'Tampil di footer dan dipakai mesin pencari.'],
             ]],
             'kontak' => ['judul' => 'Kontak & media sosial', 'keterangan' => 'Tampil di kolom Sekretariat dan ikon media sosial di footer.', 'fields' => [

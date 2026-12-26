@@ -17,7 +17,7 @@
 return [
     'nama' => 'PMII Kota Parepare',
     'inisial' => 'P',
-    // Gambar logo (jalur di storage publik). Kosong = kotak kuning berisi inisial.
+    // Gambar logo yang diunggah lewat admin (jalur di storage publik). Kosong = logo PMII bawaan di public/ikon.
     'logo' => null,
     'cabang' => 'Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare',
     'cabang_singkat' => 'Pengurus Cabang Kota Parepare',
