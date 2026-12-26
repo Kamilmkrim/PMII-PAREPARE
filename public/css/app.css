@@ -392,10 +392,20 @@ tbody tr:last-child td{border-bottom:none}
 .tag-cloud a,.tags a{font-size:13px;padding:5px 11px;border-radius:8px;background:#f4f4f5;color:var(--gray);font-weight:600;transition:.2s}
 .tag-cloud a:hover,.tags a:hover{background:var(--yellow-soft);color:var(--black)}
 .tag-cloud a.on{background:var(--blue);color:#fff}
-.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.share{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
 .share span{font-weight:700;margin-right:4px}
-.share a,.share button{min-width:44px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;display:inline-grid;place-items:center;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
-.share a:hover,.share button:hover{background:var(--yellow);border-color:var(--yellow)}
+.share a,.share button{position:relative;height:34px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;transition:transform .15s,filter .15s}
+/* Bulatan 34 px agar tidak mendominasi artikel, tapi area sentuhnya tetap 44 px. */
+.share a::after,.share button::after{content:"";position:absolute;inset:-5px}
+.share a{width:34px;color:#fff}
+.share svg{width:16px;height:16px;flex:none}
+.share a:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.sh-whatsapp{background:#1da851}
+.sh-facebook{background:#1877f2}
+.sh-x{background:#000}
+.sh-telegram{background:#1c8adb}
+.share .sh-salin{gap:6px;padding:0 14px;margin-left:4px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--black)}
+.share .sh-salin:hover{background:var(--yellow-soft);border-color:var(--yellow)}
 .ev-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 28px;padding:20px;border-radius:var(--radius);background:var(--blue-soft)}
 .ev-facts dt{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
 .ev-facts dd{margin:2px 0 0;font-weight:600}
