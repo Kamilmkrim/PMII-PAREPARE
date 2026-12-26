@@ -104,7 +104,7 @@
             <li><a href="mailto:{{ config('organisasi.kontak.email') }}?subject={{ rawurlencode('Pesan dari website ' . config('organisasi.nama')) }}" aria-label="Kirim email ke {{ config('organisasi.kontak.email') }}">{{ config('organisasi.kontak.email') }}</a></li>
           @endif
           @guest
-            <li><a class="foot-login" href="{{ route('login') }}">Login</a></li>
+            <li><a href="{{ route('login') }}">Log in</a></li>
           @endguest
         </ul>
       </div>
