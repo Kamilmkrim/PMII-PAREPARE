@@ -11,7 +11,7 @@
         @if ($kat)<input type="hidden" name="kat" value="{{ $kat }}">@endif
         <input type="search" name="q" value="{{ $q }}" placeholder="Cari judul atau penulis..." aria-label="Cari koleksi">
       </form>
-      @include('partials.chips', ['opsi' => config('organisasi.kategori_buku'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'perpus'])
+      @include('partials.chips', ['opsi' => \App\Models\Pilihan::daftar('kategori_buku'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'perpus'])
     </div>
 
     <div class="grid-4">

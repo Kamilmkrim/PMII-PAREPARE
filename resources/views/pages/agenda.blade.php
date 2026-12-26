@@ -13,7 +13,7 @@
              href="{{ route('agenda', array_filter(['status' => $v === 'semua' ? null : $v, 'kat' => $kat])) }}">{{ $l }}</a>
         @endforeach
       </div>
-      @include('partials.chips', ['opsi' => config('organisasi.kategori_agenda'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'agenda'])
+      @include('partials.chips', ['opsi' => \App\Models\Pilihan::daftar('kategori_agenda'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'agenda'])
     </div>
 
     @forelse ($agenda as $e)

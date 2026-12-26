@@ -7,7 +7,7 @@
 <section class="section">
   <div class="container">
     <div class="toolbar">
-      @include('partials.chips', ['opsi' => config('organisasi.kategori_galeri'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'galeri'])
+      @include('partials.chips', ['opsi' => \App\Models\Pilihan::daftar('kategori_galeri'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'galeri'])
     </div>
     @if ($galeri->isEmpty())
       <div class="empty">Belum ada foto pada kategori ini.</div>

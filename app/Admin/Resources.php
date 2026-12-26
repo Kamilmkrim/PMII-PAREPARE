@@ -9,6 +9,7 @@ use App\Models\Galeri;
 use App\Models\HeroSlide;
 use App\Models\Kader;
 use App\Models\Pengurus;
+use App\Models\Pilihan;
 
 /**
  * Definisi setiap jenis data yang dikelola di panel admin.
@@ -23,7 +24,8 @@ class Resources
         $ilustrasi = ['crowd' => 'Kerumunan', 'class' => 'Ruang kelas', 'outdoor' => 'Luar ruang', 'portrait' => 'Potret'];
         $gambar = ['type' => 'image', 'label' => 'Foto', 'help' => 'JPG, PNG, atau WEBP, maksimal 2 MB. Bila kosong, dipakai ilustrasi.'];
         $foto = ['type' => 'select', 'label' => 'Ilustrasi cadangan', 'options' => $ilustrasi, 'rules' => ['required']];
-        $list = fn (string $key) => array_combine(config("organisasi.$key"), config("organisasi.$key"));
+        // Daftar pilihan diatur admin di menu "Kategori & pilihan" (tabel pilihans).
+        $list = fn (string $key) => array_combine(Pilihan::daftar($key), Pilihan::daftar($key));
 
         return [
             'slide' => [
@@ -53,7 +55,7 @@ class Resources
                 'fields' => [
                     'judul' => ['type' => 'text', 'label' => 'Judul', 'rules' => ['required', 'string', 'max:255']],
                     'slug' => ['type' => 'text', 'label' => 'Slug (alamat)', 'help' => 'Kosongkan untuk dibuat otomatis dari judul.', 'rules' => ['nullable', 'alpha_dash', 'max:255', 'unique:artikels,slug,{id}']],
-                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_artikel'), 'rules' => ['required']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_artikel'), 'pilihan' => 'kategori_artikel', 'rules' => ['required']],
                     'penulis' => ['type' => 'text', 'label' => 'Penulis', 'rules' => ['required', 'string', 'max:255']],
                     'sumber' => ['type' => 'text', 'label' => 'Tautan sumber', 'placeholder' => 'https://...', 'help' => 'Isi bila artikel ini ringkasan dari media lain. Tombol "Baca di sumber asli" muncul di halaman artikel.', 'rules' => ['nullable', 'url', 'max:255']],
                     'tanggal' => ['type' => 'date', 'label' => 'Tanggal terbit', 'rules' => ['required', 'date']],
@@ -74,7 +76,7 @@ class Resources
                 'public' => fn ($m) => route('agenda.show', $m),
                 'fields' => [
                     'judul' => ['type' => 'text', 'label' => 'Nama kegiatan', 'rules' => ['required', 'string', 'max:255']],
-                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_agenda'), 'rules' => ['required']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_agenda'), 'pilihan' => 'kategori_agenda', 'rules' => ['required']],
                     'tanggal' => ['type' => 'date', 'label' => 'Tanggal', 'help' => 'Status "Akan Datang" atau "Sudah Terlaksana" dihitung otomatis dari tanggal ini.', 'rules' => ['required', 'date']],
                     'waktu' => ['type' => 'text', 'label' => 'Waktu', 'placeholder' => '08.00 WIB', 'rules' => ['required', 'string', 'max:20']],
                     'penyelenggara' => ['type' => 'text', 'label' => 'Penyelenggara', 'rules' => ['required', 'string', 'max:255']],
@@ -94,7 +96,7 @@ class Resources
                 'public' => fn ($m) => route('galeri'),
                 'fields' => [
                     'caption' => ['type' => 'text', 'label' => 'Keterangan foto', 'rules' => ['required', 'string', 'max:255']],
-                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_galeri'), 'rules' => ['required']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_galeri'), 'pilihan' => 'kategori_galeri', 'rules' => ['required']],
                     'gambar' => $gambar,
                     'foto' => $foto,
                 ],
@@ -128,9 +130,9 @@ class Resources
                 'fields' => [
                     'nama' => ['type' => 'text', 'label' => 'Nama', 'rules' => ['required', 'string', 'max:255']],
                     'nim' => ['type' => 'text', 'label' => 'NIM', 'rules' => ['required', 'alpha_num', 'max:30', 'unique:kaders,nim,{id}']],
-                    'komisariat' => ['type' => 'select', 'label' => 'Komisariat', 'options' => $list('komisariat'), 'rules' => ['required']],
-                    'rayon' => ['type' => 'select', 'label' => 'Rayon', 'options' => $list('rayon'), 'rules' => ['required']],
-                    'jenjang' => ['type' => 'select', 'label' => 'Jenjang', 'options' => $list('jenjang'), 'rules' => ['required']],
+                    'komisariat' => ['type' => 'select', 'label' => 'Komisariat', 'options' => $list('komisariat'), 'pilihan' => 'komisariat', 'rules' => ['required']],
+                    'rayon' => ['type' => 'select', 'label' => 'Rayon', 'options' => $list('rayon'), 'pilihan' => 'rayon', 'rules' => ['required']],
+                    'jenjang' => ['type' => 'select', 'label' => 'Jenjang', 'options' => $list('jenjang'), 'pilihan' => 'jenjang', 'rules' => ['required']],
                     'status' => ['type' => 'select', 'label' => 'Status', 'options' => ['aktif' => 'Aktif', 'alumni' => 'Alumni'], 'rules' => ['required']],
                 ],
             ],
@@ -147,7 +149,7 @@ class Resources
                     'penulis' => ['type' => 'text', 'label' => 'Penulis', 'rules' => ['required', 'string', 'max:255']],
                     'penerbit' => ['type' => 'text', 'label' => 'Penerbit', 'rules' => ['required', 'string', 'max:255']],
                     'tahun' => ['type' => 'number', 'label' => 'Tahun terbit', 'rules' => ['required', 'integer', 'min:1900', 'max:2100']],
-                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_buku'), 'rules' => ['required']],
+                    'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_buku'), 'pilihan' => 'kategori_buku', 'rules' => ['required']],
                     'deskripsi' => ['type' => 'textarea', 'label' => 'Deskripsi', 'rows' => 5, 'rules' => ['nullable', 'string', 'max:5000']],
                     'gambar' => ['type' => 'image', 'label' => 'Sampul', 'help' => 'JPG, PNG, atau WEBP, maksimal 2 MB. Bila kosong, dipakai sampul warna.'],
                 ],

@@ -12,7 +12,7 @@
         @if ($tag !== '')<input type="hidden" name="tag" value="{{ $tag }}">@endif
         <input type="search" name="q" value="{{ $q }}" placeholder="Cari artikel atau penulis..." aria-label="Cari artikel">
       </form>
-      @include('partials.chips', ['opsi' => config('organisasi.kategori_artikel'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'blog'])
+      @include('partials.chips', ['opsi' => \App\Models\Pilihan::daftar('kategori_artikel'), 'aktif' => $kat, 'param' => 'kat', 'route' => 'blog'])
     </div>
 
     @if ($tagPopuler->isNotEmpty())

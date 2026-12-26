@@ -48,7 +48,8 @@
           </a>
         @endforeach
       @endforeach
-      <p class="adm-nav-title">Akun</p>
+      <p class="adm-nav-title">Pengaturan</p>
+      <a href="{{ route('admin.pilihan') }}" @class(['on' => request()->routeIs('admin.pilihan')]) @if(request()->routeIs('admin.pilihan')) aria-current="page" @endif>Kategori &amp; pilihan</a>
       <a href="{{ route('admin.akun') }}" @class(['on' => request()->routeIs('admin.akun')]) @if(request()->routeIs('admin.akun')) aria-current="page" @endif>Akun saya</a>
     </nav>
 

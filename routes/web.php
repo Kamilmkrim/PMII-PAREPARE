@@ -3,6 +3,7 @@
 use App\Admin\Resources;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PilihanController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,14 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->prefix('admin/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'store')->name('.store');
+    Route::put('{pilihan}', 'update')->name('.update');
+    Route::post('{pilihan}/geser', 'geser')->name('.geser');
+    Route::delete('{pilihan}', 'destroy')->name('.destroy');
+});
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->controller(AdminController::class)->group(function () {
     Route::get('/', 'dashboard')->name('dashboard');

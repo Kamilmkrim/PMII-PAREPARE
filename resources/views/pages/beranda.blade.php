@@ -104,11 +104,11 @@
         @endif
         <div>
           <dt><b data-hitung="{{ $stat['komisariat'] }}">{{ $stat['komisariat'] }}</b> Komisariat</dt>
-          <dd>Termasuk {{ config('organisasi.komisariat')[0] ?? 'komisariat kampus' }}</dd>
+          <dd>Termasuk {{ \App\Models\Pilihan::daftar('komisariat')[0] ?? 'komisariat kampus' }}</dd>
         </div>
         <div>
           <dt><b data-hitung="{{ $stat['rayon'] }}">{{ $stat['rayon'] }}</b> Rayon</dt>
-          <dd>Di antaranya {{ collect(config('organisasi.rayon'))->map(fn ($r) => \Illuminate\Support\Str::of($r)->after('Rayon ')->before(' IAIN'))->join(', ', ', dan ') }}</dd>
+          <dd>Di antaranya {{ collect(\App\Models\Pilihan::daftar('rayon'))->map(fn ($r) => \Illuminate\Support\Str::of($r)->after('Rayon ')->before(' IAIN'))->join(', ', ', dan ') }}</dd>
         </div>
       </dl>
     </div>

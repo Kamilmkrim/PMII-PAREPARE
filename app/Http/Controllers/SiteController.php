@@ -9,6 +9,7 @@ use App\Models\Galeri;
 use App\Models\HeroSlide;
 use App\Models\Kader;
 use App\Models\Pengurus;
+use App\Models\Pilihan;
 use Illuminate\Http\Request;
 
 class SiteController extends Controller
@@ -21,8 +22,9 @@ class SiteController extends Controller
             'galeri' => Galeri::latest('id')->take(4)->get(),
             'slides' => HeroSlide::tampil()->get(),
             'stat' => [
-                'komisariat' => config('organisasi.jumlah_komisariat', count(config('organisasi.komisariat'))),
-                'rayon' => config('organisasi.jumlah_rayon', count(config('organisasi.rayon'))),
+                // Angka resmi dari config, kecuali daftar di admin sudah lebih lengkap.
+                'komisariat' => max(config('organisasi.jumlah_komisariat', 0), count(Pilihan::daftar('komisariat'))),
+                'rayon' => max(config('organisasi.jumlah_rayon', 0), count(Pilihan::daftar('rayon'))),
                 'kader' => Kader::where('status', 'aktif')->count(),
             ],
         ]);
@@ -38,7 +40,7 @@ class SiteController extends Controller
     public function galeri(Request $request)
     {
         $kat = $request->query('kat');
-        if (! in_array($kat, config('organisasi.kategori_galeri'), true)) {
+        if (! in_array($kat, Pilihan::daftar('kategori_galeri'), true)) {
             $kat = null;
         }
 
@@ -50,7 +52,7 @@ class SiteController extends Controller
     public function agenda(Request $request)
     {
         $status = in_array($request->query('status'), ['akan', 'selesai'], true) ? $request->query('status') : 'semua';
-        $kat = in_array($request->query('kat'), config('organisasi.kategori_agenda'), true) ? $request->query('kat') : null;
+        $kat = in_array($request->query('kat'), Pilihan::daftar('kategori_agenda'), true) ? $request->query('kat') : null;
 
         $agenda = Agenda::query()
             ->when($status === 'akan', fn ($q) => $q->akanDatang())
@@ -72,7 +74,7 @@ class SiteController extends Controller
     public function blog(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $kat = in_array($request->query('kat'), config('organisasi.kategori_artikel'), true) ? $request->query('kat') : null;
+        $kat = in_array($request->query('kat'), Pilihan::daftar('kategori_artikel'), true) ? $request->query('kat') : null;
         $tag = trim((string) $request->query('tag', ''));
 
         // Tag populer: dihitung dari semua artikel, urut dari yang paling sering dipakai.
@@ -107,9 +109,9 @@ class SiteController extends Controller
     {
         $f = [
             'nim' => trim((string) $request->query('nim', '')),
-            'jenjang' => in_array($request->query('jenjang'), config('organisasi.jenjang'), true) ? $request->query('jenjang') : '',
-            'kom' => in_array($request->query('kom'), config('organisasi.komisariat'), true) ? $request->query('kom') : '',
-            'rayon' => in_array($request->query('rayon'), config('organisasi.rayon'), true) ? $request->query('rayon') : '',
+            'jenjang' => in_array($request->query('jenjang'), Pilihan::daftar('jenjang'), true) ? $request->query('jenjang') : '',
+            'kom' => in_array($request->query('kom'), Pilihan::daftar('komisariat'), true) ? $request->query('kom') : '',
+            'rayon' => in_array($request->query('rayon'), Pilihan::daftar('rayon'), true) ? $request->query('rayon') : '',
             'status' => in_array($request->query('status'), ['aktif', 'alumni'], true) ? $request->query('status') : '',
         ];
 
@@ -135,7 +137,7 @@ class SiteController extends Controller
     public function perpus(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $kat = in_array($request->query('kat'), config('organisasi.kategori_buku'), true) ? $request->query('kat') : null;
+        $kat = in_array($request->query('kat'), Pilihan::daftar('kategori_buku'), true) ? $request->query('kat') : null;
 
         $buku = Buku::query()
             ->when($kat, fn ($w) => $w->where('kategori', $kat))

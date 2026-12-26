@@ -29,6 +29,8 @@ Setelah masuk, buka `/admin`. Dasbor menampilkan tombol cepat (tulis artikel, ta
 
 Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
 
+Menu **Kategori & pilihan** (`/admin/pilihan`) mengatur isi daftar pilihan: kategori artikel, agenda, galeri, dan perpustakaan, serta komisariat, rayon, dan jenjang kaderisasi. Di sana Anda bisa menambah, mengganti nama, mengubah urutan, dan menghapus pilihan. Mengganti nama ikut mengganti semua data yang memakainya; pilihan yang masih dipakai tidak bisa dihapus. Isi awalnya diambil dari `config/organisasi.php` saat migrasi pertama.
+
 Halaman **Data Kader** (`/kader`) hanya bisa dibuka setelah masuk, karena berisi data pribadi.
 
 ## Data organisasi

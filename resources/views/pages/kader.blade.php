@@ -7,14 +7,14 @@
 <section class="section">
   <div class="container">
     <div class="kstats">
-      @foreach (config('organisasi.jenjang') as $j)
+      @foreach (\App\Models\Pilihan::daftar('jenjang') as $j)
         <div class="kstat"><small>{{ $j }}</small><b>{{ $perJenjang[$j] ?? 0 }}</b></div>
       @endforeach
     </div>
 
     <form class="filters" method="GET" action="{{ route('kader') }}">
       <div class="field"><input type="search" name="nim" inputmode="numeric" placeholder="Cari NIM lalu Enter" value="{{ $f['nim'] }}" aria-label="NIM"></div>
-      @foreach ([['jenjang', 'Jenjang', config('organisasi.jenjang')], ['kom', 'Komisariat', config('organisasi.komisariat')], ['rayon', 'Rayon', config('organisasi.rayon')], ['status', 'Status', ['aktif' => 'Aktif', 'alumni' => 'Alumni']]] as [$key, $label, $opsi])
+      @foreach ([['jenjang', 'Jenjang', \App\Models\Pilihan::daftar('jenjang')], ['kom', 'Komisariat', \App\Models\Pilihan::daftar('komisariat')], ['rayon', 'Rayon', \App\Models\Pilihan::daftar('rayon')], ['status', 'Status', ['aktif' => 'Aktif', 'alumni' => 'Alumni']]] as [$key, $label, $opsi])
         <div class="field">
           <select name="{{ $key }}" aria-label="{{ $label }}" data-autosubmit>
             <option value="">{{ $label }}: Semua</option>

@@ -68,6 +68,9 @@
       @endswitch
 
       @if ($err)<p class="f-err">{{ $err }}</p>@elseif (!empty($f['help']))<p class="f-help">{{ $f['help'] }}</p>@endif
+      @if (!empty($f['pilihan']))
+        <p class="f-help">Pilihan yang dibutuhkan belum ada? <a class="f-link" href="{{ route('admin.pilihan') }}#{{ $f['pilihan'] }}" target="_blank" rel="noopener">Atur daftar {{ strtolower($f['label']) }}</a> (terbuka di tab baru, lalu muat ulang halaman ini).</p>
+      @endif
     </div>
   @endforeach
 
