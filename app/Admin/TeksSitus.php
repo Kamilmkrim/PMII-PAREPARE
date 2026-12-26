@@ -107,8 +107,6 @@ class TeksSitus
                 'login.lupa_judul' => ['label' => 'Popup lupa password: judul', 'type' => 'text'],
                 'login.lupa_teks' => ['label' => 'Popup lupa password: penjelasan', 'type' => 'textarea'],
                 'login.lupa_biro' => ['label' => 'Popup lupa password: nama biro yang dihubungi', 'type' => 'text', 'help' => 'Harus sama persis dengan nama biro di menu Pengurus, supaya nama pengurusnya tampil.'],
-                'login.lupa_wa' => ['label' => 'Popup lupa password: nomor WhatsApp', 'type' => 'text', 'help' => 'Contoh 0852xxxxxxxx. Kosong = nomor sekretariat.'],
-                'login.lupa_pesan' => ['label' => 'Popup lupa password: isi awal pesan WhatsApp', 'type' => 'textarea'],
             ]],
         ];
     }
