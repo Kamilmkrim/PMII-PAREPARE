@@ -29,6 +29,8 @@ img.pimg{object-fit:cover}
 
 /* ---------- HEADER ---------- */
 .header{position:sticky;top:0;z-index:50;background:var(--blue-dark);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+/* Header lebih lebar dari isi halaman supaya logo dan menu dekat ke tepi layar. */
+@media (min-width:1201px){.header .container{width:min(1440px,calc(100% - 48px))}}
 .nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;line-height:1.2;flex:none}
 .brand small{white-space:nowrap}
