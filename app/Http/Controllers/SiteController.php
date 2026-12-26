@@ -21,10 +21,9 @@ class SiteController extends Controller
             'galeri' => Galeri::latest('id')->take(4)->get(),
             'slides' => HeroSlide::tampil()->get(),
             'stat' => [
-                'komisariat' => count(config('organisasi.komisariat')),
-                'rayon' => count(config('organisasi.rayon')),
+                'komisariat' => config('organisasi.jumlah_komisariat', count(config('organisasi.komisariat'))),
+                'rayon' => config('organisasi.jumlah_rayon', count(config('organisasi.rayon'))),
                 'kader' => Kader::where('status', 'aktif')->count(),
-                'alumni' => Kader::where('status', 'alumni')->count(),
             ],
         ]);
     }

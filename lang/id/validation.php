@@ -3,6 +3,8 @@
 return [
     'alpha_dash' => 'Isian :attribute hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.',
     'alpha_num' => 'Isian :attribute hanya boleh berisi huruf dan angka.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Password saat ini salah.',
     'date' => 'Isian :attribute bukan tanggal yang valid.',
     'email' => 'Isian :attribute harus berupa alamat email yang valid.',
     'image' => 'Isian :attribute harus berupa gambar.',
@@ -22,6 +24,7 @@ return [
     'required' => 'Isian :attribute wajib diisi.',
     'string' => 'Isian :attribute harus berupa teks.',
     'unique' => ':Attribute ini sudah dipakai.',
+    'url' => 'Isian :attribute harus berupa tautan yang valid, diawali https://.',
     'uploaded' => ':Attribute gagal diunggah.',
 
     'attributes' => [],

@@ -14,6 +14,9 @@
         <p>{{ $p }}</p>
       @endforeach
     </div>
+    @if ($artikel->sumber)
+      <p class="sumber">Artikel ini ringkasan dari {{ $artikel->penulis }}. <a class="btn btn-ghost btn-sm" href="{{ $artikel->sumber }}" target="_blank" rel="noopener">Baca di sumber asli</a></p>
+    @endif
     <div class="tags" style="margin-top:36px">@foreach ($artikel->tags ?? [] as $t)<a href="{{ route('blog', ['tag' => $t]) }}">#{{ $t }}</a>@endforeach</div>
     @include('partials.share', ['url' => route('blog.show', $artikel), 'judul' => $artikel->judul])
   </div>

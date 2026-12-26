@@ -1,7 +1,7 @@
 @extends('layouts.admin', ['title' => ($item->exists ? 'Ubah ' : 'Tambah ') . $r['singular']])
 
 @section('content')
-<div class="admin-head">
+<div class="adm-head">
   <div>
     <a class="back" href="{{ route('admin.index', $resource) }}">← Kembali ke daftar {{ strtolower($r['label']) }}</a>
     <h1>{{ $item->exists ? 'Ubah' : 'Tambah' }} {{ $r['singular'] }}</h1>
@@ -71,8 +71,8 @@
     </div>
   @endforeach
 
-  <div class="btns">
-    <button class="btn btn-blue" type="submit">Simpan</button>
+  <div class="btns form-bar">
+    <button class="btn btn-blue" type="submit">Simpan {{ $r['singular'] }}</button>
     <a class="btn btn-ghost" href="{{ route('admin.index', $resource) }}">Batal</a>
   </div>
 </form>

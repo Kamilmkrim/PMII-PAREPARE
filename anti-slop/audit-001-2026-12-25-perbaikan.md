@@ -165,3 +165,23 @@ Ini belum setara tombol jeda menurut WCAG 2.2.2, jadi dicatat sebagai pilihan pe
 - Tidak ada tautan atau tombol baru di bagian ini.
 
 **Blok yang tidak disentuh:** header dan bagian lain halaman.
+
+---
+
+## Revisi 5 (26 Desember 2026): data asli, footer, panel admin
+
+Permintaan pemilik: hapus kotak Alumni, pendekkan footer hitam, rombak dasbor admin, ganti data contoh dengan data asli PMII Parepare dari Google.
+
+### Delivery Gate (scoped)
+
+- R-02 PASS: tidak ada em dash di teks baru (artikel, config, admin, README). Tanda "–" hanya dipakai di rentang tahun seperti 2026–2027.
+- R-03 PASS: dasbor admin 375 px tanpa overflow (scrollWidth 375), menu samping jadi laci; beranda 846 px tanpa overflow; tombol 44 px.
+- R-17 / R-36 / R-38 PASS: angka komisariat (4) dan rayon (4) dari profil resmi PC PMII Parepare; jumlah kader hanya tampil bila data kader ada (sekarang kosong, jadi tidak tampil). Kotak Alumni dihapus. Semua nama pengurus dan peristiwa punya sumber; artikel berupa ringkasan dengan tautan sumber.
+- R-23 PASS: logo tetap huruf inisial "P" (logo resmi belum diberikan); foto pengurus diganti inisial nama, bukan ilustrasi orang.
+- R-24 / R-26 PASS: ikon sosial di footer kini tautan asli (Facebook, Instagram, YouTube, TikTok); alamat membuka peta, telepon `tel:`, email `mailto:`.
+- R-25 PASS: teks sidebar #e0e7ff, judul kelompok #a5b4fc, dan kecil #c7d2fe di atas #1e3a8a; teks putih kebiruan #dbeafe di atas tombol biru; merah #991b1b di atas kuning muda. Semua di atas 4.5:1.
+- R-27 PASS: keadaan kosong untuk galeri beranda, agenda dasbor, artikel dasbor, tabel admin (dengan tombol tambah pertama), dan daftar "Perlu perhatian".
+- R-32 / R-39 PASS: menu admin bisa dibuka/tutup dengan tombol, klik di luar, dan Escape; fokus pindah ke menu dan kembali ke tombol; outline fokus biru di area putih, kuning di sidebar; `aria-current` di menu aktif.
+- R-35 PASS: dijalankan di 127.0.0.1:8088. Klik: login -> /admin; menu HP -> terbuka, Escape -> tertutup; /admin/artikel, /galeri (kosong), /akun, form ubah artikel -> 200; simpan akun dengan password lama salah -> pesan "Password saat ini salah."; artikel -> tombol "Baca di sumber asli" mengarah ke lpmredline.com. Konsol hanya 404 dari URL uji yang memang tidak ada.
+
+Dial tetap ENERGY 2 / RHYTHM 2 / MOTION 2. Panel admin memakai biru tua + kuning yang sama dengan header situs supaya terasa satu identitas.

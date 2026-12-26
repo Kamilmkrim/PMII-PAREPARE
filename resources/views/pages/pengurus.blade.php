@@ -2,7 +2,7 @@
 
 @section('content')
 <x-page-head crumb="Struktur Pengurus" title="Struktur Pengurus"
-  text="Daftar pengurus {{ config('organisasi.cabang') }}, dikelompokkan menurut bidang kerja." :seed="47" />
+  text="Nama pengurus diambil dari profil resmi PC PMII Kota Parepare dan pemberitaan. Struktur lengkap masa khidmat 2026–2027 akan ditambahkan setelah diumumkan." :seed="47" />
 
 <section class="section">
   <div class="container">
@@ -11,10 +11,10 @@
       <div class="grid-4">
         @foreach ($anggota as $p)
           <div class="card pt">
-            <div class="avatar"><x-foto kind="portrait" :seed="300 + $p->id" :src="$p->gambarUrl()" :label="$p->nama" /></div>
+            <div class="avatar">@if ($p->gambarUrl())<img class="pimg" src="{{ $p->gambarUrl() }}" alt="{{ $p->nama }}" loading="lazy">@else<span class="inisial" aria-hidden="true">{{ collect(explode(' ', str_replace('.', '', $p->nama)))->filter()->take(2)->map(fn ($k) => mb_substr($k, 0, 1))->implode('') }}</span>@endif</div>
             <h4>{{ $p->nama }}</h4>
             <span class="role">{{ $p->jabatan }}</span>
-            <small>{{ $p->instagram ?? 'Instagram belum diisi' }}</small>
+            @if ($p->instagram)<small>{{ $p->instagram }}</small>@endif
           </div>
         @endforeach
       </div>

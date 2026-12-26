@@ -55,6 +55,7 @@ class Resources
                     'slug' => ['type' => 'text', 'label' => 'Slug (alamat)', 'help' => 'Kosongkan untuk dibuat otomatis dari judul.', 'rules' => ['nullable', 'alpha_dash', 'max:255', 'unique:artikels,slug,{id}']],
                     'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_artikel'), 'rules' => ['required']],
                     'penulis' => ['type' => 'text', 'label' => 'Penulis', 'rules' => ['required', 'string', 'max:255']],
+                    'sumber' => ['type' => 'text', 'label' => 'Tautan sumber', 'placeholder' => 'https://...', 'help' => 'Isi bila artikel ini ringkasan dari media lain. Tombol "Baca di sumber asli" muncul di halaman artikel.', 'rules' => ['nullable', 'url', 'max:255']],
                     'tanggal' => ['type' => 'date', 'label' => 'Tanggal terbit', 'rules' => ['required', 'date']],
                     'ringkasan' => ['type' => 'textarea', 'label' => 'Ringkasan', 'rows' => 3, 'rules' => ['required', 'string', 'max:500']],
                     'isi' => ['type' => 'paragraphs', 'label' => 'Isi artikel', 'help' => 'Pisahkan paragraf dengan satu baris kosong.', 'rows' => 12, 'rules' => ['required', 'string']],

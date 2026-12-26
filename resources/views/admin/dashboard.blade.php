@@ -1,39 +1,84 @@
 @extends('layouts.admin', ['title' => 'Dasbor'])
 
 @section('content')
-<div class="admin-head">
+<div class="adm-head">
   <div>
-    <h1>Dasbor</h1>
-    <p>Halo, {{ auth()->user()->name }}. Kelola isi website dari menu di samping.</p>
+    <p class="adm-date">{{ now()->translatedFormat('l, d F Y') }}</p>
+    <h1>Selamat datang, {{ auth()->user()->name }}</h1>
+    <p>Apa yang ingin Anda perbarui di website hari ini?</p>
   </div>
 </div>
 
-<div class="admin-stats">
-  @foreach ($hitung as $key => $h)
-    <a class="kstat" href="{{ route('admin.index', $key) }}"><small>{{ $h['label'] }}</small><b>{{ $h['jumlah'] }}</b></a>
-  @endforeach
-  <div class="kstat"><small>Alumni</small><b>{{ $alumni }}</b></div>
+<div class="quick" aria-label="Tindakan cepat">
+  <a class="quick-main" href="{{ route('admin.create', 'artikel') }}">
+    <b>Tulis artikel</b>
+    <span>Berita, opini, esai, atau puisi kader</span>
+  </a>
+  <a href="{{ route('admin.create', 'agenda') }}">
+    <b>Tambah agenda</b>
+    <span>Muncul di kotak "Agenda terdekat" beranda</span>
+  </a>
+  <a href="{{ route('admin.create', 'galeri') }}">
+    <b>Unggah foto</b>
+    <span>Dokumentasi kegiatan untuk galeri</span>
+  </a>
+</div>
+
+<div class="dash-grid">
+  <section class="panel" aria-labelledby="isi-title">
+    <div class="panel-head"><h2 id="isi-title">Isi website</h2></div>
+    <ul class="isi-list">
+      @foreach ($isi as $key => $r)
+        <li>
+          <a class="isi-name" href="{{ route('admin.index', $key) }}">
+            <b>{{ $r['jumlah'] }}</b>
+            <span>{{ $r['label'] }}<small>{{ $r['terakhir'] ? 'Diperbarui ' . \Illuminate\Support\Carbon::parse($r['terakhir'])->diffForHumans() : 'Belum ada data' }}</small></span>
+          </a>
+          <a class="linkbtn" href="{{ route('admin.create', $key) }}" aria-label="Tambah {{ $r['singular'] }}">+ Tambah</a>
+        </li>
+      @endforeach
+    </ul>
+  </section>
+
+  <section class="panel todo" aria-labelledby="todo-title">
+    <div class="panel-head"><h2 id="todo-title">Perlu perhatian</h2><span class="adm-count">{{ count($perhatian) }}</span></div>
+    @forelse ($perhatian as [$teks, $url, $aksi, $penting])
+      <div @class(['todo-row', 'is-urgent' => $penting])>
+        <p>{{ $teks }}</p>
+        <a class="btn btn-sm {{ $penting ? 'btn-blue' : 'btn-ghost' }}" href="{{ $url }}">{{ $aksi }}</a>
+      </div>
+    @empty
+      <p class="panel-empty">Semua beres. Tidak ada yang perlu dibenahi.</p>
+    @endforelse
+  </section>
 </div>
 
 <div class="admin-cols">
-  <section class="panel">
-    <div class="panel-head"><h2>Agenda mendatang</h2><a class="btn btn-ghost btn-sm" href="{{ route('admin.create', 'agenda') }}">+ Agenda</a></div>
+  <section class="panel" aria-labelledby="agenda-title">
+    <div class="panel-head"><h2 id="agenda-title">Agenda mendatang</h2><a class="linkbtn" href="{{ route('admin.index', 'agenda') }}">Semua agenda</a></div>
     @forelse ($agenda as $e)
       <a class="panel-row" href="{{ route('admin.edit', ['agenda', $e->id]) }}">
-        <span>{{ $e->judul }}</span><small>{{ $e->tanggal->translatedFormat('d M Y') }}</small>
+        <span class="when"><b>{{ $e->tanggal->format('d') }}</b>{{ $e->tanggal->translatedFormat('M') }}</span>
+        <span class="what">{{ $e->judul }}<small>{{ $e->lokasi }}</small></span>
       </a>
     @empty
-      <p class="panel-empty">Belum ada agenda mendatang.</p>
+      <div class="panel-empty">
+        <p>Belum ada agenda yang dijadwalkan.</p>
+        <a class="btn btn-blue btn-sm" href="{{ route('admin.create', 'agenda') }}">Tambah agenda</a>
+      </div>
     @endforelse
   </section>
-  <section class="panel">
-    <div class="panel-head"><h2>Artikel terbaru</h2><a class="btn btn-ghost btn-sm" href="{{ route('admin.create', 'artikel') }}">+ Artikel</a></div>
+  <section class="panel" aria-labelledby="artikel-title">
+    <div class="panel-head"><h2 id="artikel-title">Artikel terbaru</h2><a class="linkbtn" href="{{ route('admin.index', 'artikel') }}">Semua artikel</a></div>
     @forelse ($artikel as $a)
       <a class="panel-row" href="{{ route('admin.edit', ['artikel', $a->id]) }}">
-        <span>{{ $a->judul }}</span><small>{{ $a->tanggal->translatedFormat('d M Y') }}</small>
+        <span class="what">{{ $a->judul }}<small>{{ $a->kategori }} · {{ $a->tanggal->translatedFormat('d M Y') }}</small></span>
       </a>
     @empty
-      <p class="panel-empty">Belum ada artikel.</p>
+      <div class="panel-empty">
+        <p>Belum ada artikel.</p>
+        <a class="btn btn-blue btn-sm" href="{{ route('admin.create', 'artikel') }}">Tulis artikel</a>
+      </div>
     @endforelse
   </section>
 </div>

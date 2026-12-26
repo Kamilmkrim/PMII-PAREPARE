@@ -1,8 +1,8 @@
-# Ceritabaru: Website Organisasi Mahasiswa (Laravel 12)
+# Website PC PMII Kota Parepare (Laravel 12)
 
-Versi Laravel dari artifact "Website Dummy Organisasi Mahasiswa".
+Website Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia (PMII) Kota Parepare. Versi online: http://pmiiparepare.id
 
-## Menjalankan
+## Menjalankan di komputer sendiri
 
 ```powershell
 composer install
@@ -15,31 +15,53 @@ php artisan serve --port=8088
 
 Buka http://127.0.0.1:8088
 
-## Akun uji (lokal)
+## Akun admin awal
 
-Dibuat oleh `database/seeders/DatabaseSeeder.php`:
+Dibuat oleh `database/seeders/DatabaseSeeder.php` hanya bila belum ada akun sama sekali:
 - Email: `admin@contoh.test`
 - Password: `password`
 
-Ganti sebelum dipasang di server publik.
+Karena tertulis di sini, akun ini **wajib diganti** setelah masuk pertama kali: buka `/admin/akun` (menu **Akun saya**). Dasbor admin menampilkan peringatan merah selama email bawaan masih dipakai.
 
 ## Panel admin
 
-Setelah masuk, buka `/admin`. Dari sana Anda bisa menambah, mengubah, dan menghapus slide hero, artikel, agenda, galeri, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
+Setelah masuk, buka `/admin`. Dasbor menampilkan tombol cepat (tulis artikel, tambah agenda, unggah foto), jumlah isi tiap menu, dan daftar **Perlu perhatian** (misalnya agenda mendatang kosong atau galeri belum ada foto).
+
+Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
 
 Halaman **Data Kader** (`/kader`) hanya bisa dibuka setelah masuk, karena berisi data pribadi.
 
+## Data organisasi
+
+Data awal diambil dari sumber publik pada 26 Desember 2026 dan diisi oleh `database/seeders/DataPmiiSeeder.php`:
+- Profil, kontak, media sosial, pengurus inti 2025–2026, dan 16 tulisan blog: situs resmi https://pmii-kota-parepare.odoo.com
+- Ketua cabang 2026–2027, Konfercab, dan aksi: pemberitaan media (Smart News Celebes, LPM Red Line, Indozone, Maupa.id)
+
+Artikel berupa **ringkasan dengan kata-kata sendiri**, bukan salinan. Setiap artikel menyimpan tautan ke tulisan aslinya (kolom **Tautan sumber**) dan halaman artikel menampilkan tombol "Baca di sumber asli".
+
+Yang belum ada di sumber publik dan perlu diisi lewat admin: daftar kader, foto galeri, koleksi perpustakaan, agenda mendatang, struktur lengkap pengurus 2026–2027, foto pengurus, nama 3 komisariat dan 1 rayon lainnya (`config/organisasi.php`).
+
+Seeder ini **mengganti** semua artikel, agenda, pengurus, kader, galeri, dan buku. Slide hero dan akun admin tidak disentuh. Jalankan sekali saja:
+
+```bash
+php artisan db:seed --class=DataPmiiSeeder --force
+```
+
 ## Foto hero beranda
 
-Foto latar hero diatur di `/admin`, menu **Slide Hero**: unggah foto mendatar (disarankan 1920×1080), isi judul, kredit, dan urutan. Foto berganti otomatis tiap 6 detik dengan transisi kubus 3D, dan pengunjung bisa menjedanya. Bila tidak ada slide aktif, hero memakai latar biru polos.
+Foto latar hero diatur di `/admin`, menu **Slide Hero**: unggah foto mendatar (disarankan 1920×1080), isi judul, kredit, dan urutan. Foto berganti otomatis tiap 6 detik dengan transisi kubus 3D. Bila tidak ada slide aktif, hero memakai latar biru polos.
 
-Seeder mengisi 4 foto stok contoh dari Unsplash (`database/seeders/foto/`, sumber di `SUMBER.md`). Ganti dengan foto kegiatan organisasi sendiri sebelum dipakai sungguhan. Teks `lead` dan `motto` hero ada di `config/organisasi.php`.
+Seeder mengisi 4 foto stok dari Unsplash (`database/seeders/foto/`, sumber di `SUMBER.md`). Ganti dengan foto kegiatan PMII Parepare sendiri. Teks `lead` dan `motto` hero ada di `config/organisasi.php`.
 
-## Sebelum online
+## Memperbarui website di cPanel
 
-- Set `APP_ENV=production` dan `APP_DEBUG=false` di `.env`.
-- Jangan pasang alat debug (Clockwork, Debugbar, Telescope) di server publik.
-- Ganti akun uji di atas.
+Setelah perubahan di-push ke GitHub, buka Terminal cPanel dan jalankan:
+
+```bash
+bash ~/pmii-parepare/deploy.sh
+```
+
+Skrip ini menarik kode terbaru, memasang dependensi, menjalankan migrasi, menyalin CSS/JS ke `public_html`, lalu memperbarui cache.
 
 ## Struktur
 
@@ -47,10 +69,10 @@ Seeder mengisi 4 foto stok contoh dari Unsplash (`database/seeders/foto/`, sumbe
 - `app/Http/Controllers/SiteController.php`: beranda, pengurus, galeri, agenda, blog, kader, perpustakaan (filter lewat query string)
 - `app/Http/Controllers/AuthController.php`: masuk/keluar
 - `app/Http/Controllers/AdminController.php` dan `app/Admin/Resources.php`: panel admin (daftar field tiap jenis data ada di `Resources.php`)
-- `app/Models/`: Artikel, Agenda, Galeri, Pengurus, Kader, Buku
-- `config/organisasi.php`: nama organisasi, kontak, teks hero, profil, daftar komisariat/rayon/kategori
-- `database/seeders/DatabaseSeeder.php`: data contoh
+- `app/Models/`: Artikel, Agenda, Galeri, Pengurus, Kader, Buku, HeroSlide
+- `config/organisasi.php`: nama organisasi, kontak, media sosial, teks hero, profil, jumlah dan daftar komisariat/rayon, kategori
+- `database/seeders/DataPmiiSeeder.php`: data asli PMII Parepare dari sumber publik
 - `resources/views/`: layout, halaman, komponen Blade
-- `public/css/app.css`, `public/js/app.js`: gaya dan interaksi (slider hero kubus 3D, tab, modal galeri, ilustrasi foto SVG)
+- `public/css/app.css`, `public/js/app.js`: gaya dan interaksi (slider hero kubus 3D, tab, modal galeri, menu admin)
 
 Status agenda (Akan Datang / Sudah Terlaksana) dihitung otomatis dari tanggal hari ini.

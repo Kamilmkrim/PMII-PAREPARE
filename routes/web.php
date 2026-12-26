@@ -28,6 +28,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->controller(AdminController::class)->group(function () {
     Route::get('/', 'dashboard')->name('dashboard');
+    Route::get('/akun', 'akun')->name('akun');
+    Route::put('/akun', 'simpanAkun')->name('akun.update');
     Route::whereIn('resource', Resources::keys())->group(function () {
         Route::get('{resource}', 'index')->name('index');
         Route::get('{resource}/baru', 'create')->name('create');

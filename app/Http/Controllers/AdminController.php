@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Admin\Resources;
 use App\Models\Agenda;
 use App\Models\Artikel;
-use App\Models\Kader;
+use App\Models\Pengurus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,17 +16,69 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        $hitung = [];
-        foreach (Resources::all() as $key => $r) {
-            $hitung[$key] = ['label' => $r['label'], 'jumlah' => $r['model']::count()];
+        $isi = [];
+        $semua = Resources::all();
+        foreach (['artikel', 'agenda', 'galeri', 'slide', 'pengurus', 'kader', 'buku'] as $key) {
+            $r = $semua[$key];
+            $isi[$key] = [
+                'label' => $r['label'],
+                'singular' => $r['singular'],
+                'jumlah' => $r['model']::count(),
+                'terakhir' => $r['model']::max('updated_at'),
+            ];
         }
 
+        $agenda = Agenda::akanDatang()->orderBy('tanggal')->take(4)->get();
+
+        // Daftar hal yang sebaiknya segera dibereskan, urut dari yang paling penting.
+        $perhatian = array_values(array_filter([
+            auth()->user()->email === 'admin@contoh.test'
+                ? ['Akun admin masih memakai email dan password bawaan.', route('admin.akun'), 'Ganti sekarang', true] : null,
+            $agenda->isEmpty()
+                ? ['Belum ada agenda mendatang. Kotak "Agenda terdekat" di beranda sedang kosong.', route('admin.create', 'agenda'), 'Tambah agenda', false] : null,
+            $isi['galeri']['jumlah'] === 0
+                ? ['Galeri masih kosong. Unggah dokumentasi kegiatan.', route('admin.create', 'galeri'), 'Unggah foto', false] : null,
+            ($n = Artikel::whereNull('gambar')->count())
+                ? [$n . ' artikel masih memakai ilustrasi, belum ada foto asli.', route('admin.index', 'artikel'), 'Lihat artikel', false] : null,
+            ($n = Pengurus::whereNull('gambar')->count())
+                ? [$n . ' pengurus belum punya foto.', route('admin.index', 'pengurus'), 'Lihat pengurus', false] : null,
+            $isi['kader']['jumlah'] === 0
+                ? ['Data kader belum diisi.', route('admin.create', 'kader'), 'Tambah kader', false] : null,
+            $isi['buku']['jumlah'] === 0
+                ? ['Koleksi perpustakaan masih kosong.', route('admin.create', 'buku'), 'Tambah buku', false] : null,
+        ]));
+
         return view('admin.dashboard', [
-            'hitung' => $hitung,
-            'agenda' => Agenda::akanDatang()->orderBy('tanggal')->take(5)->get(),
+            'isi' => $isi,
+            'agenda' => $agenda,
             'artikel' => Artikel::orderByDesc('tanggal')->take(5)->get(),
-            'alumni' => Kader::where('status', 'alumni')->count(),
+            'perhatian' => $perhatian,
         ]);
+    }
+
+    public function akun()
+    {
+        return view('admin.akun', ['user' => auth()->user()]);
+    }
+
+    public function simpanAkun(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password_lama' => ['required', 'current_password'],
+        ], [], ['name' => 'nama', 'password' => 'password baru', 'password_lama' => 'password saat ini']);
+
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        if (! empty($data['password'])) {
+            $user->password = $data['password'];
+        }
+        $user->save();
+
+        return redirect()->route('admin.akun')->with('toast', 'Akun berhasil diperbarui.');
     }
 
     public function index(Request $request, string $resource)

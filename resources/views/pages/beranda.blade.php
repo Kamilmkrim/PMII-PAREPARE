@@ -59,7 +59,6 @@
       @endif
     </aside>
   </div>
-  <p class="container hero-note">Data, nama, dan foto di website ini adalah contoh.</p>
 </section>
 
 <section class="section" id="profil">
@@ -86,35 +85,30 @@
   </div>
 </section>
 
-@php
-  $komList = config('organisasi.komisariat');
-  $rayonPerKom = $stat['komisariat'] ? (int) round($stat['rayon'] / $stat['komisariat']) : 0;
-@endphp
+@php($angka = array_filter(['kader' => $stat['kader'], 'komisariat' => $stat['komisariat'], 'rayon' => $stat['rayon']]))
 <section class="jaringan" aria-labelledby="jaringan-title">
   <div class="container jaringan-grid">
     <div class="jaringan-intro">
       <p class="jaringan-kicker">Jaringan kader</p>
       <h2 id="jaringan-title">Satu cabang, {{ $stat['komisariat'] }} komisariat</h2>
-      <p>Kader tersebar di komisariat dan rayon di kampus-kampus {{ config('organisasi.kota', 'Kota Contoh') }}. Angka di bagian ini dihitung otomatis dari data anggota.</p>
+      <p>Kader PMII berhimpun di komisariat dan rayon di kampus-kampus {{ config('organisasi.kota') }}. Jumlah komisariat dan rayon mengikuti profil resmi PC PMII Kota Parepare.</p>
     </div>
 
     <div class="jaringan-data">
-      <dl class="jaringan-list">
-        <div>
-          <dt><b data-hitung="{{ $stat['kader'] }}">{{ $stat['kader'] }}</b> Kader aktif</dt>
-          <dd>Anggota yang masih mengikuti kaderisasi</dd>
-        </div>
+      <dl class="jaringan-list" style="--kolom: {{ count($angka) }}">
+        @if ($stat['kader'])
+          <div>
+            <dt><b data-hitung="{{ $stat['kader'] }}">{{ $stat['kader'] }}</b> Kader aktif</dt>
+            <dd>Tercatat di data anggota cabang</dd>
+          </div>
+        @endif
         <div>
           <dt><b data-hitung="{{ $stat['komisariat'] }}">{{ $stat['komisariat'] }}</b> Komisariat</dt>
-          <dd>{{ $komList ? $komList[0] . ' sampai ' . end($komList) : 'Belum ada data' }}</dd>
+          <dd>Termasuk {{ config('organisasi.komisariat')[0] ?? 'komisariat kampus' }}</dd>
         </div>
         <div>
           <dt><b data-hitung="{{ $stat['rayon'] }}">{{ $stat['rayon'] }}</b> Rayon</dt>
-          <dd>Rata-rata {{ $rayonPerKom }} rayon di tiap komisariat</dd>
-        </div>
-        <div>
-          <dt><b data-hitung="{{ $stat['alumni'] }}">{{ $stat['alumni'] }}</b> Alumni</dt>
-          <dd>Tercatat di data anggota cabang</dd>
+          <dd>Di antaranya {{ collect(config('organisasi.rayon'))->map(fn ($r) => \Illuminate\Support\Str::of($r)->after('Rayon ')->before(' IAIN'))->join(', ', ', dan ') }}</dd>
         </div>
       </dl>
     </div>
@@ -185,9 +179,11 @@
       <a class="btn btn-ghost btn-sm" href="{{ route('galeri') }}">Buka galeri</a>
     </div>
     <div class="gallery">
-      @foreach ($galeri as $g)
+      @forelse ($galeri as $g)
         @include('partials.tile', ['g' => $g])
-      @endforeach
+      @empty
+        <div class="empty" style="grid-column:1/-1">Dokumentasi kegiatan belum diunggah.</div>
+      @endforelse
     </div>
   </div>
 </section>

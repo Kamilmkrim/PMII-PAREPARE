@@ -2,16 +2,18 @@
 
 @section('content')
 @php($adaGambar = isset($r['fields']['gambar']))
-<div class="admin-head">
+<div class="adm-head">
   <div>
     <h1>{{ $r['label'] }}</h1>
-    <p>{{ $items->total() }} data</p>
+    <p>{{ $items->total() }} data{{ $q !== '' ? ' cocok dengan pencarian' : '' }}</p>
   </div>
   <a class="btn btn-blue" href="{{ route('admin.create', $resource) }}">+ Tambah {{ $r['singular'] }}</a>
 </div>
 
-<form class="search admin-search" method="GET" action="{{ route('admin.index', $resource) }}" role="search">
+<form class="adm-search" method="GET" action="{{ route('admin.index', $resource) }}" role="search">
   <input type="search" name="q" value="{{ $q }}" placeholder="Cari {{ $r['singular'] }}..." aria-label="Cari {{ $r['singular'] }}">
+  <button class="btn btn-ghost btn-sm" type="submit">Cari</button>
+  @if ($q !== '')<a class="linkbtn" href="{{ route('admin.index', $resource) }}">Hapus pencarian</a>@endif
 </form>
 
 <div class="table-wrap">
@@ -34,17 +36,21 @@
               @php($nilai = $item->{$kolom})
               <td class="{{ $loop->first ? 't-utama' : '' }}">{{ $nilai instanceof \Carbon\CarbonInterface ? $nilai->translatedFormat('d M Y') : (is_bool($nilai) ? ($nilai ? 'Ya' : 'Tidak') : \Illuminate\Support\Str::limit((string) $nilai, 60)) }}</td>
             @endforeach
-            <td class="t-aksi">
+            <td class="t-aksi"><div class="aksi">
               @if ($r['public'])<a class="linkbtn" href="{{ ($r['public'])($item) }}" target="_blank" rel="noopener">Lihat</a>@endif
               <a class="linkbtn" href="{{ route('admin.edit', [$resource, $item->id]) }}">Ubah</a>
               <form method="POST" action="{{ route('admin.destroy', [$resource, $item->id]) }}" data-confirm="Hapus {{ $r['singular'] }} ini? Tindakan ini tidak bisa dibatalkan.">
                 @csrf @method('DELETE')
                 <button type="submit" class="linkbtn danger">Hapus</button>
               </form>
-            </td>
+            </div></td>
           </tr>
         @empty
-          <tr><td colspan="{{ count($r['columns']) + ($adaGambar ? 2 : 1) }}">@if ($q !== '') Tidak ada hasil untuk “{{ $q }}”. @else Belum ada data. @endif</td></tr>
+          <tr><td class="t-empty" colspan="{{ count($r['columns']) + ($adaGambar ? 2 : 1) }}">
+            @if ($q !== '') Tidak ada hasil untuk “{{ $q }}”.
+            @else Belum ada {{ $r['singular'] }}. <a class="btn btn-blue btn-sm" href="{{ route('admin.create', $resource) }}">Tambah {{ $r['singular'] }} pertama</a>
+            @endif
+          </td></tr>
         @endforelse
       </tbody>
     </table>

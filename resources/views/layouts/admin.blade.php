@@ -11,31 +11,61 @@
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body class="admin" @if(session('toast')) data-flash="{{ session('toast') }}" @endif>
+@php
+  $semua = \App\Admin\Resources::all();
+  $kelompok = [
+      'Konten website' => ['artikel', 'agenda', 'galeri', 'slide'],
+      'Organisasi' => ['pengurus', 'kader', 'buku'],
+  ];
+  $aktif = request()->route('resource');
+@endphp
 
-<header class="header">
-  <div class="container nav">
-    <a class="brand" href="{{ route('admin.dashboard') }}">
-      <span class="logo">O</span>
+<div class="adm">
+  <header class="adm-top">
+    <button class="adm-burger" type="button" id="adm-burger" aria-expanded="false" aria-controls="adm-side" aria-label="Buka menu admin">
+      <span aria-hidden="true"></span>
+    </button>
+    <a class="adm-brand" href="{{ route('admin.dashboard') }}">
+      <span class="logo">{{ config('organisasi.inisial') }}</span>
       <span>Panel Admin<small>{{ config('organisasi.nama') }}</small></span>
     </a>
-    <div class="nav-right">
-      <a class="btn btn-outline btn-sm" href="{{ route('beranda') }}">Lihat situs</a>
-      <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button class="btn btn-yellow btn-sm" type="submit">Keluar</button>
-      </form>
-    </div>
-  </div>
-</header>
+  </header>
 
-<div class="container admin-wrap">
-  <nav class="admin-side" aria-label="Menu admin">
-    <a href="{{ route('admin.dashboard') }}" @class(['on' => request()->routeIs('admin.dashboard')])>Dasbor</a>
-    @foreach (\App\Admin\Resources::all() as $key => $res)
-      <a href="{{ route('admin.index', $key) }}" @class(['on' => request()->route('resource') === $key])>{{ $res['label'] }}</a>
-    @endforeach
-  </nav>
-  <main class="admin-main">
+  <aside class="adm-side" id="adm-side">
+    <a class="adm-brand" href="{{ route('admin.dashboard') }}">
+      <span class="logo">{{ config('organisasi.inisial') }}</span>
+      <span>Panel Admin<small>{{ config('organisasi.nama') }}</small></span>
+    </a>
+
+    <nav class="adm-nav" aria-label="Menu admin">
+      <a href="{{ route('admin.dashboard') }}" @class(['on' => request()->routeIs('admin.dashboard')]) @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dasbor</a>
+      @foreach ($kelompok as $judul => $kunci)
+        <p class="adm-nav-title">{{ $judul }}</p>
+        @foreach ($kunci as $key)
+          <a href="{{ route('admin.index', $key) }}" @class(['on' => $aktif === $key]) @if($aktif === $key) aria-current="page" @endif>
+            {{ $semua[$key]['label'] }}
+            <span class="adm-count">{{ $semua[$key]['model']::count() }}</span>
+          </a>
+        @endforeach
+      @endforeach
+      <p class="adm-nav-title">Akun</p>
+      <a href="{{ route('admin.akun') }}" @class(['on' => request()->routeIs('admin.akun')]) @if(request()->routeIs('admin.akun')) aria-current="page" @endif>Akun saya</a>
+    </nav>
+
+    <div class="adm-user">
+      <p><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->email }}</small></p>
+      <div class="adm-user-btns">
+        <a class="btn btn-outline btn-sm" href="{{ route('beranda') }}" target="_blank" rel="noopener">Lihat situs</a>
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button class="btn btn-yellow btn-sm" type="submit">Keluar</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <div class="adm-shade" id="adm-shade" hidden></div>
+
+  <main class="adm-main" id="konten">
     @yield('content')
   </main>
 </div>

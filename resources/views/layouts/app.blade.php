@@ -29,7 +29,7 @@
 <header class="header">
   <div class="container nav">
     <a class="brand" href="{{ route('beranda') }}">
-      <span class="logo">O</span>
+      <span class="logo">{{ config('organisasi.inisial') }}</span>
       <span>{{ config('organisasi.nama') }}<small>{{ config('organisasi.cabang') }}</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="Menu utama">
@@ -62,45 +62,38 @@
 <footer class="footer">
   <div class="container">
     <div class="foot-grid">
-      <div>
-        <a class="brand" href="{{ route('beranda') }}"><span class="logo">O</span><span>{{ config('organisasi.nama') }}</span></a>
+      <div class="foot-brand">
+        <a class="brand" href="{{ route('beranda') }}"><span class="logo">{{ config('organisasi.inisial') }}</span><span>{{ config('organisasi.nama') }}</span></a>
         <p>{{ config('organisasi.deskripsi') }}</p>
         <div class="socials">
-          <button type="button" data-toast="Tautan Facebook belum diatur" aria-label="Facebook">Fb</button>
-          <button type="button" data-toast="Tautan Instagram belum diatur" aria-label="Instagram">Ig</button>
-          <button type="button" data-toast="Tautan YouTube belum diatur" aria-label="YouTube">Yt</button>
+          @foreach (config('organisasi.sosial') as [$singkat, $nama, $url])
+            <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $nama }} {{ config('organisasi.nama') }}">{{ $singkat }}</a>
+          @endforeach
         </div>
       </div>
-      <div>
+      <nav aria-label="Tautan cepat">
         <h4>Tautan Cepat</h4>
-        <ul>
-          <li><a href="{{ route('galeri') }}">Galeri</a></li>
-          <li><a href="{{ route('agenda') }}">Agenda</a></li>
+        <ul class="foot-links">
           <li><a href="{{ route('blog') }}">Blog</a></li>
+          <li><a href="{{ route('agenda') }}">Agenda</a></li>
+          <li><a href="{{ route('galeri') }}">Galeri</a></li>
+          <li><a href="{{ route('pengurus') }}">Pengurus</a></li>
           <li><a href="{{ route('kader') }}">Kader</a></li>
           <li><a href="{{ route('perpus') }}">Perpustakaan</a></li>
         </ul>
-      </div>
+      </nav>
       <div>
-        <h4>Kontak</h4>
+        <h4>Sekretariat</h4>
         <ul>
-          <li>{{ config('organisasi.kontak.alamat') }}</li>
-          <li>{{ config('organisasi.kontak.telepon') }}</li>
-          <li>{{ config('organisasi.kontak.email') }}</li>
-        </ul>
-      </div>
-      <div>
-        <h4>Akun</h4>
-        <ul>
-          @guest<li><a href="{{ route('login') }}">Masuk</a></li>@endguest
-          @auth<li>{{ auth()->user()->name }}</li>@endauth
-          <li><a href="{{ route('pengurus') }}">Struktur Pengurus</a></li>
+          <li><a href="{{ config('organisasi.kontak.peta') }}" target="_blank" rel="noopener">{{ config('organisasi.kontak.alamat') }}</a></li>
+          <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', config('organisasi.kontak.telepon')) }}">{{ config('organisasi.kontak.telepon') }}</a></li>
+          <li><a href="mailto:{{ config('organisasi.kontak.email') }}">{{ config('organisasi.kontak.email') }}</a></li>
         </ul>
       </div>
     </div>
     <div class="copy">
-      <span>© {{ now()->year }} {{ config('organisasi.nama') }}. Semua hak dilindungi.</span>
-      <span>Tampilan contoh · semua foto adalah ilustrasi</span>
+      <span>© {{ now()->year }} {{ config('organisasi.cabang') }}</span>
+      <span>@guest<a href="{{ route('login') }}">Masuk admin</a> · @endguest Foto latar beranda: Unsplash</span>
     </div>
   </div>
 </footer>

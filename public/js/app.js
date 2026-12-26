@@ -110,6 +110,20 @@ burger?.addEventListener('click', () => {
   burger.setAttribute('aria-expanded', open);
 });
 
+/* Menu samping panel admin di layar kecil: tombol, klik di luar, dan Escape menutupnya. */
+const admBtn = $('#adm-burger'), admSide = $('#adm-side'), admShade = $('#adm-shade');
+function admMenu(open) {
+  if (!admBtn) return;
+  admSide.classList.toggle('open', open);
+  admShade.hidden = !open;
+  admBtn.setAttribute('aria-expanded', open);
+  admBtn.setAttribute('aria-label', open ? 'Tutup menu admin' : 'Buka menu admin');
+  if (open) admSide.querySelector('a')?.focus(); else if (document.activeElement && admSide.contains(document.activeElement)) admBtn.focus();
+}
+admBtn?.addEventListener('click', () => admMenu(!admSide.classList.contains('open')));
+admShade?.addEventListener('click', () => admMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && admSide?.classList.contains('open')) admMenu(false); });
+
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-toast]');
   if (t) toast(t.dataset.toast);
@@ -255,6 +269,8 @@ if (jaringan) {
         if (p < 1) requestAnimationFrame(jalan);
       };
       requestAnimationFrame(jalan);
+      // Cadangan bila browser menahan animasi (tab di latar belakang): angka akhir tetap benar.
+      setTimeout(() => { el.textContent = target; }, lama + 150);
     });
   };
   if ('IntersectionObserver' in window) {

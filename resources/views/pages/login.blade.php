@@ -7,7 +7,7 @@
   </div>
   <div class="login-side">
     <div class="login-card">
-      <div class="logo">O</div>
+      <div class="logo">{{ config('organisasi.inisial') }}</div>
       <h2>Masuk ke Akun Anda</h2>
       <p>Gunakan akun kader untuk mengakses layanan.</p>
       <form class="form" method="POST" action="{{ route('login.store') }}" novalidate>
@@ -16,7 +16,7 @@
           <div class="alert" role="alert">{{ $errors->first() }}</div>
         @endif
         <label>Email
-          <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@contoh.test" autocomplete="username" required @if($errors->has('email')) aria-invalid="true" @endif>
+          <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com" autocomplete="username" required @if($errors->has('email')) aria-invalid="true" @endif>
         </label>
         <label>Password
           <input type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required @if($errors->has('password')) aria-invalid="true" @endif>
