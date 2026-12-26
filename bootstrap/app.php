@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
@@ -14,5 +16,26 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Form dikirim dengan token sesi lama (halaman terlalu lama terbuka, atau sesi berganti karena login/keluar di tab lain).
+        // Ganti halaman "419 Page Expired" dengan kembali ke form, isian tetap ada, dan pesan yang jelas.
+        // Laravel mengubah TokenMismatchException menjadi HttpException 419 sebelum callback ini dipanggil.
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Sesi habis. Muat ulang halaman lalu coba lagi.'], 419);
+            }
+            if ($request->routeIs('logout')) {
+                return redirect()->route('beranda');
+            }
+            $pesan = 'Sesi halaman ini sudah habis. Silakan kirim ulang.';
+
+            $kembali = redirect()->back(fallback: route('beranda'))
+                ->withInput($request->except(['_token', '_method', 'password', 'password_confirmation', 'password_lama']))
+                ->withErrors(['sesi' => $pesan]);
+
+            // Halaman login sudah menampilkan pesan error di atas form; halaman lain memakai toast.
+            return $request->routeIs('login') ? $kembali : $kembali->with('toast', $pesan);
+        });
     })->create();
