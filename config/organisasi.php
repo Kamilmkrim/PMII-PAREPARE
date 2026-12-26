@@ -119,7 +119,14 @@ return [
         'teks' => 'Gunakan akun kader untuk mengakses layanan.',
         'gambar_judul' => 'Satu akun untuk seluruh layanan kader.',
         'gambar_teks' => 'Data kader, perpustakaan, dan agenda dalam satu tempat.',
+        // Kosong = logo PC PMII Kota Parepare (public/ikon/logo-pmii-lebar.webp) di atas latar hitam.
         'gambar' => null,
+        // Popup "Lupa password?": pengurus biro ini ditampilkan, tombol WhatsApp memakai nomor di bawah.
+        'lupa_judul' => 'Lupa password?',
+        'lupa_teks' => 'Password akun diatur ulang oleh Biro Pengembangan Media dan Informasi. Kirim pesan lewat WhatsApp dan sebutkan email akun Anda.',
+        'lupa_biro' => 'Biro Pengembangan Media dan Informasi',
+        'lupa_wa' => '', // Kosong = nomor sekretariat (kontak.telepon).
+        'lupa_pesan' => 'Halo Biro Pengembangan Media dan Informasi PMII Kota Parepare, saya lupa password akun website. Email akun saya: ',
     ],
 
     'jenjang_kaderisasi' => [

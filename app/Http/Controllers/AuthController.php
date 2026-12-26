@@ -9,7 +9,10 @@ class AuthController extends Controller
 {
     public function form()
     {
-        return view('pages.login');
+        // Pengurus biro yang dihubungi bila lupa password (koordinator lebih dulu).
+        $biro = \App\Models\Pengurus::where('grup', config('organisasi.login.lupa_biro'))->orderBy('urutan')->get();
+
+        return view('pages.login', compact('biro'));
     }
 
     public function login(Request $request)

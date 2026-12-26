@@ -258,7 +258,9 @@ $$('.gallery').forEach(g => {
 /* Dialog teks dari <template>, misalnya detail jenjang kaderisasi */
 $$('[data-dialog]').forEach(b => b.addEventListener('click', () => {
   const tpl = document.getElementById(b.dataset.dialog);
-  if (tpl) openModal(tpl.innerHTML, 'small');
+  if (!tpl) return;
+  openModal(tpl.innerHTML, 'small');
+  modal.setAttribute('aria-label', tpl.content.querySelector('h3, h2')?.textContent.trim() || b.textContent.trim());
 }));
 
 modal?.addEventListener('click', e => {
@@ -388,4 +390,15 @@ document.addEventListener('change', async e => {
 
 hydrate();
 if (document.body.dataset.flash) toast(document.body.dataset.flash);
+
+/* Tombol lihat/sembunyikan password di halaman login. */
+$$('[data-lihat-sandi]').forEach(b => b.addEventListener('click', () => {
+  const input = document.getElementById(b.dataset.lihatSandi);
+  if (!input) return;
+  const lihat = input.type === 'password';
+  input.type = lihat ? 'text' : 'password';
+  b.setAttribute('aria-pressed', String(lihat));
+  b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Tampilkan password');
+  input.focus();
+}));
 })();

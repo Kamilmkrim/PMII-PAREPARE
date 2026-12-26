@@ -98,12 +98,17 @@ class TeksSitus
             ]],
             'jenjang' => ['judul' => 'Beranda: jenjang kaderisasi', 'keterangan' => 'Empat kartu tahap kaderisasi dan penjelasan yang muncul saat kartu diklik.', 'fields' => $jenjang],
             'halaman' => ['judul' => 'Kepala halaman', 'keterangan' => 'Judul, teks pengantar, dan gambar latar di bagian atas tiap halaman.', 'fields' => $halaman],
-            'login' => ['judul' => 'Halaman login', 'keterangan' => 'Teks di kartu login dan di atas gambar sampingnya.', 'fields' => [
+            'login' => ['judul' => 'Halaman login', 'keterangan' => 'Teks di kartu login, di gambar sampingnya, dan popup lupa password.', 'fields' => [
                 'login.judul' => ['label' => 'Judul kartu', 'type' => 'text'],
                 'login.teks' => ['label' => 'Teks kartu', 'type' => 'text'],
                 'login.gambar_judul' => ['label' => 'Judul di atas gambar', 'type' => 'text'],
                 'login.gambar_teks' => ['label' => 'Teks di atas gambar', 'type' => 'text'],
-                'login.gambar' => ['label' => 'Gambar samping', 'type' => 'image', 'sisi' => 1600, 'help' => 'Kosong = ilustrasi.'],
+                'login.gambar' => ['label' => 'Gambar samping', 'type' => 'image', 'sisi' => 1600, 'help' => 'Kosong = logo PC PMII Kota Parepare di latar hitam.'],
+                'login.lupa_judul' => ['label' => 'Popup lupa password: judul', 'type' => 'text'],
+                'login.lupa_teks' => ['label' => 'Popup lupa password: penjelasan', 'type' => 'textarea'],
+                'login.lupa_biro' => ['label' => 'Popup lupa password: nama biro yang dihubungi', 'type' => 'text', 'help' => 'Harus sama persis dengan nama biro di menu Pengurus, supaya nama pengurusnya tampil.'],
+                'login.lupa_wa' => ['label' => 'Popup lupa password: nomor WhatsApp', 'type' => 'text', 'help' => 'Contoh 0852xxxxxxxx. Kosong = nomor sekretariat.'],
+                'login.lupa_pesan' => ['label' => 'Popup lupa password: isi awal pesan WhatsApp', 'type' => 'textarea'],
             ]],
         ];
     }
