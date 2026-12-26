@@ -91,7 +91,7 @@ class SiteController extends Controller
                 ->orWhere('ringkasan', 'like', "%{$q}%")
                 ->orWhere('penulis', 'like', "%{$q}%")))
             ->orderByDesc('tanggal')->orderBy('id')
-            ->paginate(4)
+            ->paginate(10) // 10 artikel per halaman, sisanya di halaman berikutnya
             ->withQueryString();
 
         return view('pages.blog', compact('artikel', 'q', 'kat', 'tag', 'tagPopuler'));
