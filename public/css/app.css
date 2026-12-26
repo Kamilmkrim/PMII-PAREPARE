@@ -201,7 +201,23 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .org-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 .org-row+.org-row{margin-top:16px;padding-top:16px;position:relative}
 .org-row+.org-row::before{content:"";position:absolute;top:-6px;left:50%;width:2px;height:16px;background:var(--yellow);transform:translateX(-50%)}
-.org-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:200px;padding:20px 14px 18px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.org-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:200px;padding:20px 14px 18px;background:#fff;border:1px solid var(--line);border-radius:18px;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}
+.org-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 12px 28px rgba(30,58,138,.12)}
+[data-profil]{cursor:pointer;font:inherit;color:inherit}
+[data-profil]:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.biro-koor:hover{border-color:var(--yellow)}
+@media (prefers-reduced-motion:reduce){.org-card{transition:none}.org-card:hover{transform:none}}
+/* Popup profil pengurus */
+.modal-box.profil{max-width:420px;padding:0;overflow:hidden}
+.profil-foto{aspect-ratio:4/5;max-height:62vh;width:100%;display:grid;place-items:center;background:linear-gradient(160deg,var(--blue-dark),var(--blue));color:#fff}
+.profil-foto img{width:100%;height:100%;object-fit:cover}
+.profil-foto .profil-inisial{display:grid;place-items:center;width:140px;height:140px;border-radius:50%;border:4px solid var(--yellow);font-size:52px;font-weight:800;background:rgba(255,255,255,.08)}
+.profil-info{padding:20px 22px 22px;border-top:4px solid var(--yellow)}
+.profil-grup{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--gray)}
+.profil-info h3{margin:0;font-family:inherit;font-size:22px;font-weight:800;line-height:1.25}
+.profil-jab{margin:4px 0 0;font-size:16px;font-weight:700;color:var(--blue)}
+.profil-ig{display:inline-flex;margin-top:10px;font-size:14px;font-weight:600;color:var(--gray)}
+.profil-bawah{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--gray)}
 .org-card b{font-size:15px;font-weight:700;line-height:1.3}
 .org-card small{font-size:13px;font-weight:600;color:var(--blue)}
 .org-card.utama{width:260px;padding:26px 18px 22px;border:2px solid var(--yellow);box-shadow:0 10px 30px rgba(30,58,138,.10)}
@@ -214,15 +230,17 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .biro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .biro{padding:22px 22px 20px;background:#fff;border:1px solid var(--line);border-radius:18px}
 .biro h3{margin:0 0 16px;font-family:inherit;font-size:16px;font-weight:800;line-height:1.35;color:var(--blue-dark)}
-.biro-koor{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--yellow-soft)}
-.biro-koor p{margin:0;display:flex;flex-direction:column}
-.biro-koor b{font-size:15px}
-.biro-koor small{font-size:12px;font-weight:700;color:#854d0e}
+.biro-koor{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;background:var(--yellow-soft);border:2px solid transparent}
+.biro-koor .biro-teks b{font-size:15px}
+.biro-koor .biro-teks small{color:#854d0e}
 .biro-label{margin:16px 0 6px;font-size:12px;font-weight:700;color:var(--gray)}
-.biro-anggota{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
-.biro-anggota li{position:relative;padding:5px 0 5px 14px;font-size:14px;line-height:1.4}
-.biro-anggota li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
-.biro-anggota small{color:var(--gray)}
+.biro-anggota{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.biro-orang{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 8px;border-radius:12px;border:1px solid transparent;background:none}
+.biro-orang:hover{background:var(--blue-soft);border-color:#bfdbfe}
+.biro-teks{display:flex;flex-direction:column;min-width:0;text-align:left}
+.biro-teks b{font-size:14px;font-weight:600;line-height:1.3}
+.biro-teks small{font-size:12px;font-weight:700;color:var(--gray)}
+.org-av.xs{width:40px;height:40px;margin:0;font-size:14px;border-width:2px}
 @media (max-width:860px){.biro-grid{grid-template-columns:1fr}}
 @media (max-width:640px){
   .org-row{gap:10px}

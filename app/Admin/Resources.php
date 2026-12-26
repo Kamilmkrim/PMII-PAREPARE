@@ -117,7 +117,7 @@ class Resources
                     'urutan_grup' => ['type' => 'number', 'label' => 'Urutan kelompok', 'rules' => ['required', 'integer', 'min:0', 'max:999']],
                     'urutan' => ['type' => 'number', 'label' => 'Urutan dalam kelompok', 'help' => 'Di biro, urutan 1 tampil sebagai koordinator bila jabatannya Koordinator.', 'rules' => ['required', 'integer', 'min:0', 'max:999']],
                     'instagram' => ['type' => 'text', 'label' => 'Instagram', 'placeholder' => '@akun', 'rules' => ['nullable', 'string', 'max:100']],
-                    'gambar' => $gambar,
+                    'gambar' => ['type' => 'image', 'label' => 'Foto profil', 'sisi' => 1200, 'help' => 'Foto wajah, sebaiknya tegak (potret) atau persegi dengan wajah di tengah. Foto besar otomatis dikecilkan dan dikompres (batas 2 MB). Bila kosong, tampil inisial nama.'],
                 ],
             ],
             'kader' => [

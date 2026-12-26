@@ -7,7 +7,7 @@
 
 @section('content')
 <x-page-head crumb="Struktur Pengurus" title="Struktur Pengurus"
-  text="Susunan Pengurus Cabang PMII Kota Parepare masa khidmat 2026–2027." :seed="47" />
+  text="Susunan Pengurus Cabang PMII Kota Parepare masa khidmat 2026–2027. Klik nama atau foto untuk melihat profil." :seed="47" />
 
 <section class="section">
   <div class="container">
@@ -34,17 +34,22 @@
                 <article class="biro">
                   <h3>{{ $biro }}</h3>
                   @if ($koor)
-                    <div class="biro-koor">
-                      <span class="org-av sm">@if ($koor->gambarUrl())<img src="{{ $koor->gambarUrl() }}" alt="" width="48" height="48" loading="lazy">@else{{ $koor->inisial() }}@endif</span>
-                      <p><b>{{ $koor->nama }}</b><small>Koordinator</small></p>
-                    </div>
+                    <button class="biro-koor" @include('partials.pengurus-data', ['p' => $koor])>
+                      <span class="org-av sm">@if ($koor->gambarUrl())<img src="{{ $koor->gambarUrl() }}" alt="" width="52" height="52" loading="lazy">@else{{ $koor->inisial() }}@endif</span>
+                      <span class="biro-teks"><b>{{ $koor->nama }}</b><small>Koordinator</small></span>
+                    </button>
                   @endif
                   @php($anggota = $orang->reject(fn ($p) => $koor && $p->is($koor)))
                   @if ($anggota->isNotEmpty())
                     <p class="biro-label">Anggota</p>
                     <ul class="biro-anggota">
                       @foreach ($anggota as $p)
-                        <li>{{ $p->nama }}@if ($p->jabatan !== 'Anggota') <small>{{ $p->jabatan }}</small>@endif</li>
+                        <li>
+                          <button class="biro-orang" @include('partials.pengurus-data', ['p' => $p])>
+                            <span class="org-av xs">@if ($p->gambarUrl())<img src="{{ $p->gambarUrl() }}" alt="" width="40" height="40" loading="lazy">@else{{ $p->inisial() }}@endif</span>
+                            <span class="biro-teks"><b>{{ $p->nama }}</b>@if ($p->jabatan !== 'Anggota')<small>{{ $p->jabatan }}</small>@endif</span>
+                          </button>
+                        </li>
                       @endforeach
                     </ul>
                   @endif
@@ -61,19 +66,19 @@
                 @if ($utama->isNotEmpty())
                   <div class="org-row">
                     @foreach ($utama as $p)
-                      <div @class(['org-card', 'utama' => $p->jabatan === 'Ketua', 'kepala' => $p->jabatan !== 'Ketua'])>
+                      <button @class(['org-card', 'utama' => $p->jabatan === 'Ketua', 'kepala' => $p->jabatan !== 'Ketua']) @include('partials.pengurus-data', ['p' => $p])>
                         <span class="org-av">@if ($p->gambarUrl())<img src="{{ $p->gambarUrl() }}" alt="" width="96" height="96" loading="lazy">@else{{ $p->inisial() }}@endif</span>
                         <b>{{ $p->nama }}</b><small>{{ $p->jabatan }}</small>
-                      </div>
+                      </button>
                     @endforeach
                   </div>
                 @endif
                 <div class="org-row">
                   @foreach ($orang->diff($utama) as $p)
-                    <div class="org-card">
+                    <button class="org-card" @include('partials.pengurus-data', ['p' => $p])>
                       <span class="org-av">@if ($p->gambarUrl())<img src="{{ $p->gambarUrl() }}" alt="" width="72" height="72" loading="lazy">@else{{ $p->inisial() }}@endif</span>
                       <b>{{ $p->nama }}</b><small>{{ $p->jabatan }}</small>
-                    </div>
+                    </button>
                   @endforeach
                 </div>
               </div>

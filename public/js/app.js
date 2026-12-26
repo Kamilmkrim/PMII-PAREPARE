@@ -197,7 +197,8 @@ function openModal(html, cls = '') {
   modal.querySelector('.modal-close').focus();
 }
 function closeModal() {
-  modal.classList.remove('show'); document.body.classList.remove('lock'); modalIdx = -1;
+  modal.classList.remove('show'); document.body.classList.remove('lock'); modalIdx = -1; orangIdx = -1;
+  modal.setAttribute('aria-label', 'Pratinjau foto');
   lastFocus?.focus?.();
 }
 
@@ -220,6 +221,35 @@ function openGaleri(list, i) {
 }
 const stepGaleri = d => { if (modalIdx >= 0) openGaleri(tiles, (modalIdx + d + tiles.length) % tiles.length); };
 
+/* Profil pengurus: klik kartu/nama di halaman Struktur Pengurus. Panah kiri-kanan pindah ke pengurus lain. */
+let orang = [], orangIdx = -1;
+function openProfil(i) {
+  orangIdx = i;
+  const d = orang[i].dataset;
+  const foto = d.gambar
+    ? `<img src="${esc(d.gambar)}" alt="Foto ${esc(d.nama)}">`
+    : `<span class="profil-inisial" aria-hidden="true">${esc(d.inisial)}</span>`;
+  openModal(`
+    <div class="profil-foto">${foto}</div>
+    <div class="profil-info">
+      <p class="profil-grup">${esc(d.grup)}</p>
+      <h3>${esc(d.nama)}</h3>
+      <p class="profil-jab">${esc(d.jabatan)}</p>
+      ${d.ig ? `<span class="profil-ig">${esc(d.ig)}</span>` : ''}
+      <div class="profil-bawah">
+        <span>${i + 1} dari ${orang.length} pengurus</span>
+        <div class="modal-nav">
+          <button data-step="-1" aria-label="Pengurus sebelumnya">‹</button>
+          <button data-step="1" aria-label="Pengurus berikutnya">›</button>
+        </div>
+      </div>
+    </div>`, 'profil');
+  modal.setAttribute('aria-label', `Profil ${d.nama}`);
+}
+const stepProfil = d => { if (orangIdx >= 0) openProfil((orangIdx + d + orang.length) % orang.length); };
+orang = $$('[data-profil]');
+orang.forEach((b, i) => b.addEventListener('click', () => openProfil(i)));
+
 $$('.gallery').forEach(g => {
   const list = [...g.querySelectorAll('.tile')];
   list.forEach((t, i) => t.addEventListener('click', () => openGaleri(list, i)));
@@ -234,13 +264,15 @@ $$('[data-dialog]').forEach(b => b.addEventListener('click', () => {
 modal?.addEventListener('click', e => {
   if (e.target === modal || e.target.closest('.modal-close')) return closeModal();
   const s = e.target.closest('[data-step]');
-  if (s) stepGaleri(Number(s.dataset.step));
+  if (s) orangIdx >= 0 ? stepProfil(Number(s.dataset.step)) : stepGaleri(Number(s.dataset.step));
 });
 window.addEventListener('keydown', e => {
   if (!modal?.classList.contains('show')) return;
   if (e.key === 'Escape') closeModal();
   if (modalIdx >= 0 && e.key === 'ArrowLeft') stepGaleri(-1);
   if (modalIdx >= 0 && e.key === 'ArrowRight') stepGaleri(1);
+  if (orangIdx >= 0 && e.key === 'ArrowLeft') stepProfil(-1);
+  if (orangIdx >= 0 && e.key === 'ArrowRight') stepProfil(1);
 });
 
 /* ==================== SALIN TAUTAN & KONFIRMASI HAPUS ==================== */
