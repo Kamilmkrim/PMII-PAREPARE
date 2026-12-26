@@ -1,4 +1,7 @@
-@extends('layouts.app', ['title' => $agenda->judul])
+@extends('layouts.app', ['title' => $agenda->judul, 'meta' => [
+    'description' => $agenda->tanggal->translatedFormat('l, d F Y') . ' · ' . $agenda->lokasi . '. ' . ($agenda->deskripsi ?: 'Kegiatan ' . $agenda->penyelenggara . '.'),
+    'gambar' => $agenda->gambar,
+]])
 
 @section('content')
 @php($past = $agenda->sudahLewat())

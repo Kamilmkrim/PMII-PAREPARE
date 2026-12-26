@@ -6,7 +6,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <script>document.documentElement.classList.replace('no-js', 'js')</script>
 <title>{{ $title ?? 'Beranda' }} · {{ config('organisasi.nama') }}</title>
-<meta name="description" content="Website {{ config('organisasi.nama') }}: profil, struktur pengurus, galeri, agenda, blog, data kader, dan perpustakaan.">
+@include('partials.meta-og')
 <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('fonts/cinzel-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">

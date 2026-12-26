@@ -1,4 +1,6 @@
-@extends('layouts.app', ['title' => $buku->judul])
+@extends('layouts.app', ['title' => $buku->judul, 'meta' => [
+    'description' => $buku->penulis . ' · ' . $buku->deskripsi, 'gambar' => $buku->gambar, 'type' => 'book',
+]])
 
 @section('content')
 <section class="section">

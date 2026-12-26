@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Gambar pratinjau tautan (og:image) saat link dibagikan ke WhatsApp, Facebook, Telegram, X.
+ *
+ * Semua platform itu paling cepat dan paling pasti menampilkan JPG 1200x630 yang ringan.
+ * Foto unggahan (bisa WebP besar) dipotong ke ukuran itu sekali saja, disimpan di
+ * storage/og/, lalu dipakai ulang. Tanpa foto, dipakai gambar bawaan public/ikon/og-default.jpg.
+ */
+class OgGambar
+{
+    public const LEBAR = 1200;
+    public const TINGGI = 630;
+
+    public static function url(?string $gambar): string
+    {
+        if ($gambar) {
+            try {
+                return asset('storage/' . static::buat($gambar));
+            } catch (\Throwable) {
+                // Gambar rusak atau GD gagal: pakai gambar bawaan.
+            }
+        }
+
+        return asset('ikon/og-default.jpg');
+    }
+
+    /** Membuat (bila belum ada) versi 1200x630 JPG dari gambar di disk public; mengembalikan jalurnya. */
+    public static function buat(string $gambar): string
+    {
+        $disk = Storage::disk('public');
+        $tujuan = 'og/' . md5($gambar) . '.jpg';
+        if ($disk->exists($tujuan)) {
+            return $tujuan;
+        }
+        if (! $disk->exists($gambar)) {
+            throw new \RuntimeException('Gambar tidak ditemukan.');
+        }
+
+        $src = @imagecreatefromstring($disk->get($gambar));
+        if (! $src) {
+            throw new \RuntimeException('Gambar tidak bisa dibaca.');
+        }
+        [$w, $h] = [imagesx($src), imagesy($src)];
+
+        // Potong tengah (cover) ke rasio 1200:630.
+        $rasio = static::LEBAR / static::TINGGI;
+        if ($w / $h > $rasio) {
+            $cw = (int) round($h * $rasio); $ch = $h; $x = (int) (($w - $cw) / 2); $y = 0;
+        } else {
+            $cw = $w; $ch = (int) round($w / $rasio); $x = 0; $y = (int) (($h - $ch) / 2);
+        }
+        $dst = imagecreatetruecolor(static::LEBAR, static::TINGGI);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255)); // latar putih untuk PNG transparan
+        imagecopyresampled($dst, $src, 0, 0, $x, $y, static::LEBAR, static::TINGGI, $cw, $ch);
+        imageinterlace($dst, true);
+
+        ob_start();
+        imagejpeg($dst, null, 80);
+        $disk->put($tujuan, ob_get_clean());
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return $tujuan;
+    }
+}
