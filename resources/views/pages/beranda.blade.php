@@ -79,7 +79,7 @@
         @if (empty($t['gambar']) && ($t['logo'] ?? null) === 'perisai')
           <div class="photo photo-terang photo-perisai"><img src="{{ asset('ikon/logo-perisai.webp') }}" alt="Lambang PMII" width="435" height="501" loading="lazy" decoding="async"></div>
         @elseif (empty($t['gambar']) && !empty($t['logo']))
-          <div class="photo photo-terang photo-lebar"><img src="{{ asset('ikon/logo-pmii-lebar-terang.webp') }}" alt="Logo PC PMII Kota Parepare" width="1274" height="462" loading="lazy" decoding="async"></div>
+          <div class="photo photo-terang photo-lebar"><img src="{{ asset('ikon/logo-pmii-lebar-terang.webp') }}?v=2" alt="Logo PC PMII Kota Parepare" width="1274" height="462" loading="lazy" decoding="async"></div>
         @else
           <div class="photo"><x-foto :kind="$t['foto'][0]" :seed="$t['foto'][1]" :label="$t['judul']" :src="!empty($t['gambar']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($t['gambar']) : null" /></div>
         @endif
