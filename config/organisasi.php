@@ -61,6 +61,8 @@ return [
             'tab' => 'Visi & Misi',
             'judul' => 'Visi dan Misi',
             'foto' => ['class', 31],
+            // Tanpa foto unggahan, tab ini menampilkan logo PC PMII Kota Parepare (public/ikon/logo-pmii-lebar.webp).
+            'logo' => true,
             'isi' => "**Visi:** terbentuknya pribadi muslim Indonesia yang bertakwa kepada Allah SWT, berbudi luhur, berilmu, cakap, dan bertanggung jawab dalam mengamalkan ilmunya, serta komitmen memperjuangkan cita-cita kemerdekaan Indonesia.\n\n**Misi:**\n- Memperkuat kapasitas dan kaderisasi anggota di setiap komisariat dan rayon\n- Mengawal isu-isu kerakyatan di Kota Parepare\n- Membangun kerja sama dengan masyarakat dan pemerintah kota\n- Menjaga PMII tetap terbuka bagi semua kalangan mahasiswa\n\n> Visi mengikuti tujuan PMII dalam AD/ART. Misi disusun dari arah kerja Ketua Cabang 2026–2027 yang disampaikan usai Konfercab XXV.",
             'ttd' => null,
             'ttd_jabatan' => null,
