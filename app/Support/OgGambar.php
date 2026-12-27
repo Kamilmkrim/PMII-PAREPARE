@@ -26,14 +26,14 @@ class OgGambar
             }
         }
 
-        return asset('ikon/og-default.jpg');
+        return asset('ikon/og-default.jpg') . '?v=2';
     }
 
     /** Membuat (bila belum ada) versi 1200x630 JPG dari gambar di disk public; mengembalikan jalurnya. */
     public static function buat(string $gambar): string
     {
         $disk = Storage::disk('public');
-        $tujuan = 'og/' . md5($gambar) . '.jpg';
+        $tujuan = 'og/' . md5($gambar) . '-b.jpg'; // akhiran -b: berkas lama (progresif) dibuat ulang
         if ($disk->exists($tujuan)) {
             return $tujuan;
         }
@@ -57,7 +57,8 @@ class OgGambar
         $dst = imagecreatetruecolor(static::LEBAR, static::TINGGI);
         imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255)); // latar putih untuk PNG transparan
         imagecopyresampled($dst, $src, 0, 0, $x, $y, static::LEBAR, static::TINGGI, $cw, $ch);
-        imageinterlace($dst, true);
+        // JPG biasa (baseline), bukan progresif: sebagian pembuat pratinjau tautan gagal membaca JPG progresif.
+        imageinterlace($dst, false);
 
         ob_start();
         imagejpeg($dst, null, 80);
