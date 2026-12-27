@@ -47,7 +47,9 @@ class SiteController extends Controller
             $kat = null;
         }
 
-        $galeri = Galeri::when($kat, fn ($q) => $q->where('kategori', $kat))->latest('id')->get();
+        // Susunan diacak setiap kali halaman dibuka, supaya tidak kaku dan foto baru tidak selalu di depan.
+        // Halaman HTML tidak disimpan di cache browser, jadi setiap muat ulang menghasilkan susunan baru.
+        $galeri = Galeri::when($kat, fn ($q) => $q->where('kategori', $kat))->get()->shuffle();
 
         return view('pages.galeri', compact('galeri', 'kat'));
     }

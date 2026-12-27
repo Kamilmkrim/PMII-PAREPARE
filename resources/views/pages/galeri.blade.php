@@ -11,7 +11,7 @@
     @if ($galeri->isEmpty())
       <div class="empty">Belum ada foto pada kategori ini.</div>
     @else
-      <div class="gallery">
+      <div class="gallery gallery-5">
         @foreach ($galeri as $g)
           @include('partials.tile', ['g' => $g])
         @endforeach
