@@ -19,6 +19,8 @@
   @endif
 
   @foreach ($r['fields'] as $name => $f)
+    {{-- Isian fokus (posisi potongan) tidak punya baris sendiri: diatur lewat pratinjau di isian fotonya. --}}
+    @continue($f['type'] === 'fokus')
     @php
       $raw = $item->{$name};
       $nilai = match ($f['type']) {
@@ -33,6 +35,11 @@
       $err = $errors->first($name) ?: $errors->first($name . '.*');
       // Galeri: saat menambah, kolom foto menerima banyak foto sekaligus.
       $banyak = $f['type'] === 'image' && ! $item->exists && ($r['unggah_banyak'] ?? null) === $name;
+      // Isian fokus yang terhubung ke foto ini (bila ada): foto di pratinjau bisa digeser untuk memilih bagian yang tampil.
+      $fokusNama = $f['type'] === 'image' ? collect($r['fields'])->search(fn ($x) => $x['type'] === 'fokus' && ($x['untuk'] ?? null) === $name) : false;
+      $fokusRasio = $fokusNama ? ($r['fields'][$fokusNama]['rasio'] ?? '1 / 1') : null;
+      $fokusNilai = $fokusNama ? old($fokusNama, $item->{$fokusNama}) : null;
+      $fokusNilai = is_string($fokusNilai) && preg_match('/^\d{1,3}(\.\d)?% \d{1,3}(\.\d)?%$/', $fokusNilai) ? $fokusNilai : '50% 50%';
     @endphp
     <div class="f-row" @if (!empty($f['sembunyi_bila'])) data-sembunyi-bila="f-{{ $f['sembunyi_bila'] }}" @endif>
       <label for="f-{{ $name }}">{{ $banyak ? 'Foto (bisa lebih dari satu)' : $f['label'] }} @if ($wajib)<span class="req" aria-hidden="true">*</span>@endif</label>
@@ -51,7 +58,16 @@
           </select>
           @break
         @case('image')
-          @if ($item->exists && $item->gambarUrl())
+          @if ($item->exists && $item->gambarUrl() && $fokusNama)
+            <div class="f-preview">
+              <div class="f-fokus" data-fokus-geser tabindex="0" style="--rasio: {{ $fokusRasio }}" role="group"
+                   aria-label="Gambar saat ini. Geser foto, atau tekan tombol panah, untuk memilih bagian yang tampil di galeri.">
+                <img src="{{ $item->gambarUrl() }}" alt="" draggable="false" style="object-position: {{ $fokusNilai }}">
+                <input type="hidden" name="{{ $fokusNama }}" value="{{ $fokusNilai }}">
+              </div>
+              <label class="f-check"><input type="checkbox" name="hapus_{{ $name }}" value="1"> Hapus gambar ini</label>
+            </div>
+          @elseif ($item->exists && $item->gambarUrl())
             <div class="f-preview">
               <img src="{{ $item->gambarUrl() }}" alt="Gambar saat ini">
               <label class="f-check"><input type="checkbox" name="hapus_{{ $name }}" value="1"> Hapus gambar ini</label>
@@ -61,11 +77,15 @@
             $batas = \App\Http\Controllers\AdminController::batasUnggah();
           @endphp
           <input id="f-{{ $name }}" type="file" name="{{ $banyak ? $name . '[]' : $name }}" accept="image/jpeg,image/png,image/webp"
+                 @if ($fokusNama) data-fokus="{{ $fokusNama }}" data-fokus-rasio="{{ $fokusRasio }}" @endif
                  @if ($banyak) multiple data-maks-jumlah="{{ $batas['jumlah'] }}" data-maks-total="{{ $batas['total'] }}" data-satuan="{{ $r['singular'] }}" @endif
                  data-kompres data-sisi="{{ $f['sisi'] ?? \App\Support\KompresGambar::SISI }}" aria-describedby="kompres-{{ $name }}" @if($err) aria-invalid="true" @endif>
           <p class="f-kompres" id="kompres-{{ $name }}" role="status" aria-live="polite" hidden></p>
           {{-- Pratinjau foto yang dipilih, diisi app.js sebelum disimpan. --}}
           <ul class="f-pratinjau" id="pratinjau-{{ $name }}" aria-label="Pratinjau foto yang dipilih" hidden></ul>
+          @if ($fokusNama)
+            <p class="f-help"><strong>Atur potongan:</strong> geser foto di dalam kotak pratinjau (atau klik lalu pakai tombol panah) untuk memilih bagian yang tampil di kisi galeri. Saat dibuka pengunjung, foto tetap tampil utuh.</p>
+          @endif
           @if ($banyak)
             <p class="f-help">Pilih satu atau beberapa foto sekaligus (paling banyak {{ $batas['jumlah'] }}). Bisa memilih lagi untuk menambah. Keterangan dan kategori di atas dipakai untuk semua foto.</p>
           @endif

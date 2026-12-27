@@ -523,6 +523,10 @@ tbody tr:last-child td{border-bottom:none}
 .modal.show{display:flex}
 .modal-box{background:#fff;border-radius:24px;padding:20px;max-width:880px;width:100%;position:relative}
 .modal-big{aspect-ratio:4/3;max-height:68vh;width:100%;border-radius:16px;position:relative;overflow:hidden;background:var(--blue-soft)}
+/* Foto asli di popup tampil utuh (potret maupun mendatar), tidak dipotong; sisa ruang diisi versi buram foto yang sama. */
+.modal-big:has(img.pimg){background:#0b0b0f}
+.modal-big img.pimg{object-fit:contain;z-index:1}
+.modal-big img.modal-latar{object-fit:cover;z-index:0;filter:blur(24px) brightness(.55);transform:scale(1.15)}
 .modal-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 4px 2px}
 .modal-bar p{margin:0;font-weight:600;font-size:17px}
 .modal-bar small{color:#6b6b6b;font-weight:500;display:block;font-size:13px}
@@ -734,6 +738,16 @@ td.t-empty .btn{margin-left:10px}
 .f-pratinjau-buang:hover{background:#b91c1c}
 .f-pratinjau-buang:active{transform:scale(.94)}
 .f-pratinjau-buang:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+/* Bingkai atur potongan: bentuknya sama dengan kartu galeri, foto di dalamnya digeser. */
+.f-fokus{position:relative;aspect-ratio:var(--rasio,1 / 1);overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--blue-soft)}
+.f-fokus img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border:0;border-radius:0;aspect-ratio:auto}
+.f-fokus.sedang-geser{cursor:grabbing}
+.f-fokus:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.f-fokus::after{content:"Geser untuk atur";position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:999px;background:rgba(10,10,10,.72);color:#fff;font-size:11px;font-weight:600;pointer-events:none;transition:opacity .2s}
+.f-fokus.sedang-geser::after{opacity:0}
+.f-preview .f-fokus{width:200px;border-radius:12px;border:1px solid var(--line)}
+@media (min-width:641px){.f-pratinjau:has(.f-fokus){grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.f-preview .f-fokus{width:240px}}
+.f-preview[hidden]{display:none}
 
 @media (max-width:960px){
   .adm{grid-template-columns:1fr}

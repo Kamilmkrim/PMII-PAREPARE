@@ -180,8 +180,16 @@ class AdminController extends Controller
             throw ValidationException::withMessages([$kolom => $e->getMessage()]);
         }
 
-        foreach ($berkas as $path) {
-            (new $r['model'])->fill($data + [$kolom => $path])->save();
+        // Posisi potongan tiap foto (bila resource punya isian fokus untuk kolom foto ini), urutannya sama dengan foto.
+        $kolomFokus = collect($r['fields'])->search(fn ($f) => $f['type'] === 'fokus' && ($f['untuk'] ?? null) === $kolom);
+        $fokus = $kolomFokus ? array_values((array) $request->input($kolomFokus, [])) : [];
+
+        foreach ($berkas as $i => $path) {
+            $baris = $data + [$kolom => $path];
+            if ($kolomFokus) {
+                $baris[$kolomFokus] = $fokus[$i] ?? null;
+            }
+            (new $r['model'])->fill($baris)->save();
         }
 
         $jumlah = count($berkas);
@@ -264,6 +272,17 @@ class AdminController extends Controller
                 }
                 continue;
             }
+            if ($f['type'] === 'fokus') {
+                // Nilai object-position "x% y%". Saat unggah banyak foto, satu nilai per foto (urutan sama dengan foto).
+                $polaFokus = ['nullable', 'string', 'regex:/^\d{1,3}(\.\d)?% \d{1,3}(\.\d)?%$/'];
+                if (is_array($request->input($name))) {
+                    $rules[$name] = ['array'];
+                    $rules[$name . '.*'] = $polaFokus;
+                } else {
+                    $rules[$name] = $polaFokus;
+                }
+                continue;
+            }
             $aturan = $f['rules'] ?? ['nullable'];
             if ($f['type'] === 'select') {
                 $aturan[] = Rule::in(array_keys($f['options']));
@@ -285,6 +304,11 @@ class AdminController extends Controller
                 case 'paragraphs':
                     $data[$name] = collect(preg_split('/\R\s*\R/', (string) $data[$name]))
                         ->map(fn ($p) => trim(preg_replace('/\s*\R\s*/', ' ', $p)))->filter()->values()->all();
+                    break;
+                case 'fokus':
+                    if (is_array($data[$name] ?? null)) {
+                        unset($data[$name]); // banyak foto: dipasang per foto oleh simpanBanyak()
+                    }
                     break;
                 case 'image':
                     unset($data[$name]);

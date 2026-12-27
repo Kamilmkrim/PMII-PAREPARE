@@ -207,7 +207,7 @@ function openGaleri(list, i) {
   tiles = list; modalIdx = i;
   const t = tiles[i];
   const big = t.dataset.src
-    ? `<img class="pimg" src="${esc(t.dataset.src)}" alt="${esc(t.dataset.cap)}">`
+    ? `<img class="pimg modal-latar" src="${esc(t.dataset.src)}" alt="" aria-hidden="true"><img class="pimg" src="${esc(t.dataset.src)}" alt="${esc(t.dataset.cap)}">`
     : photo(Number(t.dataset.seed), t.dataset.kind, t.dataset.cap);
   openModal(`
     <div class="modal-big">${big}</div>
@@ -369,8 +369,20 @@ function tampilkanPratinjau(input) {
   daftar.forEach(f => {
     const li = document.createElement('li');
     li.className = 'f-pratinjau-item';
-    li.innerHTML = `<img src="${f.url}" alt="" width="160" height="120">
-      <span class="f-pratinjau-teks"><span class="f-pratinjau-nama">${esc(f.file.name)}</span><span class="f-pratinjau-ukuran">${ukuran(f.file.size)}</span></span>`;
+    const teks = `<span class="f-pratinjau-teks"><span class="f-pratinjau-nama">${esc(f.file.name)}</span><span class="f-pratinjau-ukuran">${ukuran(f.file.size)}</span></span>`;
+    if (input.dataset.fokus) {
+      // Bingkai seukuran kartu galeri; foto di dalamnya digeser untuk memilih bagian yang tampil.
+      f.fokus ??= '50% 50%';
+      const nama = input.multiple ? input.dataset.fokus + '[]' : input.dataset.fokus;
+      li.innerHTML = `<div class="f-fokus" data-fokus-geser tabindex="0" role="group" style="--rasio: ${esc(input.dataset.fokusRasio || '1 / 1')}"
+          aria-label="${esc(f.file.name)}. Geser foto, atau tekan tombol panah, untuk memilih bagian yang tampil di galeri.">
+          <img src="${f.url}" alt="" draggable="false" style="object-position: ${esc(f.fokus)}">
+          <input type="hidden" name="${esc(nama)}" value="${esc(f.fokus)}">
+        </div>${teks}`;
+      li.querySelector('.f-fokus')._padaUbah = v => { f.fokus = v; };
+    } else {
+      li.innerHTML = `<img src="${f.url}" alt="" width="160" height="120">${teks}`;
+    }
     const buang = document.createElement('button');
     buang.type = 'button';
     buang.className = 'f-pratinjau-buang';
@@ -393,6 +405,8 @@ function samakanInput(input, catatan) {
   daftar.forEach(f => dt.items.add(f.file));
   input.files = dt.files;
   tampilkanPratinjau(input);
+  // Foto lama di halaman Ubah disembunyikan selama ada foto pengganti yang dipilih.
+  if (!input.multiple) { const lama = input.closest('.f-row')?.querySelector('.f-preview'); if (lama) lama.hidden = daftar.length > 0; }
   // Isian yang tidak perlu selama ada foto baru (misalnya ilustrasi cadangan) disembunyikan.
   $$(`[data-sembunyi-bila="${input.id}"]`).forEach(el => { el.hidden = daftar.length > 0; });
   const info = document.getElementById(input.getAttribute('aria-describedby'));
@@ -469,6 +483,54 @@ document.addEventListener('change', async e => {
   if (melewatiTotal) catatan.push(`${melewatiTotal} foto tidak ditambahkan karena total ukuran melewati batas server (${ukuran(maksTotal)}). Simpan dulu, lalu tambahkan sisanya.`);
   samakanInput(input, catatan.join(' '));
   if (!banyak && !daftar.length) tulis(catatan.join(' ') || 'Foto tidak bisa dipakai.', true);
+});
+
+/* Atur potongan foto: foto digeser di dalam bingkai [data-fokus-geser]. Nilainya CSS object-position "x% y%",
+   disimpan di input tersembunyi di dalam bingkai dan dipakai kartu galeri. Bisa juga dengan tombol panah (Shift = langkah besar). */
+const bacaFokus = el => (el.querySelector('img').style.objectPosition || '50% 50%').split(' ').map(parseFloat).map(n => (isNaN(n) ? 50 : n));
+function pasangFokus(el, x, y) {
+  const batas = n => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
+  const nilai = `${batas(x)}% ${batas(y)}%`;
+  el.querySelector('img').style.objectPosition = nilai;
+  const simpan = el.querySelector('input[type=hidden]');
+  if (simpan) simpan.value = nilai;
+  el._padaUbah?.(nilai);
+}
+function sisaGeser(el) {
+  // Seberapa jauh foto (object-fit: cover) melebihi bingkai; hanya arah yang berlebih yang bisa digeser.
+  const img = el.querySelector('img');
+  const lb = el.clientWidth, tg = el.clientHeight;
+  const skala = Math.max(lb / (img.naturalWidth || lb), tg / (img.naturalHeight || tg));
+  return [(img.naturalWidth || lb) * skala - lb, (img.naturalHeight || tg) * skala - tg];
+}
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-fokus-geser]');
+  if (!el || e.button !== 0) return;
+  e.preventDefault();
+  el.focus({ preventScroll: true });
+  try { el.setPointerCapture(e.pointerId); } catch { /* penunjuk tidak bisa ditangkap: tetap jalan selama di atas bingkai */ }
+  el.classList.add('sedang-geser');
+  const [x0, y0] = bacaFokus(el), [lebihX, lebihY] = sisaGeser(el), sx = e.clientX, sy = e.clientY;
+  const gerak = ev => pasangFokus(el,
+    lebihX > 0 ? x0 - (ev.clientX - sx) / lebihX * 100 : x0,
+    lebihY > 0 ? y0 - (ev.clientY - sy) / lebihY * 100 : y0);
+  const selesai = () => {
+    el.classList.remove('sedang-geser');
+    el.removeEventListener('pointermove', gerak);
+    el.removeEventListener('pointerup', selesai);
+    el.removeEventListener('pointercancel', selesai);
+  };
+  el.addEventListener('pointermove', gerak);
+  el.addEventListener('pointerup', selesai);
+  el.addEventListener('pointercancel', selesai);
+});
+document.addEventListener('keydown', e => {
+  const el = e.target.closest?.('[data-fokus-geser]');
+  const arah = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!el || e.target !== el || !arah) return;
+  e.preventDefault();
+  const langkah = e.shiftKey ? 15 : 5, [x, y] = bacaFokus(el);
+  pasangFokus(el, x + arah[0] * langkah, y + arah[1] * langkah);
 });
 
 hydrate();

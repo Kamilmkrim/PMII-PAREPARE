@@ -103,6 +103,8 @@ class Resources
                     'caption' => ['type' => 'text', 'label' => 'Keterangan foto', 'rules' => ['required', 'string', 'max:255']],
                     'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_galeri'), 'pilihan' => 'kategori_galeri', 'rules' => ['required']],
                     'gambar' => $gambar,
+                    // Posisi potongan foto di kisi galeri (persegi). Diatur dengan menggeser foto di pratinjau; tidak tampil sebagai isian sendiri.
+                    'fokus' => ['type' => 'fokus', 'label' => 'Bagian foto yang tampil', 'untuk' => 'gambar', 'rasio' => '1 / 1'],
                     'foto' => $foto,
                 ],
             ],
