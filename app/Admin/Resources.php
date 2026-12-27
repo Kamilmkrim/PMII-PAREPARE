@@ -94,6 +94,8 @@ class Resources
                 'search' => ['caption'],
                 'columns' => ['caption' => 'Keterangan', 'kategori' => 'Kategori'],
                 'public' => fn ($m) => route('galeri'),
+                // Saat menambah, kolom foto menerima banyak foto sekaligus; keterangan dan kategori berlaku untuk semuanya.
+                'unggah_banyak' => 'gambar',
                 'fields' => [
                     'caption' => ['type' => 'text', 'label' => 'Keterangan foto', 'rules' => ['required', 'string', 'max:255']],
                     'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_galeri'), 'pilihan' => 'kategori_galeri', 'rules' => ['required']],

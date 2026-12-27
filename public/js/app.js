@@ -356,36 +356,117 @@ async function kompresFoto(file, sisi) {
   return { file: new File([blob], nama, { type: tipe, lastModified: Date.now() }), w, h };
 }
 
+/* Pratinjau foto terpilih. Input biasa: satu foto (pilihan baru menggantikan). Input multiple (galeri):
+   foto menumpuk setiap kali memilih, tiap foto bisa dibuang, dan input.files selalu disamakan dengan daftar. */
+const pratinjauUntuk = input => document.getElementById('pratinjau-' + input.name.replace('[]', ''));
+
+function tampilkanPratinjau(input) {
+  const ul = pratinjauUntuk(input);
+  const daftar = input._foto || [];
+  if (!ul) return;
+  ul.replaceChildren();
+  ul.hidden = !daftar.length;
+  daftar.forEach(f => {
+    const li = document.createElement('li');
+    li.className = 'f-pratinjau-item';
+    li.innerHTML = `<img src="${f.url}" alt="" width="160" height="120">
+      <span class="f-pratinjau-teks"><span class="f-pratinjau-nama">${esc(f.file.name)}</span><span class="f-pratinjau-ukuran">${ukuran(f.file.size)}</span></span>`;
+    const buang = document.createElement('button');
+    buang.type = 'button';
+    buang.className = 'f-pratinjau-buang';
+    buang.setAttribute('aria-label', `Buang ${f.file.name} dari daftar`);
+    buang.innerHTML = '<span aria-hidden="true">×</span>';
+    buang.addEventListener('click', () => {
+      URL.revokeObjectURL(f.url);
+      input._foto = daftar.filter(x => x !== f);
+      samakanInput(input);
+      (pratinjauUntuk(input).querySelector('.f-pratinjau-buang') || input).focus();
+    });
+    li.append(buang);
+    ul.append(li);
+  });
+}
+
+function samakanInput(input, catatan) {
+  const daftar = input._foto || [];
+  const dt = new DataTransfer();
+  daftar.forEach(f => dt.items.add(f.file));
+  input.files = dt.files;
+  tampilkanPratinjau(input);
+  const info = document.getElementById(input.getAttribute('aria-describedby'));
+  const tombol = input.form?.querySelector('[type=submit]');
+  if (input.multiple && tombol) {
+    tombol.dataset.teksAsli ??= tombol.textContent;
+    tombol.textContent = daftar.length > 1 ? `Simpan ${daftar.length} ${input.dataset.satuan || 'foto'}` : tombol.dataset.teksAsli;
+  }
+  if (!info) return;
+  if (input.multiple) {
+    const total = daftar.reduce((n, f) => n + f.file.size, 0);
+    const ringkas = daftar.length ? `${daftar.length} foto siap disimpan, total ${ukuran(total)}.` : 'Belum ada foto dipilih.';
+    info.hidden = false;
+    info.textContent = [ringkas, catatan].filter(Boolean).join(' ');
+    info.classList.toggle('is-salah', !!catatan && !daftar.length);
+  } else if (catatan) {
+    info.hidden = false;
+    info.textContent = catatan;
+  }
+}
+
 document.addEventListener('change', async e => {
   const input = e.target.closest('input[type=file][data-kompres]');
-  if (!input || !input.files.length || input.dataset.sibuk) return;
-  const asli = input.files[0];
+  if (!input || input.dataset.sibuk) return;
+  const dipilih = [...input.files];
+  // Dialog pilih file dibatalkan: browser mengosongkan input, kembalikan daftar yang sudah ada.
+  if (!dipilih.length) { if (input._foto?.length) samakanInput(input); return; }
+
   const info = document.getElementById(input.getAttribute('aria-describedby'));
   const tulis = (teks, salah) => { if (!info) return; info.hidden = false; info.textContent = teks; info.classList.toggle('is-salah', !!salah); };
   const tombol = input.form?.querySelector('[type=submit]');
-  if (!/^image\/(jpeg|png|webp)$/.test(asli.type)) { tulis('Format tidak didukung. Pilih foto JPG, PNG, atau WEBP.', true); input.value = ''; return; }
+  const banyak = input.multiple;
+  const maksJumlah = banyak ? Number(input.dataset.maksJumlah) || 20 : 1;
+  const maksTotal = Number(input.dataset.maksTotal) || Infinity;
+
+  if (!banyak) { (input._foto || []).forEach(f => URL.revokeObjectURL(f.url)); input._foto = []; }
+  const daftar = input._foto || (input._foto = []);
+  const kunci = f => `${f.name}|${f.size}|${f.lastModified}`;
+  const catatan = [];
+  let ditolakFormat = 0, kembar = 0, kebesaran = 0, kelebihan = 0, melewatiTotal = 0;
 
   input.dataset.sibuk = '1';
   if (tombol) tombol.disabled = true;
-  tulis('Mengompres foto…');
   try {
-    const { file, w, h } = await kompresFoto(asli, Number(input.dataset.sisi) || 1920);
-    // Pakai hasil kompres hanya bila lebih kecil; foto yang sudah ringan dibiarkan apa adanya.
-    const pakai = file.size < asli.size ? file : asli;
-    if (pakai.size > BATAS_UNGGAH) throw new Error('besar');
-    if (pakai !== asli) {
-      const dt = new DataTransfer(); dt.items.add(pakai); input.files = dt.files;
-      tulis(`Foto dikompres: ${ukuran(asli.size)} menjadi ${ukuran(pakai.size)} (${w}×${h} px). Siap disimpan.`);
-    } else {
-      tulis(`Foto sudah ringan (${ukuran(asli.size)}), diunggah tanpa diubah.`);
+    for (const [i, asli] of dipilih.entries()) {
+      if (!/^image\/(jpeg|png|webp)$/.test(asli.type)) { ditolakFormat++; continue; }
+      if (daftar.some(f => f.kunci === kunci(asli))) { kembar++; continue; }
+      if (daftar.length >= maksJumlah) { kelebihan++; continue; }
+      tulis(dipilih.length > 1 ? `Mengompres foto ${i + 1} dari ${dipilih.length}…` : 'Mengompres foto…');
+      let pakai = asli, w = 0, h = 0;
+      try {
+        const hasil = await kompresFoto(asli, Number(input.dataset.sisi) || 1920);
+        if (hasil.file.size < asli.size) ({ file: pakai, w, h } = hasil);
+      } catch { /* dikirim apa adanya, server tetap mengompres */ }
+      if (pakai.size > BATAS_UNGGAH) { kebesaran++; continue; }
+      const total = daftar.reduce((n, f) => n + f.file.size, 0);
+      if (total + pakai.size > maksTotal) { melewatiTotal++; continue; }
+      daftar.push({ file: pakai, kunci: kunci(asli), url: URL.createObjectURL(pakai) });
+      if (!banyak) {
+        catatan.push(pakai !== asli
+          ? `Foto dikompres: ${ukuran(asli.size)} menjadi ${ukuran(pakai.size)} (${w}×${h} px). Siap disimpan.`
+          : `Foto sudah ringan (${ukuran(asli.size)}), diunggah tanpa diubah.`);
+      }
     }
-  } catch (err) {
-    if (asli.size <= BATAS_UNGGAH) tulis(`Foto diunggah apa adanya (${ukuran(asli.size)}). Server akan mengompresnya.`);
-    else { tulis(`Foto ini ${ukuran(asli.size)} dan tidak bisa dikompres di browser ini. Batas unggah 2 MB; perkecil foto dulu lalu pilih lagi.`, true); input.value = ''; }
   } finally {
     delete input.dataset.sibuk;
     if (tombol) tombol.disabled = false;
   }
+
+  if (ditolakFormat) catatan.push(`${ditolakFormat} file dilewati karena bukan JPG, PNG, atau WEBP.`);
+  if (kembar) catatan.push(`${kembar} foto sudah ada di daftar.`);
+  if (kebesaran) catatan.push(`${kebesaran} foto lebih dari 2 MB dan tidak bisa dikompres di browser ini; perkecil dulu lalu pilih lagi.`);
+  if (kelebihan) catatan.push(`${kelebihan} foto tidak ditambahkan: paling banyak ${maksJumlah} foto sekali simpan.`);
+  if (melewatiTotal) catatan.push(`${melewatiTotal} foto tidak ditambahkan karena total ukuran melewati batas server (${ukuran(maksTotal)}). Simpan dulu, lalu tambahkan sisanya.`);
+  samakanInput(input, catatan.join(' '));
+  if (!banyak && !daftar.length) tulis(catatan.join(' ') || 'Foto tidak bisa dipakai.', true);
 });
 
 hydrate();

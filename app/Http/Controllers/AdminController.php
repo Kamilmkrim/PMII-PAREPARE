@@ -120,6 +120,10 @@ class AdminController extends Controller
     {
         $r = $this->resource($resource);
         $item = new $r['model'];
+
+        if (($kolom = $r['unggah_banyak'] ?? null) && is_array($request->file($kolom))) {
+            return $this->simpanBanyak($request, $r, $resource, $kolom);
+        }
         $item->fill($this->validated($request, $r, $item))->save();
 
         return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', ucfirst($r['singular']) . ' berhasil ditambahkan.');
@@ -153,6 +157,56 @@ class AdminController extends Controller
         $item->delete();
 
         return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', ucfirst($r['singular']) . ' sudah dihapus.');
+    }
+
+    /**
+     * Menambah beberapa foto sekaligus (galeri): satu baris data per foto, dengan isian lain
+     * (keterangan, kategori, ilustrasi cadangan) yang sama untuk semua foto.
+     */
+    private function simpanBanyak(Request $request, array $r, string $resource, string $kolom): \Illuminate\Http\RedirectResponse
+    {
+        $data = $this->validated($request, $r, new $r['model']);
+        $folder = $r['singular'] === 'foto' ? 'galeri' : Str::slug($r['label']);
+        $sisi = $r['fields'][$kolom]['sisi'] ?? KompresGambar::SISI;
+
+        // Kompres semua foto dulu; bila satu gagal, foto yang sudah tersimpan dihapus lagi dan tidak ada data yang masuk.
+        $berkas = [];
+        try {
+            foreach ($request->file($kolom) as $file) {
+                $berkas[] = KompresGambar::simpan($file, $folder, $sisi);
+            }
+        } catch (\RuntimeException $e) {
+            Storage::disk('public')->delete($berkas);
+            throw ValidationException::withMessages([$kolom => $e->getMessage()]);
+        }
+
+        foreach ($berkas as $path) {
+            (new $r['model'])->fill($data + [$kolom => $path])->save();
+        }
+
+        $jumlah = count($berkas);
+        $pesan = $jumlah === 1 ? ucfirst($r['singular']) . ' berhasil ditambahkan.' : "{$jumlah} {$r['singular']} berhasil ditambahkan.";
+
+        return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', $pesan);
+    }
+
+    /** Batas unggah dari pengaturan PHP server, dipakai formulir untuk menolak pilihan yang pasti gagal terkirim. */
+    public static function batasUnggah(): array
+    {
+        $keByte = function (string $v): int {
+            $v = trim($v);
+            $n = (int) $v;
+            return match (strtolower(substr($v, -1))) {
+                'g' => $n * 1024 ** 3, 'm' => $n * 1024 ** 2, 'k' => $n * 1024, default => $n,
+            };
+        };
+        $post = $keByte((string) ini_get('post_max_size'));
+
+        return [
+            'jumlah' => max(1, (int) ini_get('max_file_uploads') ?: 20),
+            // Sisakan 256 KB untuk isian teks dan data formulir lain.
+            'total' => $post > 0 ? max(1024 * 1024, $post - 256 * 1024) : 0,
+        ];
     }
 
     /**
@@ -199,8 +253,15 @@ class AdminController extends Controller
             // Singkatan seperti "NIM" tetap huruf besar, label lain jadi huruf kecil di pesan galat.
             $labels[$name] = mb_strtoupper($f['label']) === $f['label'] ? $f['label'] : mb_strtolower($f['label']);
             if ($f['type'] === 'image') {
-                // Batas unggah 2 MB. Browser sudah mengecilkan foto besar sebelum dikirim (lihat app.js).
-                $rules[$name] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=8000,max_height=8000'];
+                // Batas unggah 2 MB per foto. Browser sudah mengecilkan foto besar sebelum dikirim (lihat app.js).
+                $aturanFoto = ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=8000,max_height=8000'];
+                if (! $item->exists && ($r['unggah_banyak'] ?? null) === $name && is_array($request->file($name))) {
+                    $rules[$name] = ['array', 'max:' . static::batasUnggah()['jumlah']];
+                    $rules[$name . '.*'] = $aturanFoto;
+                    $labels[$name . '.*'] = 'foto';
+                } else {
+                    $rules[$name] = ['nullable', ...$aturanFoto];
+                }
                 continue;
             }
             $aturan = $f['rules'] ?? ['nullable'];
@@ -227,6 +288,9 @@ class AdminController extends Controller
                     break;
                 case 'image':
                     unset($data[$name]);
+                    if (is_array($request->file($name))) {
+                        break; // banyak foto: disimpan satu per satu oleh simpanBanyak()
+                    }
                     if ($request->hasFile($name)) {
                         $this->hapusGambar($item);
                         try {

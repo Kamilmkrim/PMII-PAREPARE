@@ -30,10 +30,12 @@
           default => old($name, $raw),
       };
       $wajib = in_array('required', $f['rules'] ?? [], true);
-      $err = $errors->first($name);
+      $err = $errors->first($name) ?: $errors->first($name . '.*');
+      // Galeri: saat menambah, kolom foto menerima banyak foto sekaligus.
+      $banyak = $f['type'] === 'image' && ! $item->exists && ($r['unggah_banyak'] ?? null) === $name;
     @endphp
     <div class="f-row">
-      <label for="f-{{ $name }}">{{ $f['label'] }} @if ($wajib)<span class="req" aria-hidden="true">*</span>@endif</label>
+      <label for="f-{{ $name }}">{{ $banyak ? 'Foto (bisa lebih dari satu)' : $f['label'] }} @if ($wajib)<span class="req" aria-hidden="true">*</span>@endif</label>
 
       @switch ($f['type'])
         @case('textarea')
@@ -55,9 +57,18 @@
               <label class="f-check"><input type="checkbox" name="hapus_{{ $name }}" value="1"> Hapus gambar ini</label>
             </div>
           @endif
-          <input id="f-{{ $name }}" type="file" name="{{ $name }}" accept="image/jpeg,image/png,image/webp"
+          @php
+            $batas = \App\Http\Controllers\AdminController::batasUnggah();
+          @endphp
+          <input id="f-{{ $name }}" type="file" name="{{ $banyak ? $name . '[]' : $name }}" accept="image/jpeg,image/png,image/webp"
+                 @if ($banyak) multiple data-maks-jumlah="{{ $batas['jumlah'] }}" data-maks-total="{{ $batas['total'] }}" data-satuan="{{ $r['singular'] }}" @endif
                  data-kompres data-sisi="{{ $f['sisi'] ?? \App\Support\KompresGambar::SISI }}" aria-describedby="kompres-{{ $name }}" @if($err) aria-invalid="true" @endif>
           <p class="f-kompres" id="kompres-{{ $name }}" role="status" aria-live="polite" hidden></p>
+          {{-- Pratinjau foto yang dipilih, diisi app.js sebelum disimpan. --}}
+          <ul class="f-pratinjau" id="pratinjau-{{ $name }}" aria-label="Pratinjau foto yang dipilih" hidden></ul>
+          @if ($banyak)
+            <p class="f-help">Pilih satu atau beberapa foto sekaligus (paling banyak {{ $batas['jumlah'] }}). Bisa memilih lagi untuk menambah. Keterangan dan kategori di atas dipakai untuk semua foto.</p>
+          @endif
           @break
         @default
           <input id="f-{{ $name }}" name="{{ $name }}" value="{{ $nilai }}"

@@ -719,6 +719,18 @@ td.t-empty .btn{margin-left:10px}
 .f-preview{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .f-preview img{width:160px;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .f-check{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500}
+/* Pratinjau foto yang dipilih sebelum disimpan: kisi kartu kecil yang melebar mengikuti lebar formulir. */
+.f-pratinjau{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.f-pratinjau[hidden]{display:none}
+.f-pratinjau-item{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.f-pratinjau-item img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--blue-soft)}
+.f-pratinjau-teks{display:grid;gap:2px;padding:8px 10px 10px;min-width:0}
+.f-pratinjau-nama{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-pratinjau-ukuran{font-size:12px;color:var(--gray)}
+.f-pratinjau-buang{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(10,10,10,.72);color:#fff;font-size:22px;line-height:1;cursor:pointer;transition:background .15s}
+.f-pratinjau-buang:hover{background:#b91c1c}
+.f-pratinjau-buang:active{transform:scale(.94)}
+.f-pratinjau-buang:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 
 @media (max-width:960px){
   .adm{grid-template-columns:1fr}
