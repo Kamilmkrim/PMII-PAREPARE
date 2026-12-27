@@ -61,8 +61,9 @@ return [
             'tab' => 'Visi & Misi',
             'judul' => 'Visi dan Misi',
             'foto' => ['class', 31],
-            // Tanpa foto unggahan, tab ini menampilkan logo PC PMII Kota Parepare (public/ikon/logo-pmii-lebar.webp).
-            'logo' => true,
+            // Tanpa foto unggahan, tab ini menampilkan logo: 'lebar' = logo PC PMII Kota Parepare di panel hitam,
+            // 'perisai' = perisai PMII di panel biru muda (berkas di public/ikon).
+            'logo' => 'lebar',
             'isi' => "**Visi:** terbentuknya pribadi muslim Indonesia yang bertakwa kepada Allah SWT, berbudi luhur, berilmu, cakap, dan bertanggung jawab dalam mengamalkan ilmunya, serta komitmen memperjuangkan cita-cita kemerdekaan Indonesia.\n\n**Misi:**\n- Memperkuat kapasitas dan kaderisasi anggota di setiap komisariat dan rayon\n- Mengawal isu-isu kerakyatan di Kota Parepare\n- Membangun kerja sama dengan masyarakat dan pemerintah kota\n- Menjaga PMII tetap terbuka bagi semua kalangan mahasiswa\n\n> Visi mengikuti tujuan PMII dalam AD/ART. Misi disusun dari arah kerja Ketua Cabang 2026–2027 yang disampaikan usai Konfercab XXV.",
             'ttd' => null,
             'ttd_jabatan' => null,
@@ -72,6 +73,7 @@ return [
             'tab' => 'Sejarah Singkat',
             'judul' => 'Sejarah Singkat',
             'foto' => ['crowd', 47],
+            'logo' => 'perisai',
             'isi' => "PMII berdiri pada 17 April 1960 di Surabaya, dengan Mahbub Djunaidi sebagai ketua umum pertama. Organisasi ini tumbuh menjadi salah satu organisasi mahasiswa Islam terbesar di Indonesia.\n\nDi Parepare, PMII hadir melalui Pengurus Cabang yang kini membawahi 4 komisariat dan 4 rayon, termasuk Komisariat IAIN Parepare. Konfercab XXIV pada 22–23 Maret 2025 memilih Agung Arra sebagai ketua cabang dan Hajrawati sebagai Ketua Kopri. Konfercab XXV pada September 2026 memilih Muhammad Irghi Almanugrah.",
             'ttd' => null,
             'ttd_jabatan' => null,
