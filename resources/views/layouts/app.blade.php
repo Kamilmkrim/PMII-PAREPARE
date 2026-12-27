@@ -21,8 +21,8 @@
     'galeri' => 'Galeri',
     'agenda' => 'Agenda',
     'blog' => 'Blog',
-    'kader' => 'Kader',
     'perpus' => 'Perpustakaan',
+    'kader' => 'Kader',
   ];
 @endphp
 
@@ -92,20 +92,20 @@
       </nav>
       <div>
         <h4>Sekretariat</h4>
-        <ul>
-          <li><a href="{{ config('organisasi.kontak.peta') }}" target="_blank" rel="noopener">{{ config('organisasi.kontak.alamat') }}</a></li>
+        <ul class="kontak">
+          <li><a href="{{ config('organisasi.kontak.peta') }}" target="_blank" rel="noopener"><svg class="kontak-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>{{ config('organisasi.kontak.alamat') }}</span></a></li>
           @php
             // Nomor WhatsApp internasional: buang selain angka, 0 di depan jadi 62.
             $wa = preg_replace('/^0/', '62', preg_replace('/\D/', '', (string) config('organisasi.kontak.telepon')));
           @endphp
           @if ($wa)
-            <li><a href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo ' . config('organisasi.nama') . ', ') }}" target="_blank" rel="noopener" aria-label="Kirim pesan WhatsApp ke {{ config('organisasi.kontak.telepon') }}">{{ config('organisasi.kontak.telepon') }}</a></li>
+            <li><a href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo ' . config('organisasi.nama') . ', ') }}" target="_blank" rel="noopener" aria-label="Kirim pesan WhatsApp ke {{ config('organisasi.kontak.telepon') }}"><span class="kontak-ikon">@include('partials.ikon-sosial', ['ikon' => 'whatsapp'])</span><span>{{ config('organisasi.kontak.telepon') }}</span></a></li>
           @endif
           @if (config('organisasi.kontak.email'))
-            <li><a href="mailto:{{ config('organisasi.kontak.email') }}?subject={{ rawurlencode('Pesan dari website ' . config('organisasi.nama')) }}" aria-label="Kirim email ke {{ config('organisasi.kontak.email') }}">{{ config('organisasi.kontak.email') }}</a></li>
+            <li><a href="mailto:{{ config('organisasi.kontak.email') }}?subject={{ rawurlencode('Pesan dari website ' . config('organisasi.nama')) }}" aria-label="Kirim email ke {{ config('organisasi.kontak.email') }}"><svg class="kontak-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>{{ config('organisasi.kontak.email') }}</span></a></li>
           @endif
           @guest
-            <li><a href="{{ route('login') }}">Log in</a></li>
+            <li><a href="{{ route('login') }}"><svg class="kontak-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l4 4-4 4M14 12H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log in</span></a></li>
           @endguest
         </ul>
       </div>

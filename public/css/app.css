@@ -215,16 +215,28 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .biro-koor:hover{border-color:var(--yellow)}
 @media (prefers-reduced-motion:reduce){.org-card{transition:none}.org-card:hover{transform:none}}
 /* Popup profil pengurus */
-.modal-box.profil{max-width:420px;padding:0;overflow:hidden}
-.profil-foto{aspect-ratio:4/5;max-height:62vh;width:100%;display:grid;place-items:center;background:linear-gradient(160deg,var(--blue-dark),var(--blue));color:#fff}
+/* Ukuran popup profil mengikuti layar: kartu tegak di ponsel/tablet tegak, foto kiri + data kanan di layar melebar. Tinggi tidak pernah melebihi layar. */
+.modal:has(.modal-box.profil){padding:clamp(12px,3vw,32px)}
+.modal-box.profil{max-width:none;width:min(100%,460px);max-height:calc(100dvh - 2*clamp(12px,3vw,32px));padding:0;overflow:hidden;display:flex;flex-direction:column}
+.profil-foto{flex:none;aspect-ratio:4/5;max-height:min(60dvh,560px);width:100%;display:grid;place-items:center;background:linear-gradient(160deg,var(--blue-dark),var(--blue));color:#fff}
 .profil-foto img{width:100%;height:100%;object-fit:cover}
-.profil-foto .profil-inisial{display:grid;place-items:center;width:140px;height:140px;border-radius:50%;border:4px solid var(--yellow);font-size:52px;font-weight:800;background:rgba(255,255,255,.08)}
-.profil-info{padding:20px 22px 22px;border-top:4px solid var(--yellow)}
+.profil-foto .profil-inisial{display:grid;place-items:center;width:clamp(96px,30%,160px);aspect-ratio:1;border-radius:50%;border:4px solid var(--yellow);font-size:clamp(36px,5vw,58px);font-weight:800;background:rgba(255,255,255,.08)}
+.profil-info{padding:20px 22px 22px;border-top:4px solid var(--yellow);overflow-y:auto;min-height:0}
 .profil-grup{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--gray)}
 .profil-info h3{margin:0;font-family:inherit;font-size:22px;font-weight:800;line-height:1.25}
 .profil-jab{margin:4px 0 0;font-size:16px;font-weight:700;color:var(--blue)}
 .profil-ig{display:inline-flex;margin-top:10px;font-size:14px;font-weight:600;color:var(--gray)}
 .profil-bawah{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--gray)}
+@media (min-width:720px) and (min-aspect-ratio:4/5){
+  .modal-box.profil{width:min(100%,920px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,1fr)}
+  .profil-foto{aspect-ratio:4/5;max-height:min(640px,calc(100dvh - 2*clamp(12px,3vw,32px)))}
+  .profil-info{display:flex;flex-direction:column;border-top:0;border-left:4px solid var(--yellow);padding:clamp(24px,3vw,44px) clamp(24px,3vw,40px) clamp(20px,2.4vw,32px)}
+  .profil-grup{margin-top:auto}
+  .profil-info h3{font-size:clamp(24px,2.4vw,32px)}
+  .profil-jab{font-size:clamp(16px,1.4vw,19px)}
+  .profil-bawah{margin-top:auto}
+}
+@media (max-width:480px){.profil-foto{max-height:52dvh}.profil-info{padding:16px 18px 18px}.profil-info h3{font-size:20px}}
 .org-card b{font-size:15px;font-weight:700;line-height:1.3}
 .org-card small{font-size:13px;font-weight:600;color:var(--blue)}
 .org-card.utama{width:260px;padding:26px 18px 22px;border:2px solid var(--yellow);box-shadow:0 10px 30px rgba(30,58,138,.10)}
@@ -482,6 +494,9 @@ tbody tr:last-child td{border-bottom:none}
 .footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px;line-height:1.5}
 .footer .foot-links{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
 .footer a:hover{color:var(--yellow)}
+.footer .kontak a{display:inline-flex;align-items:flex-start;gap:10px}
+.kontak-ikon{flex:none;width:18px;height:18px;margin-top:2px;color:var(--yellow)}
+.kontak-ikon svg{display:block;width:100%;height:100%}
 .footer .brand{color:#fff}
 .footer p{font-size:14px;line-height:1.6;margin:12px 0 0;max-width:360px}
 .socials{display:flex;gap:8px;margin-top:16px}
