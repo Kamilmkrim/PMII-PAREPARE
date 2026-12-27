@@ -81,7 +81,7 @@
         </div>
       </form>
 
-      <form class="teks-reset" method="POST" action="{{ route('admin.teks.reset', $id) }}" data-confirm="Kembalikan semua isian &quot;{{ $b['judul'] }}&quot; ke teks dan gambar bawaan?">
+      <form class="teks-reset" method="POST" action="{{ route('admin.teks.reset', $id) }}" data-confirm="Kembalikan semua isian &quot;{{ $b['judul'] }}&quot; ke teks dan gambar bawaan?" data-confirm-judul="Kembalikan ke bawaan?" data-confirm-ok="Ya, kembalikan">
         @csrf @method('DELETE')
         <button class="linkbtn" type="submit">Kembalikan bagian ini ke bawaan</button>
       </form>

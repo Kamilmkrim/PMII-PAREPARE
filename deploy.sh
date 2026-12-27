@@ -27,8 +27,8 @@ main() {
   php artisan config:clear
   php artisan migrate --force
 
-  echo "4/6 Menyalin CSS, JS, font, dan ikon ke public_html..."
-  cp -r public/css public/js public/fonts public/ikon public/favicon.ico "$WEB"/
+  echo "4/6 Menyalin CSS, JS, font, ikon, dan pustaka (vendor) ke public_html..."
+  cp -r public/css public/js public/fonts public/ikon public/vendor public/favicon.ico "$WEB"/
 
   echo "5/6 Memasang aturan cache browser di public_html/.htaccess..."
   pasang_cache

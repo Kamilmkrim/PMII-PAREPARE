@@ -150,13 +150,46 @@ class AdminController extends Controller
     public function destroy(Request $request, string $resource, int $id)
     {
         $r = $this->resource($resource);
-        $item = $r['model']::findOrFail($id);
+        $item = $r['model']::find($id);
+        $kembali = redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request));
+
+        // Data yang sudah tidak ada (tombol hapus terkirim dua kali, atau halaman daftar lama dari
+        // tombol kembali) tidak lagi berujung 404: cukup kembali ke daftar dengan keterangan.
+        if (! $item) {
+            return $kembali->with(['toast' => ucfirst($r['singular']) . ' ini sudah terhapus sebelumnya.', 'toast_jenis' => 'info']);
+        }
+        $this->hapusItem($item);
+
+        return $kembali->with('toast', ucfirst($r['singular']) . ' sudah dihapus.');
+    }
+
+    /** Menghapus beberapa data sekaligus dari kotak centang di daftar admin. */
+    public function destroyBanyak(Request $request, string $resource)
+    {
+        $r = $this->resource($resource);
+        // Hanya angka yang dipakai; paling banyak 500 sekali hapus (satu halaman daftar jauh di bawah itu).
+        $ids = array_slice(array_unique(array_map('intval', array_filter((array) $request->input('ids'), 'is_numeric'))), 0, 500);
+        if (! $ids) {
+            return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))
+                ->with(['toast' => 'Pilih minimal satu ' . $r['singular'] . ' untuk dihapus.', 'toast_jenis' => 'info']);
+        }
+
+        $items = $r['model']::whereIn('id', $ids)->get();
+        $items->each(fn ($item) => $this->hapusItem($item));
+
+        $pesan = $items->isEmpty()
+            ? 'Data yang dipilih sudah terhapus sebelumnya.'
+            : $items->count() . ' ' . $r['singular'] . ' sudah dihapus.';
+
+        return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with(['toast' => $pesan, 'toast_jenis' => $items->isEmpty() ? 'info' : 'success']);
+    }
+
+    private function hapusItem(\Illuminate\Database\Eloquent\Model $item): void
+    {
         if (! empty($item->gambar)) {
             Storage::disk('public')->delete($item->gambar);
         }
         $item->delete();
-
-        return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', ucfirst($r['singular']) . ' sudah dihapus.');
     }
 
     /**

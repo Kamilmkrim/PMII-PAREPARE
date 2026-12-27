@@ -70,5 +70,6 @@ Route::middleware('auth')->prefix($admin)->name('admin.')->controller(AdminContr
         Route::get('{resource}/{id}/ubah', 'edit')->whereNumber('id')->name('edit');
         Route::put('{resource}/{id}', 'update')->whereNumber('id')->name('update');
         Route::delete('{resource}/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::delete('{resource}', 'destroyBanyak')->name('destroy.banyak');
     });
 });

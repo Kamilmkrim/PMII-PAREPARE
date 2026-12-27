@@ -97,7 +97,18 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-function toast(msg) {
+// Di halaman admin notifikasi memakai SweetAlert2 (berkas lokal di public/vendor); di situs publik memakai toast bawaan.
+const pakaiSwal = () => !!window.Swal && document.body.classList.contains('admin');
+function toast(msg, jenis = 'success') {
+  if (pakaiSwal()) {
+    Swal.fire({
+      toast: true, position: 'top-end', icon: jenis, title: msg,
+      showConfirmButton: false, timer: 3200, timerProgressBar: true,
+      customClass: { popup: 'swal-pmii-toast' },
+      didOpen: el => { el.addEventListener('mouseenter', Swal.stopTimer); el.addEventListener('mouseleave', Swal.resumeTimer); },
+    });
+    return;
+  }
   const t = $('#toast'); if (!t) return;
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
@@ -284,9 +295,83 @@ document.addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(c.dataset.copy); toast('Tautan disalin'); }
   catch { toast('Tidak bisa menyalin. Salin dari bilah alamat.'); }
 });
-$$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => {
-  if (!confirm(f.dataset.confirm)) e.preventDefault();
+// Konfirmasi sebelum menghapus atau mengembalikan isian. Admin memakai dialog SweetAlert2;
+// tanpa SweetAlert2 jatuh ke confirm() bawaan browser.
+async function tanya({ judul, teks, ok = 'Ya, hapus', bahaya = true }) {
+  if (!pakaiSwal()) return confirm(teks);
+  const hasil = await Swal.fire({
+    title: judul, text: teks, icon: bahaya ? 'warning' : 'question',
+    showCancelButton: true, confirmButtonText: ok, cancelButtonText: 'Batal',
+    reverseButtons: true, focusCancel: true, buttonsStyling: false,
+    customClass: { popup: 'swal-pmii', actions: 'swal-pmii-aksi', confirmButton: 'btn ' + (bahaya ? 'btn-merah' : 'btn-blue'), cancelButton: 'btn btn-ghost' },
+  });
+  return hasil.isConfirmed;
+}
+// Kirim sekali saja: tombol dikunci supaya klik ganda tidak mengirim perintah hapus dua kali.
+function kirimSekali(f) {
+  if (f._kirim) return;
+  f._kirim = true;
+  [...f.querySelectorAll('[type=submit]'), ...(f.id ? $$(`[type=submit][form="${f.id}"]`) : [])].forEach(b => { b.disabled = true; b.dataset.terkunci = ''; });
+  HTMLFormElement.prototype.submit.call(f);
+}
+// Kembali lewat tombol "back" browser: buka lagi kunci tombolnya.
+addEventListener('pageshow', () => {
+  $$('form').forEach(f => { f._kirim = false; });
+  $$('[data-terkunci]').forEach(b => { b.disabled = false; delete b.dataset.terkunci; });
+});
+$$('form[data-confirm]').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (f._kirim) return;
+  const ok = await tanya({ judul: f.dataset.confirmJudul || 'Yakin?', teks: f.dataset.confirm, ok: f.dataset.confirmOk || 'Ya, hapus', bahaya: !f.dataset.confirmOk });
+  if (ok) kirimSekali(f);
 }));
+
+/* ==================== PILIH BANYAK DI DAFTAR ADMIN ==================== */
+// Centang beberapa baris lalu hapus sekaligus. Shift+klik memilih satu rentang baris.
+const formBanyak = $('form[data-hapus-banyak]');
+if (formBanyak) {
+  const kotak = $$('input[data-pilih]'), semua = $('input[data-pilih-semua]');
+  const bar = $('#pilihbar'), jumlah = bar.querySelector('[data-jumlah-pilih]');
+  const satuan = formBanyak.dataset.satuan;
+  let terakhir = null;
+  const terpilih = () => kotak.filter(k => k.checked);
+  const segarkan = () => {
+    const n = terpilih().length;
+    kotak.forEach(k => k.closest('tr').classList.toggle('terpilih', k.checked));
+    jumlah.textContent = n;
+    bar.hidden = n === 0;
+    document.body.classList.toggle('ada-pilihan', n > 0);
+    if (semua) { semua.checked = n > 0 && n === kotak.length; semua.indeterminate = n > 0 && n < kotak.length; }
+  };
+  kotak.forEach(k => k.addEventListener('click', e => {
+    if (e.shiftKey && terakhir && terakhir !== k) {
+      const [a, b] = [kotak.indexOf(terakhir), kotak.indexOf(k)].sort((x, y) => x - y);
+      kotak.slice(a, b + 1).forEach(x => { x.checked = k.checked; });
+    }
+    terakhir = k;
+    segarkan();
+  }));
+  semua?.addEventListener('change', () => { kotak.forEach(k => { k.checked = semua.checked; }); segarkan(); });
+  bar.querySelector('[data-batal-pilih]').addEventListener('click', () => {
+    kotak.forEach(k => { k.checked = false; });
+    segarkan();
+    (semua || kotak[0])?.focus();
+  });
+  formBanyak.addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = terpilih().length;
+    if (!n || formBanyak._kirim) return;
+    const ok = await tanya({
+      judul: `Hapus ${n} ${satuan}?`,
+      teks: `${n} ${satuan} yang dipilih akan dihapus permanen, termasuk fotonya. Tindakan ini tidak bisa dibatalkan.`,
+      ok: `Ya, hapus ${n} ${satuan}`,
+    });
+    if (ok) kirimSekali(formBanyak);
+  });
+  // Browser bisa memulihkan centang saat halaman dibuka ulang lewat tombol kembali.
+  addEventListener('pageshow', segarkan);
+  segarkan();
+}
 
 /* ==================== HITUNG ANGKA JARINGAN KADER ==================== */
 // Angka sudah tertulis di HTML (tetap benar tanpa JavaScript). Saat bagian ini pertama terlihat,
@@ -534,7 +619,7 @@ document.addEventListener('keydown', e => {
 });
 
 hydrate();
-if (document.body.dataset.flash) toast(document.body.dataset.flash);
+if (document.body.dataset.flash) toast(document.body.dataset.flash, document.body.dataset.flashJenis || 'success');
 
 /* Tombol lihat/sembunyikan password di halaman login. */
 $$('[data-lihat-sandi]').forEach(b => b.addEventListener('click', () => {

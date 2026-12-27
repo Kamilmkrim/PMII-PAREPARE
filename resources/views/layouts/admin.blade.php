@@ -7,10 +7,11 @@
 <title>{{ $title ?? 'Dasbor' }} · Admin {{ config('organisasi.nama') }}</title>
 <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('fonts/cinzel-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('vendor/sweetalert2/sweetalert2.min.css') }}?v=11.26.35">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 @include('partials.ikon-situs')
 </head>
-<body class="admin" @if(session('toast')) data-flash="{{ session('toast') }}" @endif>
+<body class="admin" @if(session('toast')) data-flash="{{ session('toast') }}" data-flash-jenis="{{ session('toast_jenis', 'success') }}" @endif>
 @php
   $semua = \App\Admin\Resources::all();
   $kelompok = [
@@ -74,6 +75,8 @@
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Pratinjau"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+{{-- SweetAlert2 v11.26.35 (MIT), disimpan lokal di public/vendor: dialog konfirmasi dan notifikasi admin. --}}
+<script src="{{ asset('vendor/sweetalert2/sweetalert2.min.js') }}?v=11.26.35"></script>
 <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 </body>
 </html>

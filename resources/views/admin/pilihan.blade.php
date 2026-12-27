@@ -41,7 +41,7 @@
               @csrf <input type="hidden" name="arah" value="turun">
               <button class="pil-btn" type="submit" aria-label="Turunkan {{ $p->nama }}" @disabled($loop->last)>↓</button>
             </form>
-            <form method="POST" action="{{ route('admin.pilihan.destroy', $p) }}" data-confirm="Hapus pilihan &quot;{{ $p->nama }}&quot;?">
+            <form method="POST" action="{{ route('admin.pilihan.destroy', $p) }}" data-confirm="Hapus pilihan &quot;{{ $p->nama }}&quot;? Tindakan ini tidak bisa dibatalkan." data-confirm-judul="Hapus pilihan?">
               @csrf @method('DELETE')
               <button class="pil-btn danger" type="submit" aria-label="Hapus {{ $p->nama }}" @disabled($dipakai) @if($dipakai) title="Masih dipakai {{ $dipakai }} data" @endif>Hapus</button>
             </form>

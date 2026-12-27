@@ -16,11 +16,18 @@
   @if ($q !== '')<a class="linkbtn" href="{{ route('admin.index', $resource) }}">Hapus pencarian</a>@endif
 </form>
 
+{{-- Hapus banyak: kotak centang di tiap baris terhubung ke form ini lewat atribut form="hapus-banyak". --}}
+<form id="hapus-banyak" method="POST" action="{{ route('admin.destroy.banyak', $resource) }}" data-hapus-banyak data-satuan="{{ $r['singular'] }}">
+  @csrf @method('DELETE')
+  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+</form>
+
 <div class="table-wrap">
   <div class="tscroll">
     <table>
       <thead>
         <tr>
+          @if ($items->isNotEmpty())<th class="t-pilih"><label class="cek"><input type="checkbox" data-pilih-semua aria-label="Pilih semua {{ strtolower($r['label']) }} di halaman ini"></label></th>@endif
           @if ($adaGambar)<th>Foto</th>@endif
           @foreach ($r['columns'] as $label)<th>{{ $label }}</th>@endforeach
           <th class="t-aksi">Aksi</th>
@@ -29,6 +36,7 @@
       <tbody>
         @forelse ($items as $item)
           <tr id="data-{{ $item->id }}" @class(['baru-diubah' => session('diubah') === $item->id])>
+            <td class="t-pilih"><label class="cek"><input type="checkbox" name="ids[]" value="{{ $item->id }}" form="hapus-banyak" data-pilih aria-label="Pilih {{ \Illuminate\Support\Str::limit((string) $item->{array_key_first($r['columns'])}, 60) }}"></label></td>
             @if ($adaGambar)
               <td><span class="mini thumb">@if ($item->gambarUrl())<img class="pimg" src="{{ $item->gambarUrl() }}" alt="" loading="lazy">@else<x-foto :kind="$item->foto ?? 'portrait'" :seed="$item->id" />@endif</span></td>
             @endif
@@ -39,7 +47,7 @@
             <td class="t-aksi"><div class="aksi">
               @if ($r['public'])<a class="linkbtn" href="{{ ($r['public'])($item) }}" target="_blank" rel="noopener">Lihat</a>@endif
               <a class="linkbtn" href="{{ route('admin.edit', [$resource, $item->id] + $daftar) }}">Ubah</a>
-              <form method="POST" action="{{ route('admin.destroy', [$resource, $item->id]) }}" data-confirm="Hapus {{ $r['singular'] }} ini? Tindakan ini tidak bisa dibatalkan.">
+              <form method="POST" action="{{ route('admin.destroy', [$resource, $item->id]) }}" data-confirm="Hapus {{ $r['singular'] }} ini? Tindakan ini tidak bisa dibatalkan." data-confirm-judul="Hapus {{ $r['singular'] }}?">
                 @csrf @method('DELETE')
                 @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
                 <button type="submit" class="linkbtn danger">Hapus</button>
@@ -56,6 +64,12 @@
       </tbody>
     </table>
   </div>
+</div>
+
+<div class="adm-pilihbar" id="pilihbar" role="region" aria-label="Aksi {{ strtolower($r['label']) }} terpilih" hidden>
+  <p><b data-jumlah-pilih>0</b> {{ $r['singular'] }} dipilih</p>
+  <button type="button" class="btn btn-sm btn-pilih-batal" data-batal-pilih>Batal pilih</button>
+  <button type="submit" form="hapus-banyak" class="btn btn-sm btn-merah">Hapus terpilih</button>
 </div>
 
 @if ($items->hasPages())

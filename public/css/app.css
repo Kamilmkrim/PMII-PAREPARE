@@ -720,6 +720,33 @@ td.t-aksi{white-space:nowrap}
 td.t-empty{padding:36px 16px;text-align:center;color:var(--gray)}
 td.t-empty .btn{margin-left:10px}
 .linkbtn.danger{color:#b91c1c}
+.btn-merah{background:#b91c1c;color:#fff}
+.btn-merah:hover:not(:disabled){background:#991b1b}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+/* Pilih banyak: kotak centang dengan area sentuh 44px, baris terpilih disorot biru muda. */
+.t-pilih{width:1%;padding:0 0 0 10px}
+.cek{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.cek input{width:19px;height:19px;margin:0;accent-color:var(--blue);cursor:pointer}
+.cek input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+tbody tr.terpilih,tbody tr.terpilih:hover{background:var(--blue-soft)}
+/* Bilah aksi muncul saat ada yang dicentang; menempel di bawah layar selama daftar digulir. */
+.adm-pilihbar{position:sticky;bottom:16px;z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px 10px 20px;border-radius:16px;background:var(--black);color:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.55)}
+.adm-pilihbar[hidden]{display:none}
+.adm-pilihbar p{margin:0 auto 0 0;font-weight:600}
+.adm-pilihbar b{color:var(--yellow)}
+.adm-pilihbar .btn{min-height:44px}
+.btn-pilih-batal{border-color:rgba(255,255,255,.35);color:#fff}
+.btn-pilih-batal:hover{border-color:#fff}
+@media (max-width:640px){.adm-pilihbar{padding:12px}.adm-pilihbar p{flex-basis:100%;margin:0 0 2px 4px}.adm-pilihbar .btn{flex:1}}
+/* SweetAlert2 di admin: huruf, sudut, dan tombol mengikuti gaya situs. */
+.swal2-popup.swal-pmii{border-radius:20px;padding:28px 24px 24px;font-family:inherit}
+.swal-pmii .swal2-title{font-size:24px;color:var(--black)}
+.swal-pmii .swal2-html-container{color:var(--gray);font-size:16px;line-height:1.6}
+.swal-pmii-aksi{gap:10px;margin-top:22px}
+.swal-pmii-aksi .btn{min-height:44px;min-width:120px}
+.swal-pmii-aksi .btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.swal2-popup.swal-pmii-toast{font-family:inherit;border-radius:14px;border-bottom:3px solid var(--yellow)}
+.swal-pmii-toast .swal2-title{font-family:inherit;font-size:15px;font-weight:600;color:var(--black)}
 .thumb{display:block;width:44px;height:44px;border-radius:10px}
 .admin-form{display:grid;gap:20px;max-width:760px}
 .form-bar{position:sticky;bottom:0;background:#fff;padding:14px 0 4px;border-top:1px solid var(--line)}
