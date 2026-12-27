@@ -376,6 +376,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:15px 20px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:var(--black);color:#fff;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
 tbody tr:hover{background:var(--yellow-soft)}
+/* Baris yang baru disimpan diberi sorotan kuning yang memudar, supaya admin langsung tahu posisinya setelah kembali ke daftar. */
+tbody tr[id]{scroll-margin-top:96px}
+tbody tr.baru-diubah{animation:barisDiubah 2.4s ease-out 1}
+@keyframes barisDiubah{0%,35%{background:var(--yellow-soft)}100%{background:transparent}}
 tbody tr:last-child td{border-bottom:none}
 .who{display:flex;align-items:center;gap:12px}
 .mini{width:36px;height:36px;border-radius:50%;position:relative;overflow:hidden;flex:none;background:var(--blue-soft)}

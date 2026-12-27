@@ -7,7 +7,7 @@
     <h1>{{ $r['label'] }}</h1>
     <p>{{ $items->total() }} data{{ $q !== '' ? ' cocok dengan pencarian' : '' }}</p>
   </div>
-  <a class="btn btn-blue" href="{{ route('admin.create', $resource) }}">+ Tambah {{ $r['singular'] }}</a>
+  <a class="btn btn-blue" href="{{ route('admin.create', [$resource] + $daftar) }}">+ Tambah {{ $r['singular'] }}</a>
 </div>
 
 <form class="adm-search" method="GET" action="{{ route('admin.index', $resource) }}" role="search">
@@ -28,7 +28,7 @@
       </thead>
       <tbody>
         @forelse ($items as $item)
-          <tr>
+          <tr id="data-{{ $item->id }}" @class(['baru-diubah' => session('diubah') === $item->id])>
             @if ($adaGambar)
               <td><span class="mini thumb">@if ($item->gambarUrl())<img class="pimg" src="{{ $item->gambarUrl() }}" alt="" loading="lazy">@else<x-foto :kind="$item->foto ?? 'portrait'" :seed="$item->id" />@endif</span></td>
             @endif
@@ -38,9 +38,10 @@
             @endforeach
             <td class="t-aksi"><div class="aksi">
               @if ($r['public'])<a class="linkbtn" href="{{ ($r['public'])($item) }}" target="_blank" rel="noopener">Lihat</a>@endif
-              <a class="linkbtn" href="{{ route('admin.edit', [$resource, $item->id]) }}">Ubah</a>
+              <a class="linkbtn" href="{{ route('admin.edit', [$resource, $item->id] + $daftar) }}">Ubah</a>
               <form method="POST" action="{{ route('admin.destroy', [$resource, $item->id]) }}" data-confirm="Hapus {{ $r['singular'] }} ini? Tindakan ini tidak bisa dibatalkan.">
                 @csrf @method('DELETE')
+                @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
                 <button type="submit" class="linkbtn danger">Hapus</button>
               </form>
             </div></td>

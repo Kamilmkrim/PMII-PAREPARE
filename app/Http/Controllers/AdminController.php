@@ -99,14 +99,21 @@ class AdminController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.index', compact('r', 'resource', 'items', 'q'));
+        // Setelah data terakhir di halaman terakhir dihapus, halaman itu kosong: pindah ke halaman terakhir yang masih ada.
+        if ($items->isEmpty() && $items->currentPage() > 1) {
+            return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request, $items->lastPage()));
+        }
+
+        $daftar = $this->posisiDaftar($request, $items->currentPage());
+
+        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar'));
     }
 
     public function create(string $resource)
     {
         $r = $this->resource($resource);
 
-        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => new $r['model'], 'datalist' => $this->datalist($r)]);
+        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => new $r['model'], 'datalist' => $this->datalist($r), 'daftar' => $this->posisiDaftar(request())]);
     }
 
     public function store(Request $request, string $resource)
@@ -115,14 +122,14 @@ class AdminController extends Controller
         $item = new $r['model'];
         $item->fill($this->validated($request, $r, $item))->save();
 
-        return redirect()->route('admin.index', $resource)->with('toast', ucfirst($r['singular']) . ' berhasil ditambahkan.');
+        return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', ucfirst($r['singular']) . ' berhasil ditambahkan.');
     }
 
     public function edit(string $resource, int $id)
     {
         $r = $this->resource($resource);
 
-        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => $r['model']::findOrFail($id), 'datalist' => $this->datalist($r)]);
+        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => $r['model']::findOrFail($id), 'datalist' => $this->datalist($r), 'daftar' => $this->posisiDaftar(request())]);
     }
 
     public function update(Request $request, string $resource, int $id)
@@ -131,10 +138,12 @@ class AdminController extends Controller
         $item = $r['model']::findOrFail($id);
         $item->fill($this->validated($request, $r, $item))->save();
 
-        return redirect()->route('admin.index', $resource)->with('toast', ucfirst($r['singular']) . ' berhasil disimpan.');
+        // Kembali ke halaman daftar yang sama, langsung ke baris yang baru diubah.
+        return redirect()->to(route('admin.index', [$resource] + $this->posisiDaftar($request)) . '#data-' . $item->id)
+            ->with('toast', ucfirst($r['singular']) . ' berhasil disimpan.')->with('diubah', $item->id);
     }
 
-    public function destroy(string $resource, int $id)
+    public function destroy(Request $request, string $resource, int $id)
     {
         $r = $this->resource($resource);
         $item = $r['model']::findOrFail($id);
@@ -143,7 +152,22 @@ class AdminController extends Controller
         }
         $item->delete();
 
-        return redirect()->route('admin.index', $resource)->with('toast', ucfirst($r['singular']) . ' sudah dihapus.');
+        return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', ucfirst($r['singular']) . ' sudah dihapus.');
+    }
+
+    /**
+     * Posisi daftar (nomor halaman dan kata pencarian) yang dibawa dari daftar ke formulir lalu kembali lagi,
+     * supaya setelah simpan atau hapus admin tidak dilempar ke halaman 1.
+     */
+    private function posisiDaftar(Request $request, ?int $halaman = null): array
+    {
+        $halaman ??= (int) $request->input('page', 1);
+        $q = Str::limit(trim((string) $request->input('q', '')), 100, '');
+
+        return array_filter([
+            'page' => $halaman > 1 ? $halaman : null,
+            'q' => $q !== '' ? $q : null,
+        ]);
     }
 
     private function resource(string $key): array

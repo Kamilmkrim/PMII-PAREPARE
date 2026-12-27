@@ -3,7 +3,7 @@
 @section('content')
 <div class="adm-head">
   <div>
-    <a class="back" href="{{ route('admin.index', $resource) }}">← Kembali ke daftar {{ strtolower($r['label']) }}</a>
+    <a class="back" href="{{ route('admin.index', [$resource] + $daftar) }}">← Kembali ke daftar {{ strtolower($r['label']) }}</a>
     <h1>{{ $item->exists ? 'Ubah' : 'Tambah' }} {{ $r['singular'] }}</h1>
   </div>
 </div>
@@ -11,6 +11,7 @@
 <form class="panel admin-form" method="POST" enctype="multipart/form-data"
       action="{{ $item->exists ? route('admin.update', [$resource, $item->id]) : route('admin.store', $resource) }}">
   @csrf
+  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
   @if ($item->exists) @method('PUT') @endif
 
   @if ($errors->any())
@@ -78,7 +79,7 @@
 
   <div class="btns form-bar">
     <button class="btn btn-blue" type="submit">Simpan {{ $r['singular'] }}</button>
-    <a class="btn btn-ghost" href="{{ route('admin.index', $resource) }}">Batal</a>
+    <a class="btn btn-ghost" href="{{ route('admin.index', [$resource] + $daftar) }}">Batal</a>
   </div>
 </form>
 @endsection
