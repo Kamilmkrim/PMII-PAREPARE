@@ -6,7 +6,7 @@
   $b = config('organisasi.beranda');
   $isi = fn ($teks) => strtr($teks, [':komisariat' => $stat['komisariat'], ':rayon' => $stat['rayon'], ':kota' => config('organisasi.kota')]);
   $terdekat = $agenda->first();
-  $ukuran = fn ($s) => @getimagesize(\Illuminate\Support\Facades\Storage::disk('public')->path($s->gambar)) ?: [1920, 1080];
+  $ukuran = fn ($s) => \App\Support\Media::ukuran($s->gambar);
 @endphp
 <section @class(['hero', 'has-photo' => $slides->isNotEmpty()]) aria-labelledby="hero-title" @if ($slides->count() > 1) data-hero-slider @endif>
   @if ($slides->isNotEmpty())
@@ -81,7 +81,7 @@
         @elseif (empty($t['gambar']) && !empty($t['logo']))
           <div class="photo photo-terang photo-lebar"><img src="{{ asset('ikon/logo-pmii-lebar-terang.webp') }}?v=2" alt="Logo PC PMII Kota Parepare" width="1274" height="462" loading="lazy" decoding="async"></div>
         @else
-          <div class="photo"><x-foto :kind="$t['foto'][0]" :seed="$t['foto'][1]" :label="$t['judul']" :src="!empty($t['gambar']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($t['gambar']) : null" /></div>
+          <div class="photo"><x-foto :kind="$t['foto'][0]" :seed="$t['foto'][1]" :label="$t['judul']" :src="!empty($t['gambar']) ? \App\Support\Media::url($t['gambar']) : null" /></div>
         @endif
         <div class="profile-text">
           <h3>{{ $t['judul'] }}</h3>

@@ -102,7 +102,7 @@ class PengaturanController extends Controller
     private function hapusFile(?string $path): void
     {
         if ($path && str_starts_with($path, 'situs/')) {
-            Storage::disk('public')->delete($path);
+            \App\Support\Media::hapus($path);
         }
     }
 }

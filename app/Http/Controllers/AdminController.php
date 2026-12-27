@@ -209,7 +209,7 @@ class AdminController extends Controller
     private function hapusItem(\Illuminate\Database\Eloquent\Model $item): void
     {
         if (! empty($item->gambar)) {
-            Storage::disk('public')->delete($item->gambar);
+            \App\Support\Media::hapus($item->gambar);
         }
         $item->delete();
     }
@@ -231,7 +231,7 @@ class AdminController extends Controller
                 $berkas[] = KompresGambar::simpan($file, $folder, $sisi);
             }
         } catch (\RuntimeException $e) {
-            Storage::disk('public')->delete($berkas);
+            \App\Support\Media::hapus($berkas);
             throw ValidationException::withMessages([$kolom => $e->getMessage()]);
         }
 
@@ -418,7 +418,7 @@ class AdminController extends Controller
     private function hapusGambar(Model $item): void
     {
         if (! empty($item->gambar)) {
-            Storage::disk('public')->delete($item->gambar);
+            \App\Support\Media::hapus($item->gambar);
         }
     }
 

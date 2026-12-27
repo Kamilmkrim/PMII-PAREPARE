@@ -2,14 +2,14 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Gambar pratinjau tautan (og:image) saat link dibagikan ke WhatsApp, Facebook, Telegram, X.
  *
  * Semua platform itu paling cepat dan paling pasti menampilkan JPG 1200x630 yang ringan.
  * Foto unggahan (bisa WebP besar) dipotong ke ukuran itu sekali saja, disimpan di
- * storage/og/, lalu dipakai ulang. Tanpa foto, dipakai gambar bawaan public/ikon/og-default.jpg.
+ * folder og/ di disk media (hosting atau R2), lalu dipakai ulang. Tanpa foto, dipakai gambar bawaan public/ikon/og-default.jpg.
  */
 class OgGambar
 {
@@ -20,7 +20,7 @@ class OgGambar
     {
         if ($gambar) {
             try {
-                return asset('storage/' . static::buat($gambar));
+                return Media::url(static::buat($gambar));
             } catch (\Throwable) {
                 // Gambar rusak atau GD gagal: pakai gambar bawaan.
             }
@@ -32,9 +32,16 @@ class OgGambar
     /** Membuat (bila belum ada) versi 1200x630 JPG dari gambar di disk public; mengembalikan jalurnya. */
     public static function buat(string $gambar): string
     {
-        $disk = Storage::disk('public');
+        $disk = Media::disk();
         $tujuan = 'og/' . md5($gambar) . '-b.jpg'; // akhiran -b: berkas lama (progresif) dibuat ulang
+        // Di R2 setiap pengecekan file adalah permintaan jaringan, jadi hasilnya diingat di cache.
+        $kunci = 'og-ada:' . Media::nama() . ':' . $tujuan;
+        if (Cache::get($kunci)) {
+            return $tujuan;
+        }
         if ($disk->exists($tujuan)) {
+            Cache::forever($kunci, true);
+
             return $tujuan;
         }
         if (! $disk->exists($gambar)) {
@@ -63,6 +70,7 @@ class OgGambar
         ob_start();
         imagejpeg($dst, null, 80);
         $disk->put($tujuan, ob_get_clean());
+        Cache::forever($kunci, true);
         imagedestroy($src);
         imagedestroy($dst);
 

@@ -3,7 +3,7 @@
 @section('content')
 @php
   $lg = config('organisasi.login');
-  $fotoAdmin = !empty($lg['gambar']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($lg['gambar']) : null;
+  $fotoAdmin = !empty($lg['gambar']) ? \App\Support\Media::url($lg['gambar']) : null;
 @endphp
 <section class="login-wrap">
   @if ($fotoAdmin)

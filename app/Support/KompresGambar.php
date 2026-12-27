@@ -33,11 +33,11 @@ class KompresGambar
         $asliPas = $hasil['asli_pas'] && $file->getSize() <= strlen($hasil['data']);
 
         if ($asliPas) {
-            return $file->store($folder, 'public');
+            return $file->store($folder, Media::nama());
         }
 
         $path = trim($folder, '/') . '/' . Str::random(40) . '.' . $hasil['ext'];
-        Storage::disk('public')->put($path, $hasil['data']);
+        Media::disk()->put($path, $hasil['data']);
 
         return $path;
     }

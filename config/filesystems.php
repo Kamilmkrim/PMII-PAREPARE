@@ -60,7 +60,44 @@ return [
             'report' => false,
         ],
 
+        // Cloudflare R2 (kompatibel S3) untuk semua foto unggahan. Kunci akses hanya ada di .env server.
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'url' => env('R2_URL'),
+            'use_path_style_endpoint' => true,
+            // R2 belum mendukung semua checksum bawaan SDK AWS terbaru; kirim hanya bila diwajibkan.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            // Nama file unggahan selalu acak, jadi browser dan CDN boleh menyimpannya setahun.
+            'options' => ['CacheControl' => 'public, max-age=31536000, immutable'],
+            'throw' => true,
+            'report' => true,
+        ],
+
+        // Bucket R2 terpisah dan tertutup untuk cadangan database (berisi data pribadi kader).
+        'r2_cadangan' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET_CADANGAN'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => true,
+            'report' => true,
+        ],
+
     ],
+
+    // Disk tempat foto unggahan disimpan dan dibaca: "public" (hosting) atau "r2" (Cloudflare).
+    'media' => env('MEDIA_DISK', 'public'),
 
     /*
     |--------------------------------------------------------------------------

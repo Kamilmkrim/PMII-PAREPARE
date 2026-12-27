@@ -57,7 +57,7 @@
               @case('image')
                 @if ($sekarang)
                   <div class="f-preview">
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($sekarang) }}" alt="Gambar saat ini: {{ strtolower($f['label']) }}">
+                    <img src="{{ \App\Support\Media::url($sekarang) }}" alt="Gambar saat ini: {{ strtolower($f['label']) }}">
                     <label class="f-check"><input type="checkbox" name="hapus_{{ $nama }}" value="1"> Hapus, kembali ke bawaan</label>
                   </div>
                 @endif

@@ -27,7 +27,7 @@ Karena tertulis di sini, akun ini **wajib diganti** setelah masuk pertama kali: 
 
 Setelah masuk dari `/login`, Anda langsung dibawa ke panel admin. Dasbor menampilkan tombol cepat (tulis artikel, tambah agenda, unggah foto), jumlah isi tiap menu, dan daftar **Perlu perhatian** (misalnya agenda mendatang kosong atau galeri belum ada foto).
 
-Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
+Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di disk yang diatur `MEDIA_DISK` di `.env`: `public` (hosting, `storage/app/public`) atau `r2` (Cloudflare R2). Semua kode membaca dan menulis foto lewat `App\Support\Media`.
 
 **Pratinjau tautan (Open Graph).** `resources/views/partials/meta-og.blade.php` mengisi og:title, og:description, og:image, dan tag Twitter di setiap halaman. Artikel, agenda, dan buku memakai ringkasan serta fotonya sendiri; foto unggahan dipotong sekali menjadi JPG 1200x630 di `storage/og/` oleh `App\Support\OgGambar`. Tanpa foto dipakai `public/ikon/og-default.jpg` (49 KB).
 
@@ -96,3 +96,20 @@ Skrip ini menarik kode terbaru, memasang dependensi, menjalankan migrasi, menyal
 - `public/css/app.css`, `public/js/app.js`: gaya dan interaksi (slider hero kubus 3D, tab, modal galeri, menu admin)
 
 Status agenda (Akan Datang / Sudah Terlaksana) dihitung otomatis dari tanggal hari ini.
+
+## Cloudflare R2 (foto dan cadangan database)
+
+Foto unggahan bisa disimpan di Cloudflare R2, sementara database tetap di hosting.
+
+1. Di dashboard Cloudflare, buat dua bucket: `pmii-media` (foto, dibuka publik lewat domain kustom atau r2.dev) dan `pmii-cadangan` (tertutup, tanpa akses publik).
+2. Buat API token R2 dengan izin *Object Read & Write* untuk kedua bucket itu.
+3. Isi `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET`, `R2_URL`, dan `R2_BUCKET_CADANGAN` di `.env` server (lihat `.env.example`). Kunci ini jangan di-commit.
+4. Salin foto lama: `php artisan media:pindah --coba` (cek daftar), lalu `php artisan media:pindah`.
+5. Ubah `MEDIA_DISK=r2` di `.env`, lalu `php artisan config:cache`. Cek situs: semua foto sekarang dari alamat R2.
+6. Setelah yakin, kosongkan hosting: `php artisan media:pindah --hapus-lokal` (hanya file yang sudah pasti ada di R2 yang dihapus).
+
+**Cadangan database.** `php artisan db:cadangkan` menulis seluruh database (termasuk data kader) sebagai file SQL terkompresi ke bucket `pmii-cadangan`, folder `database/`, dan menyimpan 12 cadangan terakhir. Isi tabel wilayah tidak ikut karena dibuat ulang oleh migrasi. Jadwalkan sebulan sekali lewat **Cron Jobs** di cPanel:
+
+```
+0 2 1 * * cd ~/pmii-parepare && php artisan db:cadangkan >> storage/logs/cadangan.log 2>&1
+```

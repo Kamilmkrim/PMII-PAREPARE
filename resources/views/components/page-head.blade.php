@@ -5,7 +5,7 @@
   $h = $halaman ? config("organisasi.halaman.$halaman", []) : [];
   $judul = $h['judul'] ?? $title;
   $teks = $h['teks'] ?? $text;
-  $gambar = ! empty($h['gambar']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($h['gambar']) : null;
+  $gambar = ! empty($h['gambar']) ? \App\Support\Media::url($h['gambar']) : null;
 @endphp
 <section @class(['page-head', 'page-head-logo' => ! $gambar])>
   @if ($gambar)
