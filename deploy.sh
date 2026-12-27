@@ -34,6 +34,7 @@ main() {
   pasang_cache
 
   pasang_alamat_admin
+  pakai_www
 
   echo "6/6 Memperbarui cache Laravel..."
   php artisan config:cache
@@ -45,6 +46,15 @@ main() {
   url=$(grep -E '^APP_URL=' .env | head -1 | cut -d= -f2- | tr -d '"' | sed 's#/*$##')
   echo "Alamat panel admin (simpan, jangan disebarkan): $url/$(grep -E '^ALAMAT_ADMIN=' .env | cut -d= -f2-)"
   echo "Halaman masuk tetap: $url/login"
+}
+
+# Alamat utama memakai www: APP_URL tanpa www diganti, supaya tautan yang dibuat Laravel memakai www.
+# Pengalihan pengunjungnya ada di blok cache-pmii pada .htaccess.
+pakai_www() {
+  if grep -qE '^APP_URL="?https?://pmiiparepare\.id/?"?$' .env; then
+    sed -i -E 's#^APP_URL=.*#APP_URL=https://www.pmiiparepare.id#' .env
+    echo "   APP_URL diganti ke https://www.pmiiparepare.id"
+  fi
 }
 
 # Alamat panel admin berupa kode acak 14 karakter di .env (ALAMAT_ADMIN). Dibuat sekali saja:

@@ -1,4 +1,11 @@
 # BEGIN cache-pmii
+# Alamat utama situs memakai www: pmiiparepare.id dialihkan permanen (301) ke www.pmiiparepare.id,
+# halaman dan kode alamatnya tetap sama. Hanya berlaku untuk domain itu, jadi localhost tidak terpengaruh.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^pmiiparepare\.id$ [NC]
+    RewriteRule ^ https://www.pmiiparepare.id%{REQUEST_URI} [L,R=301,NE]
+</IfModule>
 # Simpan file statis di browser pengunjung supaya kunjungan berikutnya tidak mengunduh ulang.
 # CSS dan JS selalu dipanggil dengan ?v=<waktu ubah>, jadi aman disimpan 1 tahun: begitu file
 # berubah, alamatnya ikut berubah dan browser mengambil yang baru. Font tidak pernah berubah.
