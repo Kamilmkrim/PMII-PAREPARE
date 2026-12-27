@@ -19,7 +19,7 @@ class SiteController extends Controller
         return view('pages.beranda', [
             'artikel' => Artikel::orderByDesc('tanggal')->orderBy('id')->take(3)->get(),
             'agenda' => Agenda::akanDatang()->orderBy('tanggal')->take(2)->get(),
-            'galeri' => Galeri::latest('id')->take(4)->get(),
+            'galeri' => $this->galeriPilihan(),
             'slides' => HeroSlide::tampil()->get(),
             'stat' => [
                 // Angka resmi dari config, kecuali daftar di admin sudah lebih lengkap.
@@ -38,6 +38,20 @@ class SiteController extends Controller
         $jumlah = Pengurus::count();
 
         return view('pages.pengurus', compact('bagian', 'jumlah'));
+    }
+
+    /**
+     * Empat foto acak untuk "Galeri Pilihan" di beranda, berganti setiap halaman dibuka.
+     * Foto asli didahulukan; ilustrasi hanya mengisi bila foto asli kurang dari empat.
+     */
+    private function galeriPilihan()
+    {
+        $foto = Galeri::whereNotNull('gambar')->inRandomOrder()->take(4)->get();
+        if ($foto->count() < 4) {
+            $foto = $foto->concat(Galeri::whereNull('gambar')->inRandomOrder()->take(4 - $foto->count())->get());
+        }
+
+        return $foto;
     }
 
     public function galeri(Request $request)
