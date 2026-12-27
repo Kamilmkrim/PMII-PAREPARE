@@ -4,11 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\PunyaGambar;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 
 class Agenda extends Model
 {
-    use PunyaGambar;
+    use PunyaGambar, PunyaKode;
+
+    /** Jenis kode alamat, menentukan panjang kode (config/alamat.php). */
+    public const JENIS_KODE = 'agenda';
 
     protected $guarded = [];
 

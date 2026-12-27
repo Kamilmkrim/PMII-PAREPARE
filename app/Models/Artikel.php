@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\PunyaGambar;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 
 class Artikel extends Model
 {
-    use PunyaGambar;
+    use PunyaGambar, PunyaKode;
+
+    /** Jenis kode alamat, menentukan panjang kode (config/alamat.php). */
+    public const JENIS_KODE = 'artikel';
 
     protected $guarded = [];
 
@@ -16,11 +20,6 @@ class Artikel extends Model
         'tags' => 'array',
         'isi' => 'array',
     ];
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
 
     public function badgeClass(): string
     {

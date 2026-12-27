@@ -2,23 +2,38 @@
 
 use App\Admin\Resources;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AlamatLamaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PilihanController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::controller(SiteController::class)->group(function () {
+// Alamat halaman berupa kode acak (config/alamat.php). Hanya /login yang tetap terbaca.
+$hal = config('alamat.halaman');
+$panjang = config('alamat.panjang');
+
+Route::controller(SiteController::class)->group(function () use ($hal, $panjang) {
     Route::get('/', 'beranda')->name('beranda');
-    Route::get('/pengurus', 'pengurus')->name('pengurus');
-    Route::get('/galeri', 'galeri')->name('galeri');
-    Route::get('/agenda', 'agenda')->name('agenda');
-    Route::get('/agenda/{agenda}', 'agendaDetail')->name('agenda.show');
-    Route::get('/blog', 'blog')->name('blog');
-    Route::get('/blog/{artikel}', 'artikel')->name('blog.show');
-    Route::get('/kader', 'kader')->middleware('auth')->name('kader');
-    Route::get('/perpus', 'perpus')->name('perpus');
-    Route::get('/perpus/{buku}', 'buku')->name('perpus.show');
+    Route::get($hal['pengurus'], 'pengurus')->name('pengurus');
+    Route::get($hal['galeri'], 'galeri')->name('galeri');
+    Route::get($hal['agenda'], 'agenda')->name('agenda');
+    Route::get($hal['blog'], 'blog')->name('blog');
+    Route::get($hal['kader'], 'kader')->middleware('auth')->name('kader');
+    Route::get($hal['perpus'], 'perpus')->name('perpus');
+
+    // Halaman detail: satu kode per data, panjangnya dibedakan per jenis supaya tidak bertabrakan.
+    Route::get('{artikel}', 'artikel')->where('artikel', '[A-Za-z0-9]{' . $panjang['artikel'] . '}')->name('blog.show');
+    Route::get('{agenda}', 'agendaDetail')->where('agenda', '[A-Za-z0-9]{' . $panjang['agenda'] . '}')->name('agenda.show');
+    Route::get('{buku}', 'buku')->where('buku', '[A-Za-z0-9]{' . $panjang['buku'] . '}')->name('perpus.show');
+});
+
+// Alamat lama tetap bisa dibuka (tautan yang sudah dibagikan atau terindeks Google), dialihkan permanen ke alamat baru.
+Route::controller(AlamatLamaController::class)->group(function () {
+    Route::get('{halaman}', 'halaman')->whereIn('halaman', ['pengurus', 'galeri', 'agenda', 'blog', 'kader', 'perpus']);
+    Route::get('blog/{slug}', 'artikel');
+    Route::get('agenda/{id}', 'agenda')->whereNumber('id');
+    Route::get('perpus/{id}', 'buku')->whereNumber('id');
 });
 
 Route::middleware('guest')->group(function () {
@@ -26,15 +41,17 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
 });
 
+$admin = config('alamat.admin');
+
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware('auth')->prefix('admin/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
+Route::middleware('auth')->prefix($admin . '/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
     Route::get('/', 'index');
     Route::put('{bagian}', 'update')->name('.update');
     Route::delete('{bagian}', 'reset')->name('.reset');
 });
 
-Route::middleware('auth')->prefix('admin/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
+Route::middleware('auth')->prefix($admin . '/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('/', 'store')->name('.store');
     Route::put('{pilihan}', 'update')->name('.update');
@@ -42,7 +59,7 @@ Route::middleware('auth')->prefix('admin/pilihan')->name('admin.pilihan')->contr
     Route::delete('{pilihan}', 'destroy')->name('.destroy');
 });
 
-Route::middleware('auth')->prefix('admin')->name('admin.')->controller(AdminController::class)->group(function () {
+Route::middleware('auth')->prefix($admin)->name('admin.')->controller(AdminController::class)->group(function () {
     Route::get('/', 'dashboard')->name('dashboard');
     Route::get('/akun', 'akun')->name('akun');
     Route::put('/akun', 'simpanAkun')->name('akun.update');

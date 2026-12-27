@@ -21,11 +21,11 @@ Dibuat oleh `database/seeders/DatabaseSeeder.php` hanya bila belum ada akun sama
 - Email: `admin@contoh.test`
 - Password: `password`
 
-Karena tertulis di sini, akun ini **wajib diganti** setelah masuk pertama kali: buka `/admin/akun` (menu **Akun saya**). Dasbor admin menampilkan peringatan merah selama email bawaan masih dipakai.
+Karena tertulis di sini, akun ini **wajib diganti** setelah masuk pertama kali: buka `/<ALAMAT_ADMIN>/akun` (menu **Akun saya**). Dasbor admin menampilkan peringatan merah selama email bawaan masih dipakai.
 
 ## Panel admin
 
-Setelah masuk, buka `/admin`. Dasbor menampilkan tombol cepat (tulis artikel, tambah agenda, unggah foto), jumlah isi tiap menu, dan daftar **Perlu perhatian** (misalnya agenda mendatang kosong atau galeri belum ada foto).
+Setelah masuk dari `/login`, Anda langsung dibawa ke panel admin. Dasbor menampilkan tombol cepat (tulis artikel, tambah agenda, unggah foto), jumlah isi tiap menu, dan daftar **Perlu perhatian** (misalnya agenda mendatang kosong atau galeri belum ada foto).
 
 Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, galeri, slide hero, pengurus, kader, dan buku, termasuk mengunggah foto (JPG/PNG/WEBP, maksimal 2 MB; foto slide hero maksimal 4 MB). Foto disimpan di `storage/app/public`.
 
@@ -33,13 +33,15 @@ Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, g
 
 **Cache browser.** `deploy/cache.htaccess` menyuruh browser menyimpan CSS, JS, dan font selama 1 tahun (alamatnya selalu memakai `?v=` waktu ubah, jadi versi baru tetap terambil) dan gambar selama 30 hari. `deploy.sh` memasang blok ini di `public_html/.htaccess` tanpa mengubah baris lain, dan menyimpan cadangan di `.htaccess.sebelum-deploy`.
 
-**Teks & gambar situs.** Menu admin `/admin/teks-situs` mengatur identitas dan logo, kontak dan media sosial, teks beranda (bagian atas, profil, jaringan, kabar, agenda, jenjang kaderisasi, galeri, ajakan bergabung), kepala tiap halaman beserta gambar latarnya, dan halaman login. Nilai bawaan ada di `config/organisasi.php`; perubahan dari admin disimpan di tabel `pengaturans` dan menimpanya (`App\Models\Pengaturan::terapkan()` di `AppServiceProvider`). Daftar isian ada di `app/Admin/TeksSitus.php`: untuk menambah teks baru yang bisa diedit, tambahkan bawaannya di config, daftarkan kuncinya di situ, lalu baca dengan `config('organisasi.<kunci>')` di view.
+**Alamat acak.** Semua halaman kecuali beranda (`/`) dan `/login` memakai alamat berupa kode acak supaya tidak bisa ditebak, misalnya Struktur Pengurus di `/iu9xZyfY`. Kode halaman utama ada di `config/alamat.php` (jangan diganti setelah situs dipakai, karena tautan yang sudah dibagikan ikut mati). Tiap artikel, agenda, dan buku mendapat kode sendiri di kolom `kode` secara otomatis. Alamat lama (`/pengurus`, `/blog/judul-artikel`, dan seterusnya) dialihkan permanen ke alamat baru. Panel admin ada di `/<ALAMAT_ADMIN>`: kodenya disimpan di `.env` server, bukan di repo publik ini. `deploy.sh` membuatnya sekali bila belum ada dan menampilkan alamatnya di akhir. Alamat `/admin` yang lama sengaja tidak dialihkan supaya alamat admin tidak terbongkar.
+
+**Teks & gambar situs.** Menu admin `/<ALAMAT_ADMIN>/teks-situs` mengatur identitas dan logo, kontak dan media sosial, teks beranda (bagian atas, profil, jaringan, kabar, agenda, jenjang kaderisasi, galeri, ajakan bergabung), kepala tiap halaman beserta gambar latarnya, dan halaman login. Nilai bawaan ada di `config/organisasi.php`; perubahan dari admin disimpan di tabel `pengaturans` dan menimpanya (`App\Models\Pengaturan::terapkan()` di `AppServiceProvider`). Daftar isian ada di `app/Admin/TeksSitus.php`: untuk menambah teks baru yang bisa diedit, tambahkan bawaannya di config, daftarkan kuncinya di situ, lalu baca dengan `config('organisasi.<kunci>')` di view.
 
 **Struktur pengurus.** Susunan masa khidmat 2026–2027 (BPH, 10 biro, KOPRI) ada di `database/seeders/PengurusSeeder.php`. Untuk memasang atau mengembalikan susunan ini tanpa menyentuh data lain: `php artisan db:seed --class=PengurusSeeder --force` (mengganti semua data pengurus). Di admin, kolom **Bagian** menentukan letaknya: BPH dan Badan Semi Otonom tampil sebagai bagan, Biro tampil sebagai kotak koordinator dan anggota.
 
 **Foto dan kompresi.** Batas unggah foto 2 MB. Foto besar dari HP atau kamera dikecilkan dan dikompres otomatis di browser sebelum dikirim, lalu server mengompresnya lagi (`app/Support/KompresGambar.php`): diputar sesuai EXIF, sisi terpanjang maksimal 1920 px (slide beranda 2560 px, sampul buku 1200 px), disimpan sebagai WebP kualitas 82, dan metadata seperti lokasi GPS dibuang. Untuk mengompres foto yang sudah terlanjur diunggah: `php artisan gambar:kompres` (tambahkan `--coba` untuk melihat perkiraan dulu).
 
-Menu **Kategori & pilihan** (`/admin/pilihan`) mengatur isi daftar pilihan: kategori artikel, agenda, galeri, dan perpustakaan, serta komisariat, rayon, dan jenjang kaderisasi. Di sana Anda bisa menambah, mengganti nama, mengubah urutan, dan menghapus pilihan. Mengganti nama ikut mengganti semua data yang memakainya; pilihan yang masih dipakai tidak bisa dihapus. Isi awalnya diambil dari `config/organisasi.php` saat migrasi pertama.
+Menu **Kategori & pilihan** (`/<ALAMAT_ADMIN>/pilihan`) mengatur isi daftar pilihan: kategori artikel, agenda, galeri, dan perpustakaan, serta komisariat, rayon, dan jenjang kaderisasi. Di sana Anda bisa menambah, mengganti nama, mengubah urutan, dan menghapus pilihan. Mengganti nama ikut mengganti semua data yang memakainya; pilihan yang masih dipakai tidak bisa dihapus. Isi awalnya diambil dari `config/organisasi.php` saat migrasi pertama.
 
 Halaman **Data Kader** (`/kader`) hanya bisa dibuka setelah masuk, karena berisi data pribadi.
 
@@ -61,7 +63,7 @@ php artisan db:seed --class=DataPmiiSeeder --force
 
 ## Foto hero beranda
 
-Foto latar hero diatur di `/admin`, menu **Slide Hero**: unggah foto mendatar (disarankan 1920×1080), isi judul, kredit, dan urutan. Foto berganti otomatis tiap 6 detik dengan transisi kubus 3D. Bila tidak ada slide aktif, hero memakai latar biru polos.
+Foto latar hero diatur di panel admin, menu **Slide Hero**: unggah foto mendatar (disarankan 1920×1080), isi judul, kredit, dan urutan. Foto berganti otomatis tiap 6 detik dengan transisi kubus 3D. Bila tidak ada slide aktif, hero memakai latar biru polos.
 
 Seeder mengisi 4 foto stok dari Unsplash (`database/seeders/foto/`, sumber di `SUMBER.md`). Ganti dengan foto kegiatan PMII Parepare sendiri. Teks `lead` dan `motto` hero ada di `config/organisasi.php`.
 

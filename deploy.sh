@@ -23,6 +23,8 @@ main() {
   php -d memory_limit=-1 ~/composer.phar install --no-dev --optimize-autoloader --no-interaction
 
   echo "3/6 Menjalankan migrasi database..."
+  # Cache konfigurasi lama dibuang dulu supaya migrasi membaca config terbaru (misalnya config/alamat.php).
+  php artisan config:clear
   php artisan migrate --force
 
   echo "4/6 Menyalin CSS, JS, font, dan ikon ke public_html..."
@@ -31,12 +33,31 @@ main() {
   echo "5/6 Memasang aturan cache browser di public_html/.htaccess..."
   pasang_cache
 
+  pasang_alamat_admin
+
   echo "6/6 Memperbarui cache Laravel..."
   php artisan config:cache
   php artisan route:cache
   php artisan view:cache
 
   echo "Selesai. Website sudah diperbarui."
+  local url
+  url=$(grep -E '^APP_URL=' .env | head -1 | cut -d= -f2- | tr -d '"' | sed 's#/*$##')
+  echo "Alamat panel admin (simpan, jangan disebarkan): $url/$(grep -E '^ALAMAT_ADMIN=' .env | cut -d= -f2-)"
+  echo "Halaman masuk tetap: $url/login"
+}
+
+# Alamat panel admin berupa kode acak 14 karakter di .env (ALAMAT_ADMIN). Dibuat sekali saja:
+# bila sudah ada, nilainya tidak diubah supaya alamat admin tetap sama.
+pasang_alamat_admin() {
+  if grep -qE '^ALAMAT_ADMIN=.+' .env; then
+    return
+  fi
+  local kode
+  kode=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 14)
+  sed -i '/^ALAMAT_ADMIN=/d' .env
+  printf '\nALAMAT_ADMIN=%s\n' "$kode" >> .env
+  echo "   Alamat admin baru dibuat di .env (ALAMAT_ADMIN)."
 }
 
 # Mengganti blok "cache-pmii" di .htaccess public_html dengan versi terbaru dari deploy/cache.htaccess.
