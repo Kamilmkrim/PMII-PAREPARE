@@ -153,7 +153,7 @@
 
         <div class="isi-kader-kirim">
           <p class="f-help">Data hanya dipakai untuk administrasi kaderisasi PC PMII Kota Parepare dan tidak ditampilkan untuk umum. Kolom bertanda <span class="req">*</span> wajib diisi.</p>
-          <button class="btn btn-blue" type="submit">Kirim data kader</button>
+          <button class="btn btn-blue" type="submit">Kirim data</button>
         </div>
       </form>
     @endif
