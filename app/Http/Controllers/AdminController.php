@@ -306,6 +306,13 @@ class AdminController extends Controller
             }
         }
 
+        // Isian pilihan tidak wajib yang punya nilai bawaan (misalnya ilustrasi cadangan): kosong = nilai lama atau bawaan.
+        foreach ($r['fields'] as $name => $f) {
+            if (isset($f['bawaan']) && array_key_exists($name, $data) && blank($data[$name])) {
+                $data[$name] = $item->{$name} ?: $f['bawaan'];
+            }
+        }
+
         if (array_key_exists('slug', $r['fields']) && empty($data['slug'])) {
             $data['slug'] = $this->slugUnik($r['model'], $data['judul'], $item);
         }

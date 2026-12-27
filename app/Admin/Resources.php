@@ -23,7 +23,10 @@ class Resources
     {
         $ilustrasi = ['crowd' => 'Kerumunan', 'class' => 'Ruang kelas', 'outdoor' => 'Luar ruang', 'portrait' => 'Potret'];
         $gambar = ['type' => 'image', 'label' => 'Foto', 'help' => 'JPG, PNG, atau WEBP. Foto besar dari HP atau kamera otomatis dikecilkan ke Full HD dan dikompres sebelum diunggah (batas 2 MB). Bila kosong, dipakai ilustrasi.'];
-        $foto = ['type' => 'select', 'label' => 'Ilustrasi cadangan', 'options' => $ilustrasi, 'rules' => ['required']];
+        // Ilustrasi hanya dipakai bila tidak ada foto, jadi tidak wajib: kosong = tetap seperti sebelumnya, atau Kerumunan.
+        // Isian ini disembunyikan di formulir selama ada foto baru yang dipilih (sembunyi_bila).
+        $foto = ['type' => 'select', 'label' => 'Ilustrasi cadangan', 'options' => $ilustrasi, 'rules' => ['nullable'], 'bawaan' => 'crowd', 'sembunyi_bila' => 'gambar',
+            'help' => 'Tidak wajib. Hanya tampil bila tidak ada foto; kosongkan untuk memakai Kerumunan.'];
         // Daftar pilihan diatur admin di menu "Kategori & pilihan" (tabel pilihans).
         $list = fn (string $key) => array_combine(Pilihan::daftar($key), Pilihan::daftar($key));
 

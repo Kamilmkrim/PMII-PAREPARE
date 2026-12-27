@@ -393,6 +393,8 @@ function samakanInput(input, catatan) {
   daftar.forEach(f => dt.items.add(f.file));
   input.files = dt.files;
   tampilkanPratinjau(input);
+  // Isian yang tidak perlu selama ada foto baru (misalnya ilustrasi cadangan) disembunyikan.
+  $$(`[data-sembunyi-bila="${input.id}"]`).forEach(el => { el.hidden = daftar.length > 0; });
   const info = document.getElementById(input.getAttribute('aria-describedby'));
   const tombol = input.form?.querySelector('[type=submit]');
   if (input.multiple && tombol) {

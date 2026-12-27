@@ -706,6 +706,7 @@ td.t-empty .btn{margin-left:10px}
 .admin-form{display:grid;gap:20px;max-width:760px}
 .form-bar{position:sticky;bottom:0;background:#fff;padding:14px 0 4px;border-top:1px solid var(--line)}
 .f-row{display:grid;gap:8px}
+.f-row[hidden]{display:none}
 .f-row > label{font-weight:700;font-size:14px}
 .req{color:#b91c1c}
 .f-row input[type=text],.f-row input[type=email],.f-row input[type=password],.f-row input[type=date],.f-row input[type=number],.f-row select,.f-row textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;outline:none}

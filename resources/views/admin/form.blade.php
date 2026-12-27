@@ -34,7 +34,7 @@
       // Galeri: saat menambah, kolom foto menerima banyak foto sekaligus.
       $banyak = $f['type'] === 'image' && ! $item->exists && ($r['unggah_banyak'] ?? null) === $name;
     @endphp
-    <div class="f-row">
+    <div class="f-row" @if (!empty($f['sembunyi_bila'])) data-sembunyi-bila="f-{{ $f['sembunyi_bila'] }}" @endif>
       <label for="f-{{ $name }}">{{ $banyak ? 'Foto (bisa lebih dari satu)' : $f['label'] }} @if ($wajib)<span class="req" aria-hidden="true">*</span>@endif</label>
 
       @switch ($f['type'])
@@ -44,7 +44,7 @@
           @break
         @case('select')
           <select id="f-{{ $name }}" name="{{ $name }}" @required($wajib) @if($err) aria-invalid="true" @endif>
-            <option value="">Pilih {{ strtolower($f['label']) }}</option>
+            <option value="">{{ isset($f['bawaan']) ? 'Otomatis' : 'Pilih ' . strtolower($f['label']) }}</option>
             @foreach ($f['options'] as $val => $teks)
               <option value="{{ $val }}" @selected((string) $nilai === (string) $val)>{{ $teks }}</option>
             @endforeach
