@@ -23,6 +23,7 @@ return [
         'blog' => 'WqTmcJHJ',
         'kader' => 'kcbZ29rz',
         'perpus' => 'PU68FKqQ',
+        'isi_kader' => 'dGq3vMqp',
     ],
 
     'panjang' => [

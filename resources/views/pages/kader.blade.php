@@ -11,8 +11,17 @@
       @endforeach
     </div>
 
+    {{-- Tautan formulir publik untuk dibagikan pengurus ke kader (grup WhatsApp dan sebagainya). --}}
+    <div class="bagikan-formulir">
+      <p><b>Formulir data kader</b> Bagikan tautan ini agar kader mengisi biodatanya sendiri. Isian masuk ke admin untuk diperiksa dulu.</p>
+      <div class="bagikan-formulir-aksi">
+        <a class="btn btn-ghost btn-sm" href="{{ route('isi-kader') }}" target="_blank" rel="noopener">Buka formulir</a>
+        <button class="btn btn-blue btn-sm" type="button" data-copy="{{ route('isi-kader') }}">Salin tautan</button>
+      </div>
+    </div>
+
     <form class="filters" method="GET" action="{{ route('kader') }}">
-      <div class="field"><input type="search" name="nim" inputmode="numeric" placeholder="Cari NIM lalu Enter" value="{{ $f['nim'] }}" aria-label="NIM"></div>
+      <div class="field"><input type="search" name="cari" placeholder="Cari nama atau NIM lalu Enter" value="{{ $f['cari'] }}" aria-label="Cari nama atau NIM"></div>
       @foreach ([['jenjang', 'Jenjang', \App\Models\Pilihan::daftar('jenjang')], ['kom', 'Komisariat', \App\Models\Pilihan::daftar('komisariat')], ['rayon', 'Rayon', \App\Models\Pilihan::daftar('rayon')]] as [$key, $label, $opsi])
         <div class="field">
           <select name="{{ $key }}" aria-label="{{ $label }}" data-autosubmit>
@@ -36,7 +45,7 @@
               <tr>
                 <td>{{ $loop->iteration }}</td>
                 <td><span class="who"><span class="mini"><x-foto kind="portrait" :seed="1000 + $m->id" /></span>{{ $m->nama }}</span></td>
-                <td>{{ $m->nim }}</td>
+                <td>{{ $m->nim ?: '–' }}</td>
                 <td>{{ $m->komisariat }}</td>
                 <td>{{ $m->rayon }}</td>
                 <td>{{ $m->jenjang }}</td>

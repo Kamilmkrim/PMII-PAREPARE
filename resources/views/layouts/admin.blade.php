@@ -45,7 +45,13 @@
         @foreach ($kunci as $key)
           <a href="{{ route('admin.index', $key) }}" @class(['on' => $aktif === $key]) @if($aktif === $key) aria-current="page" @endif>
             {{ $semua[$key]['label'] }}
-            <span class="adm-count">{{ $semua[$key]['model']::count() }}</span>
+            @php
+              $antre = ($semua[$key]['setujui'] ?? false) ? $semua[$key]['model']::where('status', 'menunggu')->count() : 0;
+            @endphp
+            <span class="adm-angka">
+              @if ($antre)<span class="adm-antre" title="{{ $antre }} menunggu verifikasi"><span class="sr-only">, </span>{{ $antre }} baru</span>@endif
+              <span class="adm-count">{{ $semua[$key]['model']::count() }}</span>
+            </span>
           </a>
         @endforeach
       @endforeach

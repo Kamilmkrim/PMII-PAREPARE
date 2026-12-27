@@ -4,6 +4,7 @@ use App\Admin\Resources;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlamatLamaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\IsiKaderController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PilihanController;
 use App\Http\Controllers\SiteController;
@@ -29,6 +30,14 @@ Route::controller(SiteController::class)->group(function () use ($hal, $panjang)
 });
 
 // Alamat lama tetap bisa dibuka (tautan yang sudah dibagikan atau terindeks Google), dialihkan permanen ke alamat baru.
+// Formulir data kader untuk publik: isian masuk berstatus "menunggu" sampai disetujui admin.
+// Daftar wilayah (provinsi sampai kelurahan/desa) diambil dari tabel lokal untuk dropdown alamat.
+Route::controller(IsiKaderController::class)->prefix($hal['isi_kader'])->name('isi-kader')->group(function () {
+    Route::get('/', 'form');
+    Route::post('/', 'simpan')->middleware('throttle:6,10')->name('.simpan');
+    Route::get('wilayah/{induk?}', 'wilayah')->where('induk', '\d{2}(\.\d{2}){0,2}')->name('.wilayah');
+});
+
 Route::controller(AlamatLamaController::class)->group(function () {
     Route::get('{halaman}', 'halaman')->whereIn('halaman', ['pengurus', 'galeri', 'agenda', 'blog', 'kader', 'perpus']);
     Route::get('blog/{slug}', 'artikel');
@@ -71,5 +80,7 @@ Route::middleware('auth')->prefix($admin)->name('admin.')->controller(AdminContr
         Route::put('{resource}/{id}', 'update')->whereNumber('id')->name('update');
         Route::delete('{resource}/{id}', 'destroy')->whereNumber('id')->name('destroy');
         Route::delete('{resource}', 'destroyBanyak')->name('destroy.banyak');
+        Route::patch('{resource}/setujui', 'setujui')->name('setujui.banyak');
+        Route::patch('{resource}/{id}/setujui', 'setujui')->whereNumber('id')->name('setujui');
     });
 });

@@ -116,6 +116,7 @@ return [
         'pengurus' => ['judul' => 'Struktur Pengurus', 'teks' => 'Susunan Pengurus Cabang PMII Kota Parepare masa khidmat 2026–2027. Klik nama atau foto untuk melihat profil.', 'gambar' => null],
         'kader' => ['judul' => 'Data Kader', 'teks' => 'Basis data kader Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare. Halaman ini hanya untuk pengurus yang sudah masuk.', 'gambar' => null],
         'perpus' => ['judul' => 'Perpustakaan', 'teks' => 'Koleksi buku dan bacaan yang dapat diakses oleh seluruh kader.', 'gambar' => null],
+        'isi_kader' => ['judul' => 'Formulir Data Kader', 'teks' => 'Isi biodata Anda untuk basis data kader PC PMII Kota Parepare. Data diperiksa pengurus sebelum masuk ke database.', 'gambar' => null],
     ],
 
     'login' => [

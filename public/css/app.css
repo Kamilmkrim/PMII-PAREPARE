@@ -747,6 +747,54 @@ tbody tr.terpilih,tbody tr.terpilih:hover{background:var(--blue-soft)}
 .swal-pmii-aksi .btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .swal2-popup.swal-pmii-toast{font-family:inherit;border-radius:14px;border-bottom:3px solid var(--yellow)}
 .swal-pmii-toast .swal2-title{font-family:inherit;font-size:15px;font-weight:600;color:var(--black)}
+.f-wilayah{margin:0;padding:0;border:0;min-width:0}
+.f-wilayah legend{font-weight:700;font-size:14px;margin-bottom:10px}
+.f-wilayah .wilayah{margin-bottom:0}
+@media (max-width:640px){.f-wilayah .wilayah{grid-template-columns:1fr}}
+/* Status kader di daftar admin. */
+.adm-angka{display:inline-flex;align-items:center;gap:6px}
+.adm-antre{padding:1px 8px;border-radius:999px;background:var(--yellow);color:var(--black);font-size:11px;font-weight:700;white-space:nowrap}
+.linkbtn.setujui{color:#15803d}
+.linkbtn.setujui:hover{text-decoration:underline}
+.lencana{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#f0fdf4;color:#166534}
+.lencana-menunggu{background:var(--yellow-soft);color:#854d0e}
+/* Kotak bagikan tautan formulir di halaman Data Kader (khusus pengurus yang masuk). */
+.bagikan-formulir{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:0 0 22px;padding:16px 20px;border-radius:var(--radius);background:var(--blue-soft);border:1px solid #dbeafe}
+.bagikan-formulir p{margin:0;flex:1 1 320px;color:var(--gray);line-height:1.6}
+.bagikan-formulir p b{display:block;color:var(--black)}
+.bagikan-formulir-aksi{display:flex;gap:10px;flex-wrap:wrap}
+.bagikan-formulir-aksi .btn{min-height:44px}
+/* Formulir data kader (publik): kelompok isian berbingkai, dua kolom di layar lebar. */
+.isi-kader{max-width:960px}
+.isi-kader-form{display:grid;gap:22px}
+.isi-kader-kelompok{margin:0;padding:22px 24px 24px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;min-width:0}
+.isi-kader-kelompok legend{padding:0 8px;margin-left:-8px;font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:19px;color:var(--black)}
+.isi-kader-kelompok legend small{font-family:"Inter",system-ui,sans-serif;font-size:13px;font-weight:500;color:var(--gray);margin-left:6px}
+.isi-kader-grid,.wilayah{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.wilayah{margin-bottom:18px}
+.isi-kader-grid .f-row,.wilayah .f-row{align-content:start}
+.wilayah .wilayah-galat{grid-column:1/-1}
+.wilayah .wilayah-galat[hidden]{display:none}
+.isi-kader .f-row input[type=tel],.wilayah select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;outline:none}
+.isi-kader .f-row input[type=tel]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,216,.18)}
+.f-row select:disabled{background:#f5f5f5;color:var(--gray);cursor:not-allowed}
+.f-row select,.f-row input{min-height:48px}
+.isi-kader-galat{padding:14px 18px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.isi-kader-galat:focus{outline:3px solid #fca5a5;outline-offset:2px}
+.isi-kader-kirim{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.isi-kader-kirim .f-help{flex:1 1 320px;max-width:560px}
+.isi-kader-kirim .btn{min-height:48px;padding-inline:28px}
+.jebakan{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.isi-kader-selesai{max-width:620px;margin:0 auto;text-align:center;padding:40px 28px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.isi-kader-selesai:focus{outline:none}
+.isi-kader-selesai h2{margin:16px 0 10px;font-size:28px}
+.isi-kader-selesai p{color:var(--gray);line-height:1.7;margin:0 0 24px}
+.isi-kader-centang{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--yellow);color:var(--black)}
+@media (max-width:640px){
+  .isi-kader-kelompok{padding:18px 16px 20px}
+  .isi-kader-grid,.wilayah{grid-template-columns:1fr}
+  .isi-kader-kirim .btn{width:100%}
+}
 .thumb{display:block;width:44px;height:44px;border-radius:10px}
 .admin-form{display:grid;gap:20px;max-width:760px}
 .form-bar{position:sticky;bottom:0;background:#fff;padding:14px 0 4px;border-top:1px solid var(--line)}

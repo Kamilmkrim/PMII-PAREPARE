@@ -25,7 +25,7 @@ class SiteController extends Controller
                 // Angka resmi dari config, kecuali daftar di admin sudah lebih lengkap.
                 'komisariat' => max(config('organisasi.jumlah_komisariat', 0), count(Pilihan::daftar('komisariat'))),
                 'rayon' => max(config('organisasi.jumlah_rayon', 0), count(Pilihan::daftar('rayon'))),
-                'kader' => Kader::count(),
+                'kader' => Kader::aktif()->count(),
             ],
         ]);
     }
@@ -127,25 +127,25 @@ class SiteController extends Controller
     public function kader(Request $request)
     {
         $f = [
-            'nim' => trim((string) $request->query('nim', '')),
+            'cari' => mb_substr(trim((string) $request->query('cari', '')), 0, 100),
             'jenjang' => in_array($request->query('jenjang'), Pilihan::daftar('jenjang'), true) ? $request->query('jenjang') : '',
             'kom' => in_array($request->query('kom'), Pilihan::daftar('komisariat'), true) ? $request->query('kom') : '',
             'rayon' => in_array($request->query('rayon'), Pilihan::daftar('rayon'), true) ? $request->query('rayon') : '',
         ];
 
-        $kader = Kader::query()
-            ->when($f['nim'] !== '', fn ($q) => $q->where('nim', 'like', "%{$f['nim']}%"))
+        $kader = Kader::aktif()
+            ->when($f['cari'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('nama', 'like', "%{$f['cari']}%")->orWhere('nim', 'like', "%{$f['cari']}%")))
             ->when($f['jenjang'], fn ($q) => $q->where('jenjang', $f['jenjang']))
             ->when($f['kom'], fn ($q) => $q->where('komisariat', $f['kom']))
             ->when($f['rayon'], fn ($q) => $q->where('rayon', $f['rayon']))
             ->orderBy('id')
             ->get();
 
-        $perJenjang = Kader::selectRaw('jenjang, count(*) as jumlah')->groupBy('jenjang')->pluck('jumlah', 'jenjang');
+        $perJenjang = Kader::aktif()->selectRaw('jenjang, count(*) as jumlah')->groupBy('jenjang')->pluck('jumlah', 'jenjang');
 
         return view('pages.kader', [
             'kader' => $kader,
-            'total' => Kader::count(),
+            'total' => Kader::aktif()->count(),
             'perJenjang' => $perJenjang,
             'f' => $f,
         ]);

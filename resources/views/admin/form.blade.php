@@ -21,6 +21,14 @@
   @foreach ($r['fields'] as $name => $f)
     {{-- Isian fokus (posisi potongan) tidak punya baris sendiri: diatur lewat pratinjau di isian fotonya. --}}
     @continue($f['type'] === 'fokus')
+    @if ($f['type'] === 'wilayah')
+      {{-- Alamat bertingkat (provinsi sampai kelurahan/desa), sama dengan formulir data kader publik. --}}
+      <fieldset class="f-wilayah">
+        <legend>{{ $f['label'] }}</legend>
+        @include('partials.isian-wilayah', ['kode' => $item->{$name}, 'wajib' => false])
+      </fieldset>
+      @continue
+    @endif
     @php
       $raw = $item->{$name};
       $nilai = match ($f['type']) {

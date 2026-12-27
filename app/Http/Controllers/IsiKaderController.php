@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Kader;
+use App\Models\Pilihan;
+use App\Models\Wilayah;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Formulir data kader untuk publik. Isian masuk ke tabel kader berstatus "menunggu";
+ * admin memeriksa lalu menyetujuinya (status "aktif") sebelum tampil di halaman Data Kader.
+ */
+class IsiKaderController extends Controller
+{
+    public function form()
+    {
+        return view('pages.isi-kader', [
+            'komisariat' => Pilihan::daftar('komisariat'),
+            'rayon' => Pilihan::daftar('rayon'),
+            'jenjang' => Pilihan::daftar('jenjang'),
+            'provinsi' => Wilayah::whereNull('induk')->orderBy('nama')->get(['kode', 'nama']),
+        ]);
+    }
+
+    public function simpan(Request $request)
+    {
+        // Kolom jebakan: tersembunyi dari manusia, biasanya diisi robot pengirim spam.
+        if (filled($request->input('situs_web'))) {
+            return redirect()->route('isi-kader')->with('terkirim', true);
+        }
+
+        $data = $request->validate(static::aturan(), static::pesan(), static::label());
+
+        $wilayah = Wilayah::rincian($data['kode_wilayah']);
+        if (! $wilayah) {
+            throw ValidationException::withMessages(['kode_wilayah' => 'Pilih alamat sampai kelurahan/desa dari daftar.']);
+        }
+
+        $data['nama'] = preg_replace('/\s+/', ' ', trim($data['nama']));
+        $data['no_wa'] = static::rapikanWa($data['no_wa']);
+
+        // Satu orang (nama dan tanggal lahir sama) cukup terdaftar sekali.
+        $sudahAda = Kader::whereRaw('LOWER(nama) = ?', [mb_strtolower($data['nama'])])
+            ->whereDate('tanggal_lahir', $data['tanggal_lahir'])->exists();
+        if ($sudahAda) {
+            throw ValidationException::withMessages(['nama' => 'Data dengan nama dan tanggal lahir ini sudah pernah dikirim. Hubungi pengurus bila ingin mengubahnya.']);
+        }
+
+        Kader::create($data + $wilayah + ['status' => 'menunggu']);
+
+        return redirect()->route('isi-kader')->with('terkirim', $data['nama']);
+    }
+
+    /** Daftar anak wilayah: tanpa induk = provinsi; induk provinsi = kab/kota; dan seterusnya. */
+    public function wilayah(?string $induk = null): JsonResponse
+    {
+        $daftar = Wilayah::where('induk', $induk)->orderBy('nama')->get(['kode', 'nama']);
+
+        // Data wilayah jarang berubah: boleh disimpan browser seminggu supaya dropdown terasa instan.
+        return response()->json($daftar)->setPublic()->setMaxAge(604800);
+    }
+
+    /** Aturan isian, dipakai juga oleh formulir kader di admin. */
+    public static function aturan(): array
+    {
+        $tahun = (int) date('Y');
+
+        return [
+            'nama' => ['required', 'string', 'max:255'],
+            'tempat_lahir' => ['required', 'string', 'max:100'],
+            'tanggal_lahir' => ['required', 'date', 'after:1940-01-01', 'before:today'],
+            'kode_wilayah' => ['required', 'regex:/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/'],
+            'jalan' => ['required', 'string', 'max:255'],
+            'komisariat' => ['required', Rule::in(Pilihan::daftar('komisariat'))],
+            'rayon' => ['required', Rule::in(Pilihan::daftar('rayon'))],
+            'no_wa' => ['required', 'regex:/^(\+?62|0)\s?8[\d\s-]{7,14}$/'],
+            'sosmed' => ['required', 'string', 'max:255'],
+            'jenjang' => ['required', Rule::in(Pilihan::daftar('jenjang'))],
+            'tahun_mapaba' => ['required', 'integer', 'min:1960', 'max:' . $tahun],
+            'hobi' => ['nullable', 'string', 'max:255'],
+            'minat_bakat' => ['nullable', 'string', 'max:255'],
+            'motto' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    public static function pesan(): array
+    {
+        return [
+            'kode_wilayah.required' => 'Pilih alamat sampai kelurahan/desa.',
+            'kode_wilayah.regex' => 'Pilih alamat sampai kelurahan/desa dari daftar.',
+            'no_wa.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0852 1234 5678.',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'tanggal_lahir.after' => 'Tanggal lahir tidak valid.',
+            'tahun_mapaba.max' => 'Tahun MAPABA tidak boleh melewati tahun ini.',
+            'tahun_mapaba.min' => 'Tahun MAPABA tidak valid.',
+        ];
+    }
+
+    public static function label(): array
+    {
+        return [
+            'nama' => 'nama', 'tempat_lahir' => 'tempat lahir', 'tanggal_lahir' => 'tanggal lahir',
+            'jalan' => 'nama jalan', 'komisariat' => 'komisariat', 'rayon' => 'rayon', 'no_wa' => 'nomor WhatsApp',
+            'sosmed' => 'media sosial', 'jenjang' => 'jenjang kaderisasi', 'tahun_mapaba' => 'tahun MAPABA',
+            'hobi' => 'hobi', 'minat_bakat' => 'minat/bakat', 'motto' => 'motto',
+        ];
+    }
+
+    /** "+62 852-1234-5678" atau "62852..." menjadi "085212345678". */
+    public static function rapikanWa(string $no): string
+    {
+        $angka = preg_replace('/\D/', '', $no);
+
+        return str_starts_with($angka, '62') ? '0' . substr($angka, 2) : $angka;
+    }
+}

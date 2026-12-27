@@ -88,6 +88,7 @@
           <li><a href="{{ route('pengurus') }}">Pengurus</a></li>
           <li><a href="{{ route('kader') }}">Kader</a></li>
           <li><a href="{{ route('perpus') }}">Perpustakaan</a></li>
+          <li><a href="{{ route('isi-kader') }}">Isi Data Kader</a></li>
         </ul>
       </nav>
       <div>

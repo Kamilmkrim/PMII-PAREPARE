@@ -47,7 +47,9 @@ Dari menu samping Anda bisa menambah, mengubah, dan menghapus artikel, agenda, g
 
 Menu **Kategori & pilihan** (`/<ALAMAT_ADMIN>/pilihan`) mengatur isi daftar pilihan: kategori artikel, agenda, galeri, dan perpustakaan, serta komisariat, rayon, dan jenjang kaderisasi. Di sana Anda bisa menambah, mengganti nama, mengubah urutan, dan menghapus pilihan. Mengganti nama ikut mengganti semua data yang memakainya; pilihan yang masih dipakai tidak bisa dihapus. Isi awalnya diambil dari `config/organisasi.php` saat migrasi pertama.
 
-Halaman **Data Kader** (`/kader`) hanya bisa dibuka setelah masuk, karena berisi data pribadi.
+Halaman **Data Kader** (`/kcbZ29rz`) hanya bisa dibuka setelah masuk, karena berisi data pribadi.
+
+**Formulir data kader.** Halaman publik `/dGq3vMqp` (tautannya ada di footer dan di halaman Data Kader, lengkap dengan tombol salin) dipakai kader untuk mengisi biodatanya sendiri: nama, tempat dan tanggal lahir, alamat, komisariat dan rayon, nomor WhatsApp dan media sosial, jenjang kaderisasi, tahun MAPABA, serta hobi, minat/bakat, dan motto (tiga terakhir boleh kosong). Alamat dipilih bertingkat dari Provinsi, Kabupaten/Kota, Kecamatan, sampai Kelurahan/Desa, lalu nama jalan diketik. Data wilayahnya lokal: tabel `wilayahs` diisi saat migrasi dari `database/data/wilayah.csv.gz` (91.599 wilayah, Kepmendagri No 300.2.2-2138 Tahun 2025, dari github.com/cahyadsn/wilayah berlisensi MIT, lihat `WILAYAH-LISENSI.txt`). Komisariat, rayon, dan jenjang diambil dari menu **Kategori & pilihan**. Isian masuk ke menu admin **Kader** berstatus *Menunggu verifikasi* (tampil paling atas, ada lencana jumlahnya di menu samping) dan belum muncul di halaman Data Kader sampai admin menekan **Setujui** atau **Setujui terpilih**. Nama dan tanggal lahir yang sama tidak bisa dikirim dua kali, pengiriman dibatasi 6 kali per 10 menit per perangkat, dan ada kolom jebakan untuk robot spam. NIM tidak wajib.
 
 ## Data organisasi
 

@@ -6,6 +6,7 @@ use App\Admin\Resources;
 use App\Models\Agenda;
 use App\Models\Artikel;
 use App\Models\Pengurus;
+use App\Models\Wilayah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -94,6 +95,7 @@ class AdminController extends Controller
                     $s->orWhere($kolom, 'like', "%{$q}%");
                 }
             }))
+            ->when(isset($r['order_awal']), fn ($w) => $w->orderBy(...$r['order_awal']))
             ->orderBy(...$r['order'])
             ->orderBy('id')
             ->paginate(15)
@@ -106,7 +108,9 @@ class AdminController extends Controller
 
         $daftar = $this->posisiDaftar($request, $items->currentPage());
 
-        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar'));
+        $menunggu = ($r['setujui'] ?? false) ? $r['model']::where('status', 'menunggu')->count() : 0;
+
+        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar', 'menunggu'));
     }
 
     public function create(string $resource)
@@ -161,6 +165,24 @@ class AdminController extends Controller
         $this->hapusItem($item);
 
         return $kembali->with('toast', ucfirst($r['singular']) . ' sudah dihapus.');
+    }
+
+    /** Menyetujui isian formulir publik (status "menunggu" menjadi "aktif"), satu atau beberapa sekaligus. */
+    public function setujui(Request $request, string $resource, ?int $id = null)
+    {
+        $r = $this->resource($resource);
+        abort_unless($r['setujui'] ?? false, 404);
+
+        $ids = $id ? [$id] : array_slice(array_unique(array_map('intval', array_filter((array) $request->input('ids'), 'is_numeric'))), 0, 500);
+        $jumlah = $ids ? $r['model']::whereIn('id', $ids)->where('status', 'menunggu')->update(['status' => 'aktif']) : 0;
+
+        $pesan = $jumlah
+            ? $jumlah . ' ' . $r['singular'] . ' disetujui dan kini tampil di halaman Data Kader.'
+            : 'Tidak ada data menunggu verifikasi yang dipilih.';
+        $kembali = redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))
+            ->with(['toast' => $pesan, 'toast_jenis' => $jumlah ? 'success' : 'info']);
+
+        return $id && $jumlah ? $kembali->with('diubah', $id) : $kembali;
     }
 
     /** Menghapus beberapa data sekaligus dari kotak centang di daftar admin. */
@@ -316,6 +338,10 @@ class AdminController extends Controller
                 }
                 continue;
             }
+            if ($f['type'] === 'wilayah') {
+                $rules[$name] = ['nullable', 'regex:/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/'];
+                continue;
+            }
             $aturan = $f['rules'] ?? ['nullable'];
             if ($f['type'] === 'select') {
                 $aturan[] = Rule::in(array_keys($f['options']));
@@ -337,6 +363,14 @@ class AdminController extends Controller
                 case 'paragraphs':
                     $data[$name] = collect(preg_split('/\R\s*\R/', (string) $data[$name]))
                         ->map(fn ($p) => trim(preg_replace('/\s*\R\s*/', ' ', $p)))->filter()->values()->all();
+                    break;
+                case 'wilayah':
+                    // Simpan juga nama provinsi sampai kelurahan supaya data mudah dibaca tanpa tabel wilayah.
+                    $rincian = filled($data[$name] ?? null) ? Wilayah::rincian($data[$name]) : null;
+                    if (filled($data[$name] ?? null) && ! $rincian) {
+                        throw ValidationException::withMessages([$name => 'Pilih alamat sampai kelurahan/desa dari daftar.']);
+                    }
+                    $data += $rincian ?? ['provinsi' => null, 'kabupaten' => null, 'kecamatan' => null, 'kelurahan' => null];
                     break;
                 case 'fokus':
                     if (is_array($data[$name] ?? null)) {
@@ -368,6 +402,10 @@ class AdminController extends Controller
             if (isset($f['bawaan']) && array_key_exists($name, $data) && blank($data[$name])) {
                 $data[$name] = $item->{$name} ?: $f['bawaan'];
             }
+        }
+
+        if (filled($data['no_wa'] ?? null)) {
+            $data['no_wa'] = IsiKaderController::rapikanWa($data['no_wa']);
         }
 
         if (array_key_exists('slug', $r['fields']) && empty($data['slug'])) {

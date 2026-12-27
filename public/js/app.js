@@ -368,10 +368,76 @@ if (formBanyak) {
     });
     if (ok) kirimSekali(formBanyak);
   });
+  // Setujui terpilih (khusus kader dari formulir publik): kirim id yang dicentang lewat form PATCH tersendiri.
+  const formSetujui = $('form[data-setujui-banyak]');
+  bar.querySelector('[data-setujui-terpilih]')?.addEventListener('click', async () => {
+    const dipilih = terpilih();
+    if (!dipilih.length || !formSetujui || formSetujui._kirim) return;
+    const ok = await tanya({
+      judul: `Setujui ${dipilih.length} ${satuan}?`,
+      teks: `Data yang masih menunggu verifikasi akan tampil di halaman Data Kader. Data yang sudah aktif tidak berubah.`,
+      ok: 'Ya, setujui', bahaya: false,
+    });
+    if (!ok) return;
+    formSetujui.querySelectorAll('input[name="ids[]"]').forEach(i => i.remove());
+    dipilih.forEach(k => formSetujui.append(Object.assign(document.createElement('input'), { type: 'hidden', name: 'ids[]', value: k.value })));
+    kirimSekali(formSetujui);
+  });
   // Browser bisa memulihkan centang saat halaman dibuka ulang lewat tombol kembali.
   addEventListener('pageshow', segarkan);
   segarkan();
 }
+
+/* ==================== ALAMAT BERTINGKAT (FORMULIR KADER) ==================== */
+// Provinsi > Kabupaten/Kota > Kecamatan > Kelurahan/Desa. Daftar diambil dari server situs sendiri
+// (tabel wilayah lokal) dan disimpan di memori, jadi memilih ulang wilayah yang sama tidak memuat lagi.
+$$('[data-wilayah]').forEach(kotak => {
+  const url = kotak.dataset.url;
+  const pilihan = [...kotak.querySelectorAll('select[data-tingkat]')];
+  const galat = kotak.querySelector('.wilayah-galat');
+  const simpanan = new Map();
+  const isi = (sel, daftar, teksKosong) => {
+    sel.replaceChildren(new Option(teksKosong, ''), ...daftar.map(w => new Option(w.nama, w.kode)));
+  };
+  const kosongkanSetelah = i => pilihan.slice(i + 1).forEach((sel, j) => {
+    const sebelumnya = pilihan[i + j];
+    isi(sel, [], 'Pilih ' + sebelumnya.labels[0].firstChild.textContent.trim().toLowerCase() + ' dulu');
+    sel.disabled = true;
+  });
+  const muat = async kode => {
+    if (!simpanan.has(kode)) {
+      const res = await fetch(url + '/' + encodeURIComponent(kode), { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+      simpanan.set(kode, await res.json());
+    }
+    return simpanan.get(kode);
+  };
+  pilihan.forEach((sel, i) => sel.addEventListener('change', async () => {
+    galat.hidden = true;
+    sel.removeAttribute('aria-invalid');
+    kosongkanSetelah(i);
+    const berikut = pilihan[i + 1];
+    if (!berikut || !sel.value) return;
+    isi(berikut, [], 'Memuat...');
+    berikut.setAttribute('aria-busy', 'true');
+    const kode = sel.value;
+    try {
+      const daftar = await muat(kode);
+      if (sel.value !== kode) return; // pilihan sudah diganti lagi sebelum daftar ini tiba
+      isi(berikut, daftar, berikut.dataset.kosong);
+      berikut.disabled = false;
+    } catch {
+      isi(berikut, [], 'Gagal memuat');
+      galat.textContent = 'Daftar wilayah gagal dimuat. Periksa koneksi, lalu pilih ulang ' + sel.labels[0].firstChild.textContent.trim().toLowerCase() + '.';
+      galat.hidden = false;
+    } finally {
+      berikut.removeAttribute('aria-busy');
+    }
+  }));
+});
+
+/* Formulir kader: arahkan fokus ke ringkasan galat atau pesan terima kasih supaya langsung terbaca. */
+$('#ringkasan-galat, #selesai')?.focus();
 
 /* ==================== HITUNG ANGKA JARINGAN KADER ==================== */
 // Angka sudah tertulis di HTML (tetap benar tanpa JavaScript). Saat bagian ini pertama terlihat,
