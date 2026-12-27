@@ -65,6 +65,14 @@
             @endforeach
           </select>
           @break
+        @case('centang')
+          {{-- Pilihan ganda (misalnya jenjang formal kader): boleh lebih dari satu. --}}
+          <div class="f-centang" role="group" aria-label="{{ $f['label'] }}">
+            @foreach ($f['options'] as $val => $teks)
+              <label class="f-check"><input type="checkbox" name="{{ $name }}[]" value="{{ $val }}" @checked(in_array((string) $val, array_map('strval', (array) $nilai), true))> {{ $teks }}</label>
+            @endforeach
+          </div>
+          @break
         @case('image')
           @if ($item->exists && $item->gambarUrl() && $fokusNama)
             <div class="f-preview">

@@ -33,7 +33,19 @@ class IsiKaderController extends Controller
             return redirect()->route('isi-kader')->with('terkirim', true);
         }
 
-        $data = $request->validate(static::aturan(), static::pesan(), static::label());
+        $alumni = $request->input('keanggotaan') === 'alumni';
+        $data = $request->validate(static::aturan($alumni), static::pesan(), static::label());
+        // Jenis jenjang hanya penanda isian mana yang dipakai; yang disimpan daftar jenjangnya.
+        if (! $alumni) {
+            $data['jenjang_formal'] = ! empty($data['jenis_formal']) ? $data['jenjang_formal'] ?? [] : [];
+            $data['jenjang_informal'] = ! empty($data['jenis_informal'])
+                ? collect($data['jenjang_informal'] ?? [])->map(fn ($j) => trim((string) $j))->filter()->unique()->values()->all()
+                : [];
+            if (! empty($data['jenis_informal']) && ! $data['jenjang_informal']) {
+                throw ValidationException::withMessages(['jenjang_informal' => 'Tulis minimal satu kaderisasi informal yang sudah diikuti.']);
+            }
+        }
+        unset($data['jenis_formal'], $data['jenis_informal']);
 
         $wilayah = Wilayah::rincian($data['kode_wilayah']);
         if (! $wilayah) {
@@ -64,23 +76,37 @@ class IsiKaderController extends Controller
         return response()->json($daftar)->setPublic()->setMaxAge(604800);
     }
 
-    /** Aturan isian, dipakai juga oleh formulir kader di admin. */
-    public static function aturan(): array
+    /**
+     * Aturan isian. Kader aktif mengisi komisariat, rayon, jenjang (formal dan/atau informal), media sosial,
+     * dan boleh mengisi hobi/minat/motto. Alumni cukup data diri, alamat, tahun MAPABA, dan nomor WhatsApp.
+     */
+    public static function aturan(bool $alumni = false): array
     {
         $tahun = (int) date('Y');
-
-        return [
+        $umum = [
+            'keanggotaan' => ['required', Rule::in(array_keys(Kader::KEANGGOTAAN))],
             'nama' => ['required', 'string', 'max:255'],
             'tempat_lahir' => ['required', 'string', 'max:100'],
             'tanggal_lahir' => ['required', 'date', 'after:1940-01-01', 'before:today'],
             'kode_wilayah' => ['required', 'regex:/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/'],
             'jalan' => ['required', 'string', 'max:255'],
+            'tahun_mapaba' => ['required', 'integer', 'min:1960', 'max:' . $tahun],
+            'no_wa' => ['required', 'regex:/^(\+?62|0)\s?8[\d\s-]{7,14}$/'],
+        ];
+        if ($alumni) {
+            return $umum;
+        }
+
+        return $umum + [
             'komisariat' => ['required', Rule::in(Pilihan::daftar('komisariat'))],
             'rayon' => ['required', Rule::in(Pilihan::daftar('rayon'))],
-            'no_wa' => ['required', 'regex:/^(\+?62|0)\s?8[\d\s-]{7,14}$/'],
+            'jenis_formal' => ['nullable', 'boolean', 'required_without:jenis_informal'],
+            'jenis_informal' => ['nullable', 'boolean'],
+            'jenjang_formal' => ['exclude_unless:jenis_formal,1', 'required', 'array', 'max:10'],
+            'jenjang_formal.*' => ['exclude_unless:jenis_formal,1', Rule::in(Pilihan::daftar('jenjang'))],
+            'jenjang_informal' => ['exclude_unless:jenis_informal,1', 'required', 'array', 'max:10'],
+            'jenjang_informal.*' => ['exclude_unless:jenis_informal,1', 'nullable', 'string', 'max:100'],
             'sosmed' => ['required', 'string', 'max:255'],
-            'jenjang' => ['required', Rule::in(Pilihan::daftar('jenjang'))],
-            'tahun_mapaba' => ['required', 'integer', 'min:1960', 'max:' . $tahun],
             'hobi' => ['nullable', 'string', 'max:255'],
             'minat_bakat' => ['nullable', 'string', 'max:255'],
             'motto' => ['nullable', 'string', 'max:255'],
@@ -97,12 +123,19 @@ class IsiKaderController extends Controller
             'tanggal_lahir.after' => 'Tanggal lahir tidak valid.',
             'tahun_mapaba.max' => 'Tahun MAPABA tidak boleh melewati tahun ini.',
             'tahun_mapaba.min' => 'Tahun MAPABA tidak valid.',
+            'jenis_formal.required_without' => 'Pilih jenis jenjang kaderisasi: formal, informal, atau keduanya.',
+            'jenjang_formal.required' => 'Centang minimal satu jenjang formal yang sudah diikuti.',
+            'jenjang_informal.required' => 'Tulis minimal satu kaderisasi informal yang sudah diikuti.',
+            'jenjang_informal.max' => 'Kaderisasi informal paling banyak 10.',
+            'keanggotaan.required' => 'Pilih status: kader aktif atau alumni.',
         ];
     }
 
     public static function label(): array
     {
         return [
+            'keanggotaan' => 'status', 'jenjang_formal' => 'jenjang formal', 'jenjang_informal' => 'kaderisasi informal',
+            'jenjang_informal.*' => 'kaderisasi informal', 'jenjang_formal.*' => 'jenjang formal',
             'nama' => 'nama', 'tempat_lahir' => 'tempat lahir', 'tanggal_lahir' => 'tanggal lahir',
             'jalan' => 'nama jalan', 'komisariat' => 'komisariat', 'rayon' => 'rayon', 'no_wa' => 'nomor WhatsApp',
             'sosmed' => 'media sosial', 'jenjang' => 'jenjang kaderisasi', 'tahun_mapaba' => 'tahun MAPABA',

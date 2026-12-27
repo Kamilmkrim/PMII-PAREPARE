@@ -436,6 +436,165 @@ $$('[data-wilayah]').forEach(kotak => {
   }));
 });
 
+/* ==================== FORMULIR KADER: STATUS, JENJANG, TAHUN ==================== */
+// Status "Alumni" menyembunyikan isian khusus kader aktif (komisariat, rayon, jenjang, media sosial, Tentang Anda).
+// Isian yang tersembunyi juga dinonaktifkan, jadi tidak ikut terkirim dan tidak menghalangi kirim.
+const formKader = $('[data-isi-kader]');
+if (formKader) {
+  const status = formKader.querySelector('[data-keanggotaan]');
+  const khusus = [...formKader.querySelectorAll('[data-khusus-kader]')];
+  const jenisPilih = [...formKader.querySelectorAll('[data-jenis-pilih]')];
+  const panel = jenis => formKader.querySelector(`[data-jenis-panel="${jenis}"]`);
+  const daftarInformal = formKader.querySelector('[data-informal-daftar]');
+  const tambahInformal = formKader.querySelector('[data-informal-tambah]');
+  const MAKS_INFORMAL = 10;
+
+  // Pesan wajib untuk isian kelompok yang tidak bisa memakai atribut required biasa.
+  const periksaJenjang = () => {
+    const alumni = status.value === 'alumni';
+    const [formal, informal] = jenisPilih;
+    formal.setCustomValidity(!alumni && !formal.checked && !informal.checked ? 'Pilih formal, informal, atau keduanya.' : '');
+    const centang = [...panel('formal').querySelectorAll('input[type=checkbox]')];
+    centang[0]?.setCustomValidity(!alumni && formal.checked && !centang.some(c => c.checked) ? 'Centang minimal satu jenjang formal.' : '');
+    const isian = [...daftarInformal.querySelectorAll('input')];
+    isian[0]?.setCustomValidity(!alumni && informal.checked && !isian.some(i => i.value.trim()) ? 'Tulis minimal satu kaderisasi informal.' : '');
+  };
+
+  const segarkan = () => {
+    const alumni = status.value === 'alumni';
+    formKader.classList.toggle('mode-alumni', alumni);
+    khusus.forEach(el => { el.hidden = alumni; });
+    jenisPilih.forEach(c => { panel(c.dataset.jenisPilih).hidden = !c.checked; });
+    // Kontrol di dalam bagian yang tersembunyi dinonaktifkan; yang tampil diaktifkan lagi.
+    formKader.querySelectorAll('[data-khusus-kader] :is(input,select,button), [data-jenis-panel] :is(input,button)').forEach(c => {
+      c.disabled = !!c.closest('[hidden]');
+    });
+    if (tambahInformal) tambahInformal.hidden = daftarInformal.children.length >= MAKS_INFORMAL;
+    periksaJenjang();
+  };
+
+  const nomori = () => [...daftarInformal.children].forEach((li, i) => {
+    li.querySelector('input').setAttribute('aria-label', 'Kaderisasi informal ' + (i + 1));
+    li.querySelector('[data-informal-hapus]').setAttribute('aria-label', 'Hapus kaderisasi informal ' + (i + 1));
+  });
+
+  tambahInformal?.addEventListener('click', () => {
+    if (daftarInformal.children.length >= MAKS_INFORMAL) return;
+    const baru = daftarInformal.firstElementChild.cloneNode(true);
+    const isian = baru.querySelector('input');
+    isian.value = '';
+    isian.removeAttribute('aria-invalid');
+    daftarInformal.append(baru);
+    nomori();
+    segarkan();
+    isian.focus();
+  });
+
+  daftarInformal?.addEventListener('click', e => {
+    const hapus = e.target.closest('[data-informal-hapus]');
+    if (!hapus) return;
+    const li = hapus.closest('li');
+    if (daftarInformal.children.length === 1) {
+      // Baris terakhir tidak dihapus, cukup dikosongkan.
+      const isian = li.querySelector('input');
+      isian.value = '';
+      isian.focus();
+    } else {
+      const fokus = li.previousElementSibling || li.nextElementSibling;
+      li.remove();
+      nomori();
+      fokus.querySelector('input').focus();
+    }
+    segarkan();
+  });
+
+  formKader.addEventListener('change', segarkan);
+  formKader.addEventListener('input', e => { if (e.target.closest('[data-informal-daftar]')) periksaJenjang(); });
+  addEventListener('pageshow', segarkan);
+  segarkan();
+}
+
+// Kalender tahun: tombol membuka kisi 12 tahun yang bisa digeser per 12 tahun. Tahun juga bisa diketik.
+// Papan ketik: panah memindah tahun, Enter/Spasi memilih, Escape menutup.
+$$('[data-tahun-pilih]').forEach(kotak => {
+  const input = kotak.querySelector('input');
+  const buka = kotak.querySelector('[data-tahun-buka]');
+  const kal = kotak.querySelector('.tahun-kalender');
+  const grid = kal.querySelector('[data-tahun-grid]');
+  const rentang = kal.querySelector('[data-tahun-rentang]');
+  const [mundur, maju] = kal.querySelectorAll('[data-tahun-geser]');
+  const min = +kotak.dataset.min, max = +kotak.dataset.max, KOLOM = 4, PER = 12;
+  const tahunIni = new Date().getFullYear();
+  // Halaman disusun dari tahun terbaru: halaman pertama berakhir di tahun maksimum.
+  const awalUntuk = th => max - (PER - 1) - Math.floor((max - th) / PER) * PER;
+  let awal = awalUntuk(max);
+
+  const dipilih = () => { const v = +input.value; return v >= min && v <= max ? v : null; };
+  const gambar = fokusTahun => {
+    const pilih = dipilih();
+    grid.replaceChildren(...Array.from({ length: PER }, (_, i) => {
+      const th = awal + i;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = th;
+      b.dataset.tahun = th;
+      b.disabled = th < min || th > max;
+      b.tabIndex = th === fokusTahun ? 0 : -1;
+      b.setAttribute('aria-pressed', th === pilih ? 'true' : 'false');
+      if (th === tahunIni) b.classList.add('tahun-ini');
+      return b;
+    }));
+    rentang.textContent = `${Math.max(awal, min)}–${Math.min(awal + PER - 1, max)}`;
+    mundur.disabled = awal <= min;
+    maju.disabled = awal + PER - 1 >= max;
+  };
+  const fokuskan = th => {
+    th = Math.min(max, Math.max(min, th));
+    if (th < awal || th > awal + PER - 1) awal = awalUntuk(th);
+    gambar(th);
+    grid.querySelector(`[data-tahun="${th}"]`)?.focus();
+  };
+  const tutup = (kembalikan = true) => {
+    if (kal.hidden) return;
+    kal.hidden = true;
+    buka.setAttribute('aria-expanded', 'false');
+    if (kembalikan) buka.focus();
+  };
+  const bukaKalender = () => {
+    const th = dipilih() ?? Math.min(max, tahunIni);
+    awal = awalUntuk(th);
+    kal.hidden = false;
+    buka.setAttribute('aria-expanded', 'true');
+    fokuskan(th);
+  };
+  const pilihTahun = th => {
+    input.value = th;
+    input.removeAttribute('aria-invalid');
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    tutup(false);
+    input.focus();
+  };
+
+  buka.addEventListener('click', () => (kal.hidden ? bukaKalender() : tutup()));
+  input.addEventListener('click', () => { if (kal.hidden) bukaKalender(); });
+  input.addEventListener('keydown', e => { if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); bukaKalender(); } });
+  mundur.addEventListener('click', () => { awal -= PER; gambar(awal + PER - 1); });
+  maju.addEventListener('click', () => { awal += PER; gambar(Math.min(awal, max)); });
+  grid.addEventListener('click', e => { const b = e.target.closest('button[data-tahun]'); if (b && !b.disabled) pilihTahun(+b.dataset.tahun); });
+  grid.addEventListener('keydown', e => {
+    const b = e.target.closest('button[data-tahun]');
+    if (!b) return;
+    const geser = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -KOLOM, ArrowDown: KOLOM, PageUp: -PER, PageDown: PER }[e.key];
+    if (geser) { e.preventDefault(); fokuskan(+b.dataset.tahun + geser); }
+    else if (e.key === 'Home') { e.preventDefault(); fokuskan(awal); }
+    else if (e.key === 'End') { e.preventDefault(); fokuskan(awal + PER - 1); }
+  });
+  kal.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); tutup(); } });
+  // Klik atau fokus di luar kotak menutup kalender.
+  document.addEventListener('pointerdown', e => { if (!kotak.contains(e.target)) tutup(false); });
+  kotak.addEventListener('focusout', e => { if (e.relatedTarget && !kotak.contains(e.relatedTarget)) tutup(false); });
+});
+
 /* Formulir kader: arahkan fokus ke ringkasan galat atau pesan terima kasih supaya langsung terbaca. */
 $('#ringkasan-galat, #selesai')?.focus();
 

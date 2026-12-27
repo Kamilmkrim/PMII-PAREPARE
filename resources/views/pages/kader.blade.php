@@ -46,9 +46,9 @@
                 <td>{{ $loop->iteration }}</td>
                 <td><span class="who"><span class="mini"><x-foto kind="portrait" :seed="1000 + $m->id" /></span>{{ $m->nama }}</span></td>
                 <td>{{ $m->nim ?: '–' }}</td>
-                <td>{{ $m->komisariat }}</td>
-                <td>{{ $m->rayon }}</td>
-                <td>{{ $m->jenjang }}</td>
+                <td>{{ $m->komisariat ?: '–' }}</td>
+                <td>{{ $m->rayon ?: '–' }}</td>
+                <td>{{ $m->jenjangRingkas() }}</td>
               </tr>
             @empty
               <tr><td colspan="6">Tidak ditemukan data yang sesuai</td></tr>

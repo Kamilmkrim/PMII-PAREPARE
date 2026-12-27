@@ -342,6 +342,11 @@ class AdminController extends Controller
                 $rules[$name] = ['nullable', 'regex:/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/'];
                 continue;
             }
+            if ($f['type'] === 'centang') {
+                $rules[$name] = ['nullable', 'array'];
+                $rules[$name . '.*'] = [Rule::in(array_map('strval', array_keys($f['options'])))];
+                continue;
+            }
             $aturan = $f['rules'] ?? ['nullable'];
             if ($f['type'] === 'select') {
                 $aturan[] = Rule::in(array_keys($f['options']));
@@ -356,6 +361,10 @@ class AdminController extends Controller
 
         foreach ($r['fields'] as $name => $f) {
             switch ($f['type']) {
+                case 'centang':
+                    // Tidak ada yang dicentang = tidak terkirim sama sekali, jadi diisi daftar kosong.
+                    $data[$name] = array_values($data[$name] ?? []);
+                    break;
                 case 'tags':
                     $data[$name] = collect(explode(',', (string) ($data[$name] ?? '')))
                         ->map(fn ($t) => trim($t))->filter()->unique()->values()->all();
