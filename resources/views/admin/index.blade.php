@@ -80,22 +80,23 @@
                 <td><span @class(['lencana', 'lencana-' . $nilai])>{{ $r['nilai_kolom'][$kolom][$nilai] ?? $nilai }}</span></td>
                 @continue
               @endif
-              <td class="{{ $loop->first ? 't-utama' : '' }}">{{ $nilai instanceof \Carbon\CarbonInterface ? $nilai->translatedFormat('d M Y') : (is_bool($nilai) ? ($nilai ? 'Ya' : 'Tidak') : \Illuminate\Support\Str::limit((string) $nilai, 60)) }}</td>
+              <td @class(['t-utama' => $loop->first, 't-tanggal' => $nilai instanceof \Carbon\CarbonInterface])>{{ $nilai instanceof \Carbon\CarbonInterface ? $nilai->translatedFormat('d M Y') : (is_bool($nilai) ? ($nilai ? 'Ya' : 'Tidak') : \Illuminate\Support\Str::limit((string) $nilai, 60)) }}</td>
             @endforeach
+            @php($namaBaris = \Illuminate\Support\Str::limit((string) $item->{array_key_first($r['columns'])}, 60))
             <td class="t-aksi"><div class="aksi">
-              @if ($r['public'])<a class="linkbtn" href="{{ ($r['public'])($item) }}" target="_blank" rel="noopener">Lihat</a>@endif
+              @if ($r['public'])<a class="ikonbtn" href="{{ ($r['public'])($item) }}" target="_blank" rel="noopener" title="Lihat di situs" aria-label="Lihat di situs: {{ $namaBaris }}"><x-ikon nama="lihat" /></a>@endif
               @if (($r['setujui'] ?? false) && $item->status === 'menunggu')
                 <form method="POST" action="{{ route('admin.setujui', [$resource, $item->id]) }}">
                   @csrf @method('PATCH')
                   @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
-                  <button type="submit" class="linkbtn setujui">Setujui</button>
+                  <button type="submit" class="ikonbtn setujui" title="Setujui" aria-label="Setujui: {{ $namaBaris }}"><x-ikon nama="setujui" /></button>
                 </form>
               @endif
-              <a class="linkbtn" href="{{ route('admin.edit', [$resource, $item->id] + $daftar) }}">Ubah</a>
+              <a class="ikonbtn ubah" href="{{ route('admin.edit', [$resource, $item->id] + $daftar) }}" title="Ubah" aria-label="Ubah: {{ $namaBaris }}"><x-ikon nama="ubah" /></a>
               <form method="POST" action="{{ route('admin.destroy', [$resource, $item->id]) }}" data-confirm="Hapus {{ $r['singular'] }} ini? Tindakan ini tidak bisa dibatalkan." data-confirm-judul="Hapus {{ $r['singular'] }}?">
                 @csrf @method('DELETE')
                 @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
-                <button type="submit" class="linkbtn danger">Hapus</button>
+                <button type="submit" class="ikonbtn hapus" title="Hapus" aria-label="Hapus: {{ $namaBaris }}"><x-ikon nama="hapus" /></button>
               </form>
             </div></td>
           </tr>

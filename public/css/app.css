@@ -731,7 +731,24 @@ td.t-aksi{white-space:nowrap}
   tbody tr.baru-diubah td.t-aksi{animation:aksiDiubah 2.4s ease-out 1}
 }
 @keyframes aksiDiubah{0%,35%{background:var(--yellow-soft)}100%{background:#fff}}
-.aksi{display:flex;gap:14px;justify-content:flex-end;align-items:center}
+.aksi{display:flex;gap:4px;justify-content:flex-end;align-items:center}
+/* Tombol ikon kolom aksi. Warna mengikuti arti tindakan, latar muncul saat disorot supaya jelas bisa diklik. */
+.ikonbtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:none;color:#334155;cursor:pointer;transition:background .15s,border-color .15s}
+.ikonbtn:hover{background:#f1f5f9;border-color:var(--line)}
+.ikonbtn:active{transform:translateY(1px)}
+.ikonbtn.ubah{color:var(--blue)}
+.ikonbtn.ubah:hover{background:var(--blue-soft)}
+.ikonbtn.hapus{color:#b91c1c}
+.ikonbtn.hapus:hover{background:#fef2f2;border-color:#fecaca}
+.ikonbtn.setujui{color:#15803d}
+.ikonbtn.setujui:hover{background:#f0fdf4;border-color:#bbf7d0}
+.ikonbtn .ikon{display:block}
+@media (max-width:760px){.ikonbtn{width:44px;height:44px}}
+/* Tabel daftar admin dirapatkan sedikit supaya semua kolom, termasuk aksi, muat di layar laptop. */
+.admin .table-wrap th,.admin .table-wrap td{padding-left:14px;padding-right:14px}
+.admin .table-wrap td.t-aksi{padding-left:10px;padding-right:10px}
+.admin .table-wrap td{white-space:normal}
+.admin .table-wrap td.t-tanggal,.admin .table-wrap td.t-dilihat,.admin .table-wrap td.t-aksi{white-space:nowrap}
 .aksi form{margin:0}
 td.t-empty{padding:36px 16px;text-align:center;color:var(--gray)}
 td.t-empty .btn{margin-left:10px}
