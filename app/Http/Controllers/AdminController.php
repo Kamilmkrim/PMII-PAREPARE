@@ -76,6 +76,7 @@ class AdminController extends Controller
             'halaman' => (clone $kunjungan)->where('tanggal', '>=', now()->subDays(29)->toDateString())
                 ->selectRaw('halaman, sum(jumlah) as n')->groupBy('halaman')->orderByDesc('n')->get()
                 ->map(fn ($r) => ['label' => HitungKunjungan::HALAMAN[$r->halaman] ?? $r->halaman, 'n' => (int) $r->n]),
+            'artikel' => Artikel::where('dilihat', '>', 0)->orderByDesc('dilihat')->orderByDesc('tanggal')->take(5)->get(['id', 'judul', 'dilihat']),
         ];
 
         // Daftar hal yang sebaiknya segera dibereskan, urut dari yang paling penting.

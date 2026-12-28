@@ -72,6 +72,10 @@
                 <td class="t-validasi">@if ($nilai){{ $nilai }}<small>{{ $item->divalidasi_pada?->translatedFormat('d M Y, H.i') }}</small>@else<span class="t-kosong">–</span>@endif</td>
                 @continue
               @endif
+              @if ($kolom === 'dilihat')
+                <td class="t-dilihat">{{ number_format((int) $nilai, 0, ',', '.') }} kali</td>
+                @continue
+              @endif
               @if (isset($r['nilai_kolom'][$kolom]))
                 <td><span @class(['lencana', 'lencana-' . $nilai])>{{ $r['nilai_kolom'][$kolom][$nilai] ?? $nilai }}</span></td>
                 @continue

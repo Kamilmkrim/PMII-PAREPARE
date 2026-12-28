@@ -2,13 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Artikel;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Menambah angka kunjungan untuk halaman publik yang berhasil dibuka.
+ * Menambah angka kunjungan untuk halaman publik yang berhasil dibuka, dan angka "dilihat" untuk artikel.
  * Tidak dihitung: akun yang sedang login (admin, pengurus, kader), bot dan pratinjau tautan, serta prefetch peramban.
  */
 class HitungKunjungan
@@ -50,6 +51,11 @@ class HitungKunjungan
                 ['tanggal', 'halaman'],
                 ['jumlah' => DB::raw('kunjungans.jumlah + 1')],
             );
+
+            // Hitungan per artikel. Lewat query builder supaya updated_at artikel tidak ikut berubah.
+            if ($rute === 'blog.show' && ($artikel = $request->route('artikel')) instanceof Artikel) {
+                DB::table('artikels')->where('id', $artikel->id)->increment('dilihat');
+            }
         } catch (\Throwable $e) {
             report($e); // Hitungan gagal tidak boleh membuat halaman ikut gagal.
         }

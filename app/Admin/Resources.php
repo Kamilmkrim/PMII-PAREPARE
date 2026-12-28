@@ -53,7 +53,7 @@ class Resources
                 'singular' => 'artikel',
                 'order' => ['tanggal', 'desc'],
                 'search' => ['judul', 'penulis'],
-                'columns' => ['judul' => 'Judul', 'kategori' => 'Kategori', 'penulis' => 'Penulis', 'tanggal' => 'Tanggal'],
+                'columns' => ['judul' => 'Judul', 'kategori' => 'Kategori', 'penulis' => 'Penulis', 'tanggal' => 'Tanggal', 'dilihat' => 'Dilihat'],
                 'public' => fn ($m) => route('blog.show', $m),
                 'fields' => [
                     'judul' => ['type' => 'text', 'label' => 'Judul', 'rules' => ['required', 'string', 'max:255']],

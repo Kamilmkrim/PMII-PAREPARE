@@ -75,6 +75,14 @@
   @else
     <p class="panel-empty">Belum ada kunjungan tercatat. Angka bertambah setiap kali halaman publik dibuka.</p>
   @endif
+  @if ($pengunjung['artikel']->isNotEmpty())
+    <h3 class="dash-sub">Artikel paling banyak dibaca</h3>
+    @foreach ($pengunjung['artikel'] as $a)
+      <a class="panel-row" href="{{ route('admin.edit', ['artikel', $a->id]) }}">
+        <span class="what">{{ $a->judul }}<small>Dilihat {{ number_format($a->dilihat, 0, ',', '.') }} kali</small></span>
+      </a>
+    @endforeach
+  @endif
   <p class="dash-catatan">Yang dihitung adalah berapa kali halaman publik dibuka. Kunjungan dari akun yang sedang login dan dari bot tidak dihitung.</p>
 </section>
 
