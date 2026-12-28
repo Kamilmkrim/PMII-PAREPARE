@@ -202,13 +202,17 @@ class AdminController extends Controller
     {
         $r = $this->resource($resource);
 
-        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => Akses::query($resource, $r)->findOrFail($id), 'datalist' => $this->datalist($r), 'daftar' => $this->posisiDaftar(request())]);
+        $item = Akses::query($resource, $r)->findOrFail($id);
+        $r = $this->kunciStatus($r, $item);
+
+        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => $item, 'datalist' => $this->datalist($r), 'daftar' => $this->posisiDaftar(request())]);
     }
 
     public function update(Request $request, string $resource, int $id)
     {
         $r = $this->resource($resource);
         $item = Akses::query($resource, $r)->findOrFail($id);
+        $r = $this->kunciStatus($r, $item);
         $item->fill($this->dataSimpan($request, $r, $resource, $item))->save();
 
         // Kembali ke halaman daftar yang sama, langsung ke baris yang baru diubah.
@@ -352,8 +356,10 @@ class AdminController extends Controller
 
         // Saringan daftar kader (komisariat, rayon, status) ikut dibawa supaya tidak hilang setelah simpan.
         $saring = [];
+        // Di formulir (POST) saringan dibawa sebagai saring_*, supaya tidak tertukar dengan isian kader bernama sama.
         foreach (['komisariat', 'rayon', 'status'] as $kolom) {
-            $v = Str::limit(trim((string) $request->input($kolom, '')), 100, '');
+            $mentah = $request->input('saring_' . $kolom, $request->isMethod('get') ? $request->query($kolom, '') : '');
+            $v = Str::limit(trim((string) $mentah), 100, '');
             $saring[$kolom] = $v !== '' ? $v : null;
         }
 
@@ -370,6 +376,16 @@ class AdminController extends Controller
         abort_unless(Akses::boleh($key), 403, 'Menu ini hanya untuk super admin.');
 
         return Akses::sesuaikan($key, $r);
+    }
+
+    /** Kader yang sudah divalidasi (status aktif) terkunci: isian status tidak tampil dan tidak bisa diubah lagi. */
+    private function kunciStatus(array $r, Model $item): array
+    {
+        if ($item instanceof Kader && $item->status === 'aktif') {
+            unset($r['fields']['status']);
+        }
+
+        return $r;
     }
 
     /** Data tervalidasi ditambah nilai yang dipaksakan peran akun dan pencatat pengunggah (galeri). */

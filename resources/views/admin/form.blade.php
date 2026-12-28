@@ -11,7 +11,7 @@
 <form class="panel admin-form" method="POST" enctype="multipart/form-data"
       action="{{ $item->exists ? route('admin.update', [$resource, $item->id]) : route('admin.store', $resource) }}">
   @csrf
-  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
   @if ($item->exists) @method('PUT') @endif
 
   @if ($errors->any())
@@ -21,7 +21,9 @@
     {{-- Jejak validasi: siapa yang menyetujui data ini dan kapan. --}}
     <p class="jejak-validasi">
       @if ($item->divalidasi_nama)
-        Divalidasi oleh <b>{{ $item->divalidasi_nama }}</b> pada {{ $item->divalidasi_pada?->translatedFormat('d F Y, H.i') }}.
+        Divalidasi oleh <b>{{ $item->divalidasi_nama }}</b> pada {{ $item->divalidasi_pada?->translatedFormat('d F Y, H.i') }}. Status validasi sudah terkunci dan tidak bisa diubah lagi.
+      @elseif ($item->status === 'aktif')
+        Status sudah aktif dan terkunci.
       @else
         Belum divalidasi. Ubah status ke Aktif (atau tekan Setujui di daftar) untuk memvalidasi atas nama Anda.
       @endif

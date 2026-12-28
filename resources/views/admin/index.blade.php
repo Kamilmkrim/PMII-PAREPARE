@@ -20,12 +20,12 @@
   {{-- Saringan cepat kader: komisariat, rayon (mengikuti komisariat bila dipilih), dan status. --}}
   <form class="adm-saring" method="GET" action="{{ route('admin.index', $resource) }}" aria-label="Saring {{ strtolower($r['label']) }}">
     @if ($q !== '')<input type="hidden" name="q" value="{{ $q }}">@endif
-    @foreach ($saring['pilihan'] as $kolom => $daftar)
+    @foreach ($saring['pilihan'] as $kolom => $opsiSaring)
       <select id="s-{{ $kolom }}" name="{{ $kolom }}" aria-label="Saring {{ $kolom }}" data-autosubmit
               @if ($kolom === 'rayon' && isset($saring['pilihan']['komisariat'])) data-ikut="s-komisariat" data-bebas="1" data-peta="{{ json_encode($saring['peta'], JSON_UNESCAPED_UNICODE) }}" @endif>
         <option value="">{{ ucfirst($kolom) }}: Semua</option>
-        @foreach ($daftar as $kunci => $teks)
-          @php($val = $kolom === 'status' ? $kunci : $teks)
+        @foreach ($opsiSaring as $kunciOpsi => $teks)
+          @php($val = $kolom === 'status' ? $kunciOpsi : $teks)
           <option value="{{ $val }}" @selected(($saring['nilai'][$kolom] ?? '') === (string) $val)>{{ $teks }}</option>
         @endforeach
       </select>
@@ -38,13 +38,13 @@
 {{-- Hapus banyak: kotak centang di tiap baris terhubung ke form ini lewat atribut form="hapus-banyak". --}}
 <form id="hapus-banyak" method="POST" action="{{ route('admin.destroy.banyak', $resource) }}" data-hapus-banyak data-satuan="{{ $r['singular'] }}">
   @csrf @method('DELETE')
-  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
 </form>
 
 @if ($r['setujui'] ?? false)
   <form id="setujui-banyak" method="POST" action="{{ route('admin.setujui.banyak', $resource) }}" data-setujui-banyak>
     @csrf @method('PATCH')
-    @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+    @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
   </form>
 @endif
 
@@ -83,14 +83,14 @@
               @if (($r['setujui'] ?? false) && $item->status === 'menunggu')
                 <form method="POST" action="{{ route('admin.setujui', [$resource, $item->id]) }}">
                   @csrf @method('PATCH')
-                  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+                  @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
                   <button type="submit" class="linkbtn setujui">Setujui</button>
                 </form>
               @endif
               <a class="linkbtn" href="{{ route('admin.edit', [$resource, $item->id] + $daftar) }}">Ubah</a>
               <form method="POST" action="{{ route('admin.destroy', [$resource, $item->id]) }}" data-confirm="Hapus {{ $r['singular'] }} ini? Tindakan ini tidak bisa dibatalkan." data-confirm-judul="Hapus {{ $r['singular'] }}?">
                 @csrf @method('DELETE')
-                @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+                @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
                 <button type="submit" class="linkbtn danger">Hapus</button>
               </form>
             </div></td>
