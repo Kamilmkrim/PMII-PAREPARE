@@ -42,7 +42,7 @@
       @auth
         {{-- Di layar HP tombol akun pindah ke sini supaya header tidak melebar. --}}
         @if (auth()->user()->isKader())
-          <a class="menu-hp" href="{{ route('kader.saya') }}">Data saya</a>
+          <a class="menu-hp" href="{{ route('kader') }}#data-saya">Data saya</a>
         @else
           <a class="menu-hp" href="{{ route('admin.dashboard') }}">Panel admin</a>
         @endif
@@ -55,7 +55,7 @@
     <div class="nav-right">
       @auth
         @if (auth()->user()->isKader())
-          <a class="btn btn-outline btn-sm akun-btn" href="{{ route('kader.saya') }}">Data saya</a>
+          <a class="btn btn-outline btn-sm akun-btn" href="{{ route('kader') }}#data-saya">Data saya</a>
         @else
           <a class="btn btn-outline btn-sm akun-btn" href="{{ route('admin.dashboard') }}">Admin</a>
         @endif

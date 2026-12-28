@@ -1039,3 +1039,16 @@ a.lencana{text-decoration:none}
 .saya .isi-kader-kelompok > .f-help{margin-bottom:8px}
 .isi-kader-kelompok .f-row input[type=password]{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;outline:none}
 .isi-kader-kelompok .f-row input[type=password]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,216,.18)}
+
+/* Ringkasan data kader yang login, di atas daftar Data Kader */
+.data-saya{margin:0 0 26px;padding:22px 24px;border-radius:var(--radius);border:1px solid #bfdbfe;background:linear-gradient(180deg,#eff6ff,#fff)}
+.data-saya-kepala{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:12px}
+.data-saya-label{margin:0;font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+.data-saya h2{margin:2px 0 0;font-size:24px}
+.data-saya .btn{min-height:44px}
+.data-saya-isi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 20px;margin:0}
+.data-saya-isi div{display:grid;gap:2px;padding:10px 0;border-top:1px solid #dbeafe}
+.data-saya-isi dt{font-size:12px;font-weight:700;color:var(--gray)}
+.data-saya-isi dd{margin:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+@media (max-width:900px){.data-saya-isi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.data-saya{padding:18px 16px}.data-saya-isi{grid-template-columns:1fr}.data-saya .btn{width:100%}}

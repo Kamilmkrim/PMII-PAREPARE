@@ -11,19 +11,20 @@
   <div class="container isi-kader saya">
     <section class="isi-kader-kelompok" aria-labelledby="saya-ringkas">
       <h2 id="saya-ringkas" class="saya-judul">Sahabat {{ $kader->nama }}</h2>
-      <p class="f-help">Data ini diatur pengurus dan tidak bisa diubah sendiri. Hubungi rayon atau komisariat Anda bila ada yang keliru.</p>
+      <p class="f-help">Bagian ini diatur pengurus dan tidak bisa diubah sendiri. Hubungi rayon atau komisariat Anda bila ada yang keliru.</p>
       <dl class="saya-info">
         <div><dt>Status</dt><dd>Kader aktif, divalidasi</dd></div>
         <div><dt>Divalidasi oleh</dt><dd>{{ $kader->divalidasi_nama ?? '–' }}@if ($kader->divalidasi_pada), {{ $kader->divalidasi_pada->translatedFormat('d F Y') }}@endif</dd></div>
         <div><dt>Komisariat</dt><dd>{{ $kader->komisariat ?? '–' }}</dd></div>
         <div><dt>Rayon</dt><dd>{{ $kader->rayon ?? '–' }}</dd></div>
-        <div><dt>Jenjang formal</dt><dd>{{ $kader->jenjang_formal ? implode(', ', $kader->jenjang_formal) : '–' }}</dd></div>
         <div><dt>Tahun MAPABA</dt><dd>{{ $kader->tahun_mapaba ?? '–' }}</dd></div>
         <div><dt>Email masuk</dt><dd>{{ $user->email }}</dd></div>
       </dl>
     </section>
 
-    <form class="isi-kader-form" method="POST" action="{{ route('kader.saya.simpan') }}">
+    <a class="back" href="{{ route('kader') }}">← Kembali ke Data Kader</a>
+
+    <form class="isi-kader-form" method="POST" action="{{ route('kader.saya.simpan') }}" data-isi-kader>
       @csrf @method('PUT')
       @if ($errors->default->any())
         <div class="isi-kader-galat" role="alert" tabindex="-1" id="ringkasan-galat"><strong>Ada {{ $errors->default->count() }} isian yang perlu diperbaiki.</strong> Periksa kolom bertanda merah di bawah.</div>
@@ -45,11 +46,17 @@
       </fieldset>
 
       <fieldset class="isi-kader-kelompok">
-        <legend>Kontak dan kaderisasi informal</legend>
+        <legend>Jenjang kaderisasi</legend>
+        <div class="isi-kader-grid">
+          @include('partials.isian-jenjang', ['jenjang' => $jenjang, 'awalFormal' => $kader->jenjang_formal, 'awalInformal' => $kader->jenjang_informal])
+        </div>
+      </fieldset>
+
+      <fieldset class="isi-kader-kelompok">
+        <legend>Kontak</legend>
         <div class="isi-kader-grid">
           @include('partials.isian-kader', ['nama' => 'no_wa', 'label' => 'Nomor WhatsApp', 'jenis' => 'tel', 'wajib' => true, 'nilai' => $kader->no_wa, 'petunjuk' => 'Contoh: 0852 1234 5678.', 'atr' => ['inputmode' => 'tel', 'maxlength' => 20]])
           @include('partials.isian-kader', ['nama' => 'sosmed', 'label' => 'Media sosial', 'jenis' => 'text', 'wajib' => true, 'nilai' => $kader->sosmed, 'atr' => ['maxlength' => 255]])
-          @include('partials.isian-kader', ['nama' => 'jenjang_informal', 'label' => 'Kaderisasi informal', 'jenis' => 'text', 'wajib' => false, 'kelas' => 'isi-kader-penuh', 'nilai' => implode(', ', $kader->jenjang_informal ?? []), 'petunjuk' => 'Pisahkan dengan koma, misalnya: Sekolah Islam Gender, Pelatihan Jurnalistik.', 'atr' => ['maxlength' => 1000]])
         </div>
       </fieldset>
 

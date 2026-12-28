@@ -11,7 +11,7 @@ class BukanKader
     public function handle(Request $request, Closure $next)
     {
         if ($request->user()?->isKader()) {
-            return redirect()->route('kader.saya');
+            return redirect()->route('kader');
         }
 
         return $next($request);

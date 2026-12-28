@@ -119,7 +119,7 @@ return [
         'kader' => ['judul' => 'Data Kader', 'teks' => 'Basis data kader Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare. Halaman ini hanya untuk pengurus yang sudah masuk.', 'gambar' => null],
         'perpus' => ['judul' => 'Perpustakaan', 'teks' => 'Koleksi buku dan bacaan yang dapat diakses oleh seluruh kader.', 'gambar' => null],
         'isi_kader' => ['judul' => 'Formulir Data Kader', 'teks' => 'Isi biodata Anda untuk basis data kader PC PMII Kota Parepare. Data diperiksa pengurus sebelum masuk ke database.', 'gambar' => null],
-        'kader_saya' => ['judul' => 'Data Pribadi Saya', 'teks' => 'Lihat dan perbarui biodata Anda sebagai kader PC PMII Kota Parepare.', 'gambar' => null],
+        'kader_saya' => ['judul' => 'Ubah Data Pribadi', 'teks' => 'Perbarui biodata dan jenjang kaderisasi Anda sebagai kader PC PMII Kota Parepare.', 'gambar' => null],
     ],
 
     'login' => [

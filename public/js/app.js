@@ -490,7 +490,7 @@ if (formKader) {
 
   // Pesan wajib untuk isian kelompok yang tidak bisa memakai atribut required biasa.
   const periksaJenjang = () => {
-    const alumni = status.value === 'alumni';
+    const alumni = status?.value === 'alumni';
     const [formal, informal] = jenisPilih;
     formal.setCustomValidity(!alumni && !formal.checked && !informal.checked ? 'Pilih formal, informal, atau keduanya.' : '');
     const centang = [...panel('formal').querySelectorAll('input[type=checkbox]')];
@@ -500,7 +500,7 @@ if (formKader) {
   };
 
   const segarkan = () => {
-    const alumni = status.value === 'alumni';
+    const alumni = status?.value === 'alumni';
     formKader.classList.toggle('mode-alumni', alumni);
     khusus.forEach(el => { el.hidden = alumni; });
     jenisPilih.forEach(c => { panel(c.dataset.jenisPilih).hidden = !c.checked; });

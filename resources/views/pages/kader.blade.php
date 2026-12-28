@@ -5,18 +5,36 @@
 
 <section class="section">
   <div class="container">
+    @if (auth()->user()->isKader() && ($saya = auth()->user()->kader))
+      {{-- Ringkasan data pribadi kader yang login; tombol Ubah membuka halaman ubah data. --}}
+      <section class="data-saya" id="data-saya" aria-labelledby="data-saya-judul">
+        <div class="data-saya-kepala">
+          <div>
+            <p class="data-saya-label">Data saya</p>
+            <h2 id="data-saya-judul">{{ $saya->nama }}</h2>
+          </div>
+          <a class="btn btn-blue" href="{{ route('kader.saya') }}">Ubah data saya</a>
+        </div>
+        <dl class="data-saya-isi">
+          <div><dt>Komisariat</dt><dd>{{ $saya->komisariat ?? '–' }}</dd></div>
+          <div><dt>Rayon</dt><dd>{{ $saya->rayon ?? '–' }}</dd></div>
+          <div><dt>Jenjang formal</dt><dd>{{ $saya->jenjang_formal ? implode(', ', $saya->jenjang_formal) : '–' }}</dd></div>
+          <div><dt>Kaderisasi informal</dt><dd>{{ $saya->jenjang_informal ? implode(', ', $saya->jenjang_informal) : '–' }}</dd></div>
+          <div><dt>Tahun MAPABA</dt><dd>{{ $saya->tahun_mapaba ?? '–' }}</dd></div>
+          <div><dt>Nomor WhatsApp</dt><dd>{{ $saya->no_wa ?? '–' }}</dd></div>
+          <div><dt>Alamat</dt><dd>{{ collect([$saya->jalan, $saya->kelurahan, $saya->kecamatan, $saya->kabupaten])->filter()->join(', ') ?: '–' }}</dd></div>
+          <div><dt>Divalidasi oleh</dt><dd>{{ $saya->divalidasi_nama ?? '–' }}</dd></div>
+        </dl>
+      </section>
+    @endif
+
     <div class="kstats">
       @foreach (\App\Models\Pilihan::daftar('jenjang') as $j)
         <div class="kstat"><small>{{ $j }}</small><b>{{ $perJenjang[$j] ?? 0 }}</b></div>
       @endforeach
     </div>
 
-    @if (auth()->user()->isKader())
-      <div class="bagikan-formulir">
-        <p><b>Data pribadi Anda</b> Lihat biodata lengkap Anda, perbarui alamat atau kontak, dan ganti sandi.</p>
-        <div class="bagikan-formulir-aksi"><a class="btn btn-blue btn-sm" href="{{ route('kader.saya') }}">Buka data saya</a></div>
-      </div>
-    @else
+    @if (! auth()->user()->isKader())
     {{-- Tautan formulir publik untuk dibagikan pengurus ke kader (grup WhatsApp dan sebagainya). --}}
     <div class="bagikan-formulir">
       <p><b>Formulir data kader</b> Bagikan tautan ini agar kader mengisi biodatanya sendiri. Isian masuk ke admin untuk diperiksa dulu.</p>
