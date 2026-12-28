@@ -53,6 +53,31 @@
   </section>
 </div>
 
+<section class="panel" aria-labelledby="pengunjung-title">
+  <div class="panel-head"><h2 id="pengunjung-title">Pengunjung situs</h2></div>
+  <div class="dash-angka dash-angka-4">
+    <div><b>{{ number_format($pengunjung['hari_ini'], 0, ',', '.') }}</b><span>Hari ini</span></div>
+    <div><b>{{ number_format($pengunjung['pekan'], 0, ',', '.') }}</b><span>7 hari terakhir</span></div>
+    <div><b>{{ number_format($pengunjung['bulan'], 0, ',', '.') }}</b><span>30 hari terakhir</span></div>
+    <div><b>{{ number_format($pengunjung['total'], 0, ',', '.') }}</b><span>Total{{ $pengunjung['sejak'] ? ' sejak ' . \Illuminate\Support\Carbon::parse($pengunjung['sejak'])->translatedFormat('d M Y') : '' }}</span></div>
+  </div>
+  @if ($pengunjung['halaman']->isNotEmpty())
+    <div class="tscroll">
+      <table class="dash-tabel">
+        <thead><tr><th>Halaman (30 hari terakhir)</th><th>Dibuka</th></tr></thead>
+        <tbody>
+          @foreach ($pengunjung['halaman'] as $h)
+            <tr><td>{{ $h['label'] }}</td><td>{{ number_format($h['n'], 0, ',', '.') }} kali</td></tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @else
+    <p class="panel-empty">Belum ada kunjungan tercatat. Angka bertambah setiap kali halaman publik dibuka.</p>
+  @endif
+  <p class="dash-catatan">Yang dihitung adalah berapa kali halaman publik dibuka. Kunjungan dari akun yang sedang login dan dari bot tidak dihitung.</p>
+</section>
+
 <section class="panel" aria-labelledby="db-kader-title">
   <div class="panel-head">
     <h2 id="db-kader-title">Database kader</h2>

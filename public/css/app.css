@@ -999,6 +999,9 @@ a.lencana{text-decoration:none}
 .dash-angka a:hover{border-color:var(--blue)}
 .dash-angka b{font-size:30px;line-height:1.1}
 .dash-angka span{font-size:13px;color:var(--gray);font-weight:600}
+.dash-angka > div{display:grid;gap:2px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.dash-angka-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash-catatan{margin:4px 0 0;font-size:13px;color:#475569}
 .dash-angka a.is-urgent{border-color:#facc15;background:var(--yellow-soft)}
 .dash-tabel{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
 .dash-tabel th,.dash-tabel td{padding:10px 12px;text-align:left;border-top:1px solid var(--line)}
@@ -1017,6 +1020,7 @@ a.lencana{text-decoration:none}
 .jejak-validasi{margin:0;padding:12px 14px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:14px}
 @media (max-width:760px){
   .dash-angka{grid-template-columns:1fr}
+  .dash-angka-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .akw-form{grid-template-columns:1fr}
   .akw-anak{margin-left:4px;padding-left:10px}
 }

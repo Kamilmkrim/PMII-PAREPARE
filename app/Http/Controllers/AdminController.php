@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use App\Support\KompresGambar;
 use Illuminate\Validation\ValidationException;
+use App\Http\Middleware\HitungKunjungan;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -62,6 +64,20 @@ class AdminController extends Controller
 
         $agenda = Agenda::akanDatang()->orderBy('tanggal')->take(4)->get();
 
+        // Pengunjung situs: hanya jumlah kunjungan halaman publik per hari (lihat middleware HitungKunjungan).
+        $kunjungan = DB::table('kunjungans');
+        $hariIni = now()->toDateString();
+        $pengunjung = [
+            'hari_ini' => (int) (clone $kunjungan)->where('tanggal', $hariIni)->sum('jumlah'),
+            'pekan' => (int) (clone $kunjungan)->where('tanggal', '>=', now()->subDays(6)->toDateString())->sum('jumlah'),
+            'bulan' => (int) (clone $kunjungan)->where('tanggal', '>=', now()->subDays(29)->toDateString())->sum('jumlah'),
+            'total' => (int) (clone $kunjungan)->sum('jumlah'),
+            'sejak' => (clone $kunjungan)->min('tanggal'),
+            'halaman' => (clone $kunjungan)->where('tanggal', '>=', now()->subDays(29)->toDateString())
+                ->selectRaw('halaman, sum(jumlah) as n')->groupBy('halaman')->orderByDesc('n')->get()
+                ->map(fn ($r) => ['label' => HitungKunjungan::HALAMAN[$r->halaman] ?? $r->halaman, 'n' => (int) $r->n]),
+        ];
+
         // Daftar hal yang sebaiknya segera dibereskan, urut dari yang paling penting.
         $perhatian = array_values(array_filter([
             auth()->user()->email === 'admin@contoh.test'
@@ -92,6 +108,7 @@ class AdminController extends Controller
             'perKomisariat' => $perKomisariat,
             'kaderRingkas' => $kaderRingkas,
             'validasiTerbaru' => $validasiTerbaru,
+            'pengunjung' => $pengunjung,
         ]);
     }
 

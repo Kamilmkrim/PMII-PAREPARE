@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['super' => \App\Http\Middleware\HanyaSuper::class, 'pengurus' => \App\Http\Middleware\BukanKader::class]);
         $middleware->appendToGroup('web', \App\Http\Middleware\AkunAktif::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\HitungKunjungan::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Form dikirim dengan token sesi lama (halaman terlalu lama terbuka, atau sesi berganti karena login/keluar di tab lain).
