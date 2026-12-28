@@ -13,7 +13,18 @@
 <form class="adm-search" method="GET" action="{{ route('admin.index', $resource) }}" role="search">
   <input type="search" name="q" value="{{ $q }}" placeholder="Cari {{ $r['singular'] }}..." aria-label="Cari {{ $r['singular'] }}">
   <button class="btn btn-ghost btn-sm" type="submit">Cari</button>
-  @if ($q !== '')<a class="linkbtn" href="{{ route('admin.index', $resource) }}">Hapus pencarian</a>@endif
+  @if ($q !== '')<a class="linkbtn" href="{{ route('admin.index', [$resource] + ($urut ? ['urut' => $urut] : [])) }}">Hapus pencarian</a>@endif
+  @if (! empty($r['urut']))
+    <label class="adm-urut">
+      <span>Urutkan</span>
+      <select name="urut" data-autosubmit>
+        @foreach ($r['urut'] as $kunci => [$teks])
+          <option value="{{ $kunci }}" @selected(($urut ?? array_key_first($r['urut'])) === $kunci)>{{ $teks }}</option>
+        @endforeach
+      </select>
+    </label>
+    <noscript><button class="btn btn-ghost btn-sm" type="submit">Terapkan</button></noscript>
+  @endif
 </form>
 
 @if (! empty($saring['pilihan']))

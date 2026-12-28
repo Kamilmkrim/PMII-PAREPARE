@@ -52,6 +52,12 @@ class Resources
                 'label' => 'Artikel',
                 'singular' => 'artikel',
                 'order' => ['tanggal', 'desc'],
+                // Pilihan urutan di daftar admin (parameter ?urut=). Pilihan pertama sama dengan urutan bawaan.
+                'urut' => [
+                    'terbaru' => ['Terbaru', ['tanggal', 'desc']],
+                    'terbanyak' => ['Paling banyak dibaca', ['dilihat', 'desc']],
+                    'tersedikit' => ['Paling sedikit dibaca', ['dilihat', 'asc']],
+                ],
                 'search' => ['judul', 'penulis'],
                 'columns' => ['judul' => 'Judul', 'kategori' => 'Kategori', 'penulis' => 'Penulis', 'tanggal' => 'Tanggal', 'dilihat' => 'Dilihat'],
                 'public' => fn ($m) => route('blog.show', $m),

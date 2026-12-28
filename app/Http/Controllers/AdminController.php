@@ -170,6 +170,7 @@ class AdminController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         $saring = $this->saring($request, $r);
+        $urut = $this->urut($request, $r);
         $items = Akses::query($resource, $r)
             ->when($q !== '', fn ($w) => $w->where(function ($s) use ($r, $q) {
                 foreach ($r['search'] as $kolom) {
@@ -177,6 +178,7 @@ class AdminController extends Controller
                 }
             }))
             ->where($saring['aktif'])
+            ->when($urut, fn ($w) => $w->orderBy(...$r['urut'][$urut][1]))
             ->when(isset($r['order_awal']), fn ($w) => $w->orderBy(...$r['order_awal']))
             ->orderBy(...$r['order'])
             ->orderBy('id')
@@ -192,7 +194,7 @@ class AdminController extends Controller
 
         $menunggu = ($r['setujui'] ?? false) ? Akses::query($resource, $r)->where('status', 'menunggu')->count() : 0;
 
-        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar', 'menunggu', 'saring'));
+        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar', 'menunggu', 'saring', 'urut'));
     }
 
     public function create(string $resource)
@@ -383,6 +385,14 @@ class AdminController extends Controller
      * Posisi daftar (nomor halaman dan kata pencarian) yang dibawa dari daftar ke formulir lalu kembali lagi,
      * supaya setelah simpan atau hapus admin tidak dilempar ke halaman 1.
      */
+    /** Kunci urutan yang dipilih (?urut=), atau null bila tidak ada atau tidak dikenal oleh resource ini. */
+    private function urut(Request $request, array $r): ?string
+    {
+        $v = (string) $request->input('urut', '');
+
+        return isset($r['urut'][$v]) && $v !== array_key_first($r['urut']) ? $v : null;
+    }
+
     private function posisiDaftar(Request $request, ?int $halaman = null): array
     {
         $halaman ??= (int) $request->input('page', 1);
@@ -397,9 +407,13 @@ class AdminController extends Controller
             $saring[$kolom] = $v !== '' ? $v : null;
         }
 
+        // Urutan pilihan (misalnya artikel paling banyak dibaca) juga dibawa. Hanya huruf kecil supaya aman di alamat.
+        $urut = (string) $request->input('urut', '');
+
         return array_filter([
             'page' => $halaman > 1 ? $halaman : null,
             'q' => $q !== '' ? $q : null,
+            'urut' => preg_match('/^[a-z]{1,20}$/', $urut) ? $urut : null,
         ] + $saring);
     }
 
