@@ -53,6 +53,44 @@
   </section>
 </div>
 
+<section class="panel" aria-labelledby="db-kader-title">
+  <div class="panel-head">
+    <h2 id="db-kader-title">Database kader</h2>
+    <a class="linkbtn" href="{{ route('admin.akun-wilayah') }}">Akun komisariat &amp; rayon</a>
+  </div>
+  <div class="dash-angka">
+    <a href="{{ route('admin.index', ['kader', 'status' => 'aktif']) }}"><b>{{ $kaderRingkas['aktif'] }}</b><span>Kader aktif tervalidasi</span></a>
+    <a href="{{ route('admin.index', ['kader', 'status' => 'menunggu']) }}" @class(['is-urgent' => $kaderRingkas['menunggu']])><b>{{ $kaderRingkas['menunggu'] }}</b><span>Menunggu verifikasi</span></a>
+    <a href="{{ route('admin.index', 'alumni') }}"><b>{{ $kaderRingkas['alumni'] }}</b><span>Alumni</span></a>
+  </div>
+  @if ($perKomisariat->isNotEmpty())
+    <div class="tscroll">
+      <table class="dash-tabel">
+        <thead><tr><th>Komisariat</th><th>Rayon</th><th>Kader aktif</th><th>Menunggu</th><th>Akun login</th></tr></thead>
+        <tbody>
+          @foreach ($perKomisariat as $k)
+            <tr>
+              <td><a class="f-link" href="{{ route('admin.index', ['kader', 'komisariat' => $k['nama']]) }}">{{ $k['nama'] }}</a></td>
+              <td>{{ $k['rayon'] }}</td>
+              <td>{{ $k['aktif'] }}</td>
+              <td>@if ($k['menunggu'])<a class="lencana lencana-menunggu" href="{{ route('admin.index', ['kader', 'komisariat' => $k['nama'], 'status' => 'menunggu']) }}">{{ $k['menunggu'] }}</a>@else 0 @endif</td>
+              <td>{{ $k['akun'] ? 'Sudah' : 'Belum' }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+  <h3 class="dash-sub">Validasi terbaru</h3>
+  @forelse ($validasiTerbaru as $v)
+    <a class="panel-row" href="{{ route('admin.edit', ['kader', $v->id]) }}">
+      <span class="what">{{ $v->nama }}<small>{{ $v->rayon ?? $v->komisariat }} · divalidasi {{ $v->divalidasi_nama }} · {{ $v->divalidasi_pada->diffForHumans() }}</small></span>
+    </a>
+  @empty
+    <p class="panel-empty">Belum ada data kader yang divalidasi.</p>
+  @endforelse
+</section>
+
 <div class="admin-cols">
   <section class="panel" aria-labelledby="agenda-title">
     <div class="panel-head"><h2 id="agenda-title">Agenda mendatang</h2><a class="linkbtn" href="{{ route('admin.index', 'agenda') }}">Semua agenda</a></div>

@@ -113,3 +113,13 @@ Foto unggahan bisa disimpan di Cloudflare R2, sementara database tetap di hostin
 ```
 0 2 1 * * cd ~/pmii-parepare && php artisan db:cadangkan >> storage/logs/cadangan.log 2>&1
 ```
+
+## Peran akun: super admin, komisariat, rayon
+
+- **Super admin** mengelola semua menu, termasuk **Akun komisariat & rayon** (membuat akun login untuk setiap komisariat dan rayon di Kategori & pilihan, dengan email dan sandi yang diisi super admin; bisa menonaktifkan, mengganti sandi, atau menghapus akun).
+- **Akun komisariat** hanya melihat menu Kader Aktif (semua kader di komisariatnya, termasuk semua rayonnya) dan Galeri (foto unggahannya sendiri).
+- **Akun rayon** hanya melihat Kader Aktif rayonnya sendiri dan Galeri miliknya. Kader yang ditambah akun rayon otomatis masuk ke rayon dan komisariat akun itu.
+- **Validasi**: rayon, komisariatnya, dan super admin bisa menyetujui kader aktif. Nama validator dan waktunya tercatat di kolom "Divalidasi oleh" (`divalidasi_oleh`, `divalidasi_nama`, `divalidasi_pada`).
+- **Alumni** dari formulir publik langsung tersimpan tanpa validasi dan hanya tampil di panel **Data Alumni** milik super admin.
+- Setiap peran punya dasbor sendiri. Daftar Kader Aktif bisa disaring menurut komisariat, rayon, dan status.
+- Akses diatur di `App\Admin\Akses`; menu pengaturan dilindungi middleware `super`, dan akun nonaktif otomatis keluar (`AkunAktif`).

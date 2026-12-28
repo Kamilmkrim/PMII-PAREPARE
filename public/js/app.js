@@ -448,13 +448,15 @@ $$('select[data-ikut]').forEach(sel => {
   const placeholder = sel.options[0]?.textContent || '';
   const terapkan = () => {
     const nilai = sel.value;
-    const daftar = induk.value ? (peta[induk.value] || []) : null;
+    // data-bebas (saringan admin): tanpa induk, semua anak boleh dipilih.
+    const daftar = induk.value ? (peta[induk.value] || []) : (sel.dataset.bebas ? [...new Set(Object.values(peta).flat())] : null);
     let teks = placeholder;
     if (!daftar) teks = sel.dataset.teksInduk || placeholder;
     else if (!daftar.length) teks = sel.dataset.teksKosong || placeholder;
+    if (sel.dataset.bebas) teks = placeholder;
     sel.replaceChildren(new Option(teks, ''), ...(daftar || []).map(n => new Option(n, n)));
     if (daftar && daftar.includes(nilai)) sel.value = nilai;
-    const kunci = !daftar || !daftar.length;
+    const kunci = !sel.dataset.bebas && (!daftar || !daftar.length);
     sel.dataset.kunci = kunci ? '1' : '';
     sel.disabled = kunci || !!sel.closest('[hidden]');
     sel.required = !kunci && sel.dataset.wajib === '1';

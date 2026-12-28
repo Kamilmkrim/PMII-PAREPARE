@@ -17,6 +17,16 @@
   @if ($errors->any())
     <div class="alert" role="alert">Periksa lagi isian yang ditandai merah.</div>
   @endif
+  @if ($item->exists && $item instanceof \App\Models\Kader && $item->keanggotaan === 'kader')
+    {{-- Jejak validasi: siapa yang menyetujui data ini dan kapan. --}}
+    <p class="jejak-validasi">
+      @if ($item->divalidasi_nama)
+        Divalidasi oleh <b>{{ $item->divalidasi_nama }}</b> pada {{ $item->divalidasi_pada?->translatedFormat('d F Y, H.i') }}.
+      @else
+        Belum divalidasi. Ubah status ke Aktif (atau tekan Setujui di daftar) untuk memvalidasi atas nama Anda.
+      @endif
+    </p>
+  @endif
 
   @foreach ($r['fields'] as $name => $f)
     {{-- Isian fokus (posisi potongan) tidak punya baris sendiri: diatur lewat pratinjau di isian fotonya. --}}

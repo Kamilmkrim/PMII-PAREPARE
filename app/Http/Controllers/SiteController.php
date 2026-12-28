@@ -133,7 +133,9 @@ class SiteController extends Controller
             'rayon' => in_array($request->query('rayon'), Pilihan::daftar('rayon'), true) ? $request->query('rayon') : '',
         ];
 
-        $kader = Kader::aktif()
+        // Akun komisariat/rayon hanya melihat kader wilayahnya; super admin melihat semua.
+        $u = $request->user();
+        $kader = Kader::aktif()->untuk($u)
             ->when($f['cari'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('nama', 'like', "%{$f['cari']}%")->orWhere('nim', 'like', "%{$f['cari']}%")))
             ->when($f['jenjang'], fn ($q) => $q->where('jenjang', $f['jenjang']))
             ->when($f['kom'], fn ($q) => $q->where('komisariat', $f['kom']))
@@ -141,11 +143,11 @@ class SiteController extends Controller
             ->orderBy('id')
             ->get();
 
-        $perJenjang = Kader::aktif()->selectRaw('jenjang, count(*) as jumlah')->groupBy('jenjang')->pluck('jumlah', 'jenjang');
+        $perJenjang = Kader::aktif()->untuk($u)->selectRaw('jenjang, count(*) as jumlah')->groupBy('jenjang')->pluck('jumlah', 'jenjang');
 
         return view('pages.kader', [
             'kader' => $kader,
-            'total' => Kader::aktif()->count(),
+            'total' => Kader::aktif()->untuk($u)->count(),
             'perJenjang' => $perJenjang,
             'f' => $f,
         ]);

@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Admin\Akses;
 use App\Admin\Resources;
 use App\Models\Agenda;
 use App\Models\Artikel;
+use App\Models\Kader;
 use App\Models\Pengurus;
+use App\Models\Pilihan;
+use App\Models\User;
 use App\Models\Wilayah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -19,17 +23,42 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
+        if (! auth()->user()->isSuper()) {
+            return $this->dashboardWilayah();
+        }
+
         $isi = [];
         $semua = Resources::all();
-        foreach (['artikel', 'agenda', 'galeri', 'slide', 'pengurus', 'kader', 'buku'] as $key) {
+        foreach (['artikel', 'agenda', 'galeri', 'slide', 'pengurus', 'kader', 'alumni', 'buku'] as $key) {
             $r = $semua[$key];
             $isi[$key] = [
                 'label' => $r['label'],
                 'singular' => $r['singular'],
-                'jumlah' => $r['model']::count(),
-                'terakhir' => $r['model']::max('updated_at'),
+                'jumlah' => Akses::query($key, $r)->count(),
+                'terakhir' => Akses::query($key, $r)->max('updated_at'),
             ];
         }
+
+        // Database kader per komisariat: jumlah kader aktif, yang menunggu, dan apakah akunnya sudah dibuat.
+        $kaderAktif = Kader::where('keanggotaan', 'kader');
+        $hitung = (clone $kaderAktif)->selectRaw('komisariat, status, count(*) as n')->groupBy('komisariat', 'status')->get()->groupBy('komisariat');
+        $punyaAkun = User::whereNotNull('pilihan_id')->pluck('pilihan_id')->all();
+        $perKomisariat = Pilihan::where('jenis', 'komisariat')->orderBy('urutan')->orderBy('id')->withCount('anak')->get()
+            ->map(fn ($k) => [
+                'nama' => $k->nama,
+                'rayon' => $k->anak_count,
+                'aktif' => (int) ($hitung[$k->nama] ?? collect())->firstWhere('status', 'aktif')?->n,
+                'menunggu' => (int) ($hitung[$k->nama] ?? collect())->firstWhere('status', 'menunggu')?->n,
+                'akun' => in_array($k->id, $punyaAkun, true),
+            ]);
+        $tanpaAkun = Pilihan::whereIn('jenis', ['komisariat', 'rayon'])->whereNotIn('id', $punyaAkun)->count();
+        $menungguSemua = (clone $kaderAktif)->where('status', 'menunggu')->count();
+        $kaderRingkas = [
+            'aktif' => (clone $kaderAktif)->where('status', 'aktif')->count(),
+            'menunggu' => $menungguSemua,
+            'alumni' => Kader::where('keanggotaan', 'alumni')->count(),
+        ];
+        $validasiTerbaru = Kader::whereNotNull('divalidasi_pada')->orderByDesc('divalidasi_pada')->take(5)->get();
 
         $agenda = Agenda::akanDatang()->orderBy('tanggal')->take(4)->get();
 
@@ -37,6 +66,10 @@ class AdminController extends Controller
         $perhatian = array_values(array_filter([
             auth()->user()->email === 'admin@contoh.test'
                 ? ['Akun admin masih memakai email dan password bawaan.', route('admin.akun'), 'Ganti sekarang', true] : null,
+            $menungguSemua
+                ? [$menungguSemua . ' kader menunggu verifikasi.', route('admin.index', ['kader', 'status' => 'menunggu']), 'Periksa', true] : null,
+            $tanpaAkun
+                ? [$tanpaAkun . ' komisariat/rayon belum punya akun login.', route('admin.akun-wilayah'), 'Buat akun', false] : null,
             $agenda->isEmpty()
                 ? ['Belum ada agenda mendatang. Kotak "Agenda terdekat" di beranda sedang kosong.', route('admin.create', 'agenda'), 'Tambah agenda', false] : null,
             $isi['galeri']['jumlah'] === 0
@@ -56,6 +89,35 @@ class AdminController extends Controller
             'agenda' => $agenda,
             'artikel' => Artikel::orderByDesc('tanggal')->take(5)->get(),
             'perhatian' => $perhatian,
+            'perKomisariat' => $perKomisariat,
+            'kaderRingkas' => $kaderRingkas,
+            'validasiTerbaru' => $validasiTerbaru,
+        ]);
+    }
+
+    /** Dasbor akun komisariat/rayon: ringkasan kader wilayahnya, antrean verifikasi, dan jejak validasi. */
+    private function dashboardWilayah()
+    {
+        $u = auth()->user();
+        $kader = fn () => Akses::query('kader');
+        $perRayon = $u->peran === 'komisariat'
+            ? collect(Pilihan::rayonUntuk($u->wilayah()))->push(null)->map(fn ($rayon) => [
+                'nama' => $rayon ?? 'Belum masuk rayon',
+                'aktif' => $kader()->where('status', 'aktif')->where('rayon', $rayon)->count(),
+                'menunggu' => $kader()->where('status', 'menunggu')->where('rayon', $rayon)->count(),
+            ])->filter(fn ($b) => $b['nama'] !== 'Belum masuk rayon' || $b['aktif'] || $b['menunggu'])->values()
+            : collect();
+
+        return view('admin.dashboard-wilayah', [
+            'u' => $u,
+            'ringkas' => [
+                'aktif' => $kader()->where('status', 'aktif')->count(),
+                'menunggu' => $kader()->where('status', 'menunggu')->count(),
+                'galeri' => Akses::query('galeri')->count(),
+            ],
+            'perRayon' => $perRayon,
+            'antrean' => $kader()->where('status', 'menunggu')->latest()->take(6)->get(),
+            'validasiTerbaru' => $kader()->whereNotNull('divalidasi_pada')->orderByDesc('divalidasi_pada')->take(6)->get(),
         ]);
     }
 
@@ -89,12 +151,14 @@ class AdminController extends Controller
         $r = $this->resource($resource);
         $q = trim((string) $request->query('q', ''));
 
-        $items = $r['model']::query()
+        $saring = $this->saring($request, $r);
+        $items = Akses::query($resource, $r)
             ->when($q !== '', fn ($w) => $w->where(function ($s) use ($r, $q) {
                 foreach ($r['search'] as $kolom) {
                     $s->orWhere($kolom, 'like', "%{$q}%");
                 }
             }))
+            ->where($saring['aktif'])
             ->when(isset($r['order_awal']), fn ($w) => $w->orderBy(...$r['order_awal']))
             ->orderBy(...$r['order'])
             ->orderBy('id')
@@ -108,9 +172,9 @@ class AdminController extends Controller
 
         $daftar = $this->posisiDaftar($request, $items->currentPage());
 
-        $menunggu = ($r['setujui'] ?? false) ? $r['model']::where('status', 'menunggu')->count() : 0;
+        $menunggu = ($r['setujui'] ?? false) ? Akses::query($resource, $r)->where('status', 'menunggu')->count() : 0;
 
-        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar', 'menunggu'));
+        return view('admin.index', compact('r', 'resource', 'items', 'q', 'daftar', 'menunggu', 'saring'));
     }
 
     public function create(string $resource)
@@ -124,11 +188,12 @@ class AdminController extends Controller
     {
         $r = $this->resource($resource);
         $item = new $r['model'];
+        $item->fill($r['where'] ?? []);
 
         if (($kolom = $r['unggah_banyak'] ?? null) && is_array($request->file($kolom))) {
             return $this->simpanBanyak($request, $r, $resource, $kolom);
         }
-        $item->fill($this->validated($request, $r, $item))->save();
+        $item->fill($this->dataSimpan($request, $r, $resource, $item))->save();
 
         return redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request))->with('toast', ucfirst($r['singular']) . ' berhasil ditambahkan.');
     }
@@ -137,14 +202,14 @@ class AdminController extends Controller
     {
         $r = $this->resource($resource);
 
-        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => $r['model']::findOrFail($id), 'datalist' => $this->datalist($r), 'daftar' => $this->posisiDaftar(request())]);
+        return view('admin.form', ['r' => $r, 'resource' => $resource, 'item' => Akses::query($resource, $r)->findOrFail($id), 'datalist' => $this->datalist($r), 'daftar' => $this->posisiDaftar(request())]);
     }
 
     public function update(Request $request, string $resource, int $id)
     {
         $r = $this->resource($resource);
-        $item = $r['model']::findOrFail($id);
-        $item->fill($this->validated($request, $r, $item))->save();
+        $item = Akses::query($resource, $r)->findOrFail($id);
+        $item->fill($this->dataSimpan($request, $r, $resource, $item))->save();
 
         // Kembali ke halaman daftar yang sama, langsung ke baris yang baru diubah.
         return redirect()->to(route('admin.index', [$resource] + $this->posisiDaftar($request)) . '#data-' . $item->id)
@@ -154,7 +219,7 @@ class AdminController extends Controller
     public function destroy(Request $request, string $resource, int $id)
     {
         $r = $this->resource($resource);
-        $item = $r['model']::find($id);
+        $item = Akses::query($resource, $r)->find($id);
         $kembali = redirect()->route('admin.index', [$resource] + $this->posisiDaftar($request));
 
         // Data yang sudah tidak ada (tombol hapus terkirim dua kali, atau halaman daftar lama dari
@@ -174,7 +239,11 @@ class AdminController extends Controller
         abort_unless($r['setujui'] ?? false, 404);
 
         $ids = $id ? [$id] : array_slice(array_unique(array_map('intval', array_filter((array) $request->input('ids'), 'is_numeric'))), 0, 500);
-        $jumlah = $ids ? $r['model']::whereIn('id', $ids)->where('status', 'menunggu')->update(['status' => 'aktif']) : 0;
+        // Jejak validasi dicatat langsung karena update massal tidak melewati event model.
+        $u = $request->user();
+        $jumlah = $ids ? Akses::query($resource, $r)->whereIn('id', $ids)->where('status', 'menunggu')->update([
+            'status' => 'aktif', 'divalidasi_oleh' => $u->id, 'divalidasi_nama' => $u->namaJejak(), 'divalidasi_pada' => now(),
+        ]) : 0;
 
         $pesan = $jumlah
             ? $jumlah . ' ' . $r['singular'] . ' disetujui dan kini tampil di halaman Data Kader.'
@@ -196,7 +265,7 @@ class AdminController extends Controller
                 ->with(['toast' => 'Pilih minimal satu ' . $r['singular'] . ' untuk dihapus.', 'toast_jenis' => 'info']);
         }
 
-        $items = $r['model']::whereIn('id', $ids)->get();
+        $items = Akses::query($resource, $r)->whereIn('id', $ids)->get();
         $items->each(fn ($item) => $this->hapusItem($item));
 
         $pesan = $items->isEmpty()
@@ -220,7 +289,7 @@ class AdminController extends Controller
      */
     private function simpanBanyak(Request $request, array $r, string $resource, string $kolom): \Illuminate\Http\RedirectResponse
     {
-        $data = $this->validated($request, $r, new $r['model']);
+        $data = ($r['where'] ?? []) + $this->dataSimpan($request, $r, $resource, new $r['model']);
         $folder = $r['singular'] === 'foto' ? 'galeri' : Str::slug($r['label']);
         $sisi = $r['fields'][$kolom]['sisi'] ?? KompresGambar::SISI;
 
@@ -281,18 +350,73 @@ class AdminController extends Controller
         $halaman ??= (int) $request->input('page', 1);
         $q = Str::limit(trim((string) $request->input('q', '')), 100, '');
 
+        // Saringan daftar kader (komisariat, rayon, status) ikut dibawa supaya tidak hilang setelah simpan.
+        $saring = [];
+        foreach (['komisariat', 'rayon', 'status'] as $kolom) {
+            $v = Str::limit(trim((string) $request->input($kolom, '')), 100, '');
+            $saring[$kolom] = $v !== '' ? $v : null;
+        }
+
         return array_filter([
             'page' => $halaman > 1 ? $halaman : null,
             'q' => $q !== '' ? $q : null,
-        ]);
+        ] + $saring);
     }
 
     private function resource(string $key): array
     {
         $r = Resources::get($key);
         abort_unless($r, 404);
+        abort_unless(Akses::boleh($key), 403, 'Menu ini hanya untuk super admin.');
 
-        return $r;
+        return Akses::sesuaikan($key, $r);
+    }
+
+    /** Data tervalidasi ditambah nilai yang dipaksakan peran akun dan pencatat pengunggah (galeri). */
+    private function dataSimpan(Request $request, array $r, string $resource, Model $item): array
+    {
+        $data = Akses::paksa($resource, $r, $this->validated($request, $r, $item));
+        if (($kolom = $r['catat_pembuat'] ?? null) && ! $item->exists) {
+            $data[$kolom] = $request->user()->id;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Saringan daftar (komisariat, rayon, status) dari query string. Hanya nilai yang ada di daftar pilihan yang dipakai.
+     *
+     * @return array{pilihan: array, nilai: array, aktif: array}
+     */
+    private function saring(Request $request, array $r): array
+    {
+        $u = $request->user();
+        $komisariat = $u->isSuper() ? \App\Models\Pilihan::daftar('komisariat') : array_filter([$u->komisariat()]);
+        $peta = \App\Models\Pilihan::rayonPerKomisariat();
+        $pilihan = [];
+        foreach ($r['saring'] ?? [] as $kolom) {
+            $pilihan[$kolom] = match ($kolom) {
+                'komisariat' => $komisariat,
+                'rayon' => $u->isSuper() ? collect($peta)->flatten()->all() : ($peta[$u->wilayah()] ?? []),
+                'status' => $r['fields']['status']['options'] ?? [],
+                default => [],
+            };
+        }
+        $nilai = [];
+        foreach ($pilihan as $kolom => $daftar) {
+            $v = (string) $request->query($kolom, '');
+            $sah = $kolom === 'status' ? array_key_exists($v, $daftar) : in_array($v, $daftar, true);
+            if ($v !== '' && $sah) {
+                $nilai[$kolom] = $v;
+            }
+        }
+
+        // Rayon yang bukan milik komisariat terpilih diabaikan (misalnya setelah komisariat diganti).
+        if (isset($nilai['komisariat'], $nilai['rayon']) && ! in_array($nilai['rayon'], $peta[$nilai['komisariat']] ?? [], true)) {
+            unset($nilai['rayon']);
+        }
+
+        return ['pilihan' => $pilihan, 'nilai' => $nilai, 'aktif' => $nilai, 'peta' => $peta];
     }
 
     /** Saran isian untuk field teks yang memakai datalist (misalnya daftar kelompok pengurus). */

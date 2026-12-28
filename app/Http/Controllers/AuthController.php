@@ -26,9 +26,12 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (! Auth::attempt($data, $request->boolean('ingat'))) {
+        if (! Auth::attempt($data + ['aktif' => true], $request->boolean('ingat'))) {
+            // Sandi benar tapi akun dinonaktifkan super admin: beri tahu dengan jelas.
+            $nonaktif = Auth::validate($data) && ! \App\Models\User::where('email', $data['email'])->value('aktif');
+
             return redirect()->route('login')
-                ->withErrors(['email' => 'Email atau password tidak cocok.'])
+                ->withErrors(['email' => $nonaktif ? 'Akun ini sedang dinonaktifkan. Hubungi super admin.' : 'Email atau password tidak cocok.'])
                 ->onlyInput('email');
         }
 

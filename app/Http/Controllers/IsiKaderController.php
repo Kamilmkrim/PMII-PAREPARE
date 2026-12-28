@@ -69,7 +69,8 @@ class IsiKaderController extends Controller
 
         Kader::create($data + $wilayah + ['status' => 'menunggu']);
 
-        return redirect()->route('isi-kader')->with('terkirim', $data['nama']);
+        // Alumni langsung masuk database tanpa validasi; kader aktif menunggu diperiksa rayon/komisariatnya.
+        return redirect()->route('isi-kader')->with(['terkirim' => $data['nama'], 'terkirim_alumni' => $alumni]);
     }
 
     /** Daftar anak wilayah: tanpa induk = provinsi; induk provinsi = kab/kota; dan seterusnya. */

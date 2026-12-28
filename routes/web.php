@@ -54,13 +54,20 @@ $admin = config('alamat.admin');
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware('auth')->prefix($admin . '/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
+Route::middleware(['auth', 'super'])->prefix($admin . '/akun-wilayah')->name('admin.akun-wilayah')->controller(\App\Http\Controllers\AkunWilayahController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('{pilihan}', 'store')->whereNumber('pilihan')->name('.store');
+    Route::put('akun/{user}', 'update')->whereNumber('user')->name('.update');
+    Route::delete('akun/{user}', 'destroy')->whereNumber('user')->name('.destroy');
+});
+
+Route::middleware(['auth', 'super'])->prefix($admin . '/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
     Route::get('/', 'index');
     Route::put('{bagian}', 'update')->name('.update');
     Route::delete('{bagian}', 'reset')->name('.reset');
 });
 
-Route::middleware('auth')->prefix($admin . '/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
+Route::middleware(['auth', 'super'])->prefix($admin . '/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('/', 'store')->name('.store');
     Route::put('{pilihan}', 'update')->name('.update');

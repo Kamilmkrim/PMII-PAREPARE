@@ -5,7 +5,7 @@
 <div class="adm-head">
   <div>
     <h1>{{ $r['label'] }}</h1>
-    <p>{{ $items->total() }} data{{ $q !== '' ? ' cocok dengan pencarian' : '' }}@if ($menunggu) · <span class="lencana lencana-menunggu">{{ $menunggu }} menunggu verifikasi</span>@endif</p>
+    <p>{{ $items->total() }} data{{ $q !== '' || ! empty($saring['nilai']) ? ' sesuai pencarian/saringan' : '' }}@if ($menunggu) · <span class="lencana lencana-menunggu">{{ $menunggu }} menunggu verifikasi</span>@endif</p>
   </div>
   <a class="btn btn-blue" href="{{ route('admin.create', [$resource] + $daftar) }}">+ Tambah {{ $r['singular'] }}</a>
 </div>
@@ -15,6 +15,25 @@
   <button class="btn btn-ghost btn-sm" type="submit">Cari</button>
   @if ($q !== '')<a class="linkbtn" href="{{ route('admin.index', $resource) }}">Hapus pencarian</a>@endif
 </form>
+
+@if (! empty($saring['pilihan']))
+  {{-- Saringan cepat kader: komisariat, rayon (mengikuti komisariat bila dipilih), dan status. --}}
+  <form class="adm-saring" method="GET" action="{{ route('admin.index', $resource) }}" aria-label="Saring {{ strtolower($r['label']) }}">
+    @if ($q !== '')<input type="hidden" name="q" value="{{ $q }}">@endif
+    @foreach ($saring['pilihan'] as $kolom => $daftar)
+      <select id="s-{{ $kolom }}" name="{{ $kolom }}" aria-label="Saring {{ $kolom }}" data-autosubmit
+              @if ($kolom === 'rayon' && isset($saring['pilihan']['komisariat'])) data-ikut="s-komisariat" data-bebas="1" data-peta="{{ json_encode($saring['peta'], JSON_UNESCAPED_UNICODE) }}" @endif>
+        <option value="">{{ ucfirst($kolom) }}: Semua</option>
+        @foreach ($daftar as $kunci => $teks)
+          @php($val = $kolom === 'status' ? $kunci : $teks)
+          <option value="{{ $val }}" @selected(($saring['nilai'][$kolom] ?? '') === (string) $val)>{{ $teks }}</option>
+        @endforeach
+      </select>
+    @endforeach
+    @if ($saring['nilai'])<a class="linkbtn" href="{{ route('admin.index', [$resource] + ($q !== '' ? ['q' => $q] : [])) }}">Hapus saringan</a>@endif
+    <noscript><button class="btn btn-ghost btn-sm" type="submit">Terapkan</button></noscript>
+  </form>
+@endif
 
 {{-- Hapus banyak: kotak centang di tiap baris terhubung ke form ini lewat atribut form="hapus-banyak". --}}
 <form id="hapus-banyak" method="POST" action="{{ route('admin.destroy.banyak', $resource) }}" data-hapus-banyak data-satuan="{{ $r['singular'] }}">
@@ -49,6 +68,10 @@
             @endif
             @foreach ($r['columns'] as $kolom => $label)
               @php($nilai = $item->{$kolom})
+              @if ($kolom === 'divalidasi_nama')
+                <td class="t-validasi">@if ($nilai){{ $nilai }}<small>{{ $item->divalidasi_pada?->translatedFormat('d M Y, H.i') }}</small>@else<span class="t-kosong">–</span>@endif</td>
+                @continue
+              @endif
               @if (isset($r['nilai_kolom'][$kolom]))
                 <td><span @class(['lencana', 'lencana-' . $nilai])>{{ $r['nilai_kolom'][$kolom][$nilai] ?? $nilai }}</span></td>
                 @continue

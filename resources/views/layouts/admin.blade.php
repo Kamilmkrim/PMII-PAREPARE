@@ -13,11 +13,9 @@
 </head>
 <body class="admin" @if(session('toast')) data-flash="{{ session('toast') }}" data-flash-jenis="{{ session('toast_jenis', 'success') }}" @endif>
 @php
-  $semua = \App\Admin\Resources::all();
-  $kelompok = [
-      'Konten website' => ['artikel', 'agenda', 'galeri', 'slide'],
-      'Organisasi' => ['pengurus', 'kader', 'buku'],
-  ];
+  $saya = auth()->user();
+  // Menu sesuai peran: super admin semua menu; akun komisariat/rayon hanya Kader Aktif dan Galeri.
+  $menu = \App\Admin\Akses::menu($saya);
   $aktif = request()->route('resource');
 @endphp
 
@@ -40,29 +38,29 @@
 
     <nav class="adm-nav" aria-label="Menu admin">
       <a href="{{ route('admin.dashboard') }}" @class(['on' => request()->routeIs('admin.dashboard')]) @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dasbor</a>
-      @foreach ($kelompok as $judul => $kunci)
+      @foreach ($menu as $judul => $isi)
         <p class="adm-nav-title">{{ $judul }}</p>
-        @foreach ($kunci as $key)
+        @foreach ($isi as $key => $m)
           <a href="{{ route('admin.index', $key) }}" @class(['on' => $aktif === $key]) @if($aktif === $key) aria-current="page" @endif>
-            {{ $semua[$key]['label'] }}
-            @php
-              $antre = ($semua[$key]['setujui'] ?? false) ? $semua[$key]['model']::where('status', 'menunggu')->count() : 0;
-            @endphp
+            {{ $m['label'] }}
             <span class="adm-angka">
-              @if ($antre)<span class="adm-antre" title="{{ $antre }} menunggu verifikasi"><span class="sr-only">, </span>{{ $antre }} baru</span>@endif
-              <span class="adm-count">{{ $semua[$key]['model']::count() }}</span>
+              @if ($m['antre'])<span class="adm-antre" title="{{ $m['antre'] }} menunggu verifikasi"><span class="sr-only">, </span>{{ $m['antre'] }} baru</span>@endif
+              <span class="adm-count">{{ $m['jumlah'] }}</span>
             </span>
           </a>
         @endforeach
       @endforeach
       <p class="adm-nav-title">Pengaturan</p>
-      <a href="{{ route('admin.teks') }}" @class(['on' => request()->routeIs('admin.teks')]) @if(request()->routeIs('admin.teks')) aria-current="page" @endif>Teks &amp; gambar situs</a>
-      <a href="{{ route('admin.pilihan') }}" @class(['on' => request()->routeIs('admin.pilihan')]) @if(request()->routeIs('admin.pilihan')) aria-current="page" @endif>Kategori &amp; pilihan</a>
+      @if ($saya->isSuper())
+        <a href="{{ route('admin.akun-wilayah') }}" @class(['on' => request()->routeIs('admin.akun-wilayah')]) @if(request()->routeIs('admin.akun-wilayah')) aria-current="page" @endif>Akun komisariat &amp; rayon</a>
+        <a href="{{ route('admin.teks') }}" @class(['on' => request()->routeIs('admin.teks')]) @if(request()->routeIs('admin.teks')) aria-current="page" @endif>Teks &amp; gambar situs</a>
+        <a href="{{ route('admin.pilihan') }}" @class(['on' => request()->routeIs('admin.pilihan')]) @if(request()->routeIs('admin.pilihan')) aria-current="page" @endif>Kategori &amp; pilihan</a>
+      @endif
       <a href="{{ route('admin.akun') }}" @class(['on' => request()->routeIs('admin.akun')]) @if(request()->routeIs('admin.akun')) aria-current="page" @endif>Akun saya</a>
     </nav>
 
     <div class="adm-user">
-      <p><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->email }}</small></p>
+      <p><b>{{ $saya->name }}</b><small>{{ $saya->labelPeran() }}</small><small>{{ $saya->email }}</small></p>
       <div class="adm-user-btns">
         <a class="btn btn-outline btn-sm" href="{{ route('beranda') }}" target="_blank" rel="noopener">Lihat situs</a>
         <form method="POST" action="{{ route('logout') }}">

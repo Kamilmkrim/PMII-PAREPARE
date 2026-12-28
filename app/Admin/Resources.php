@@ -99,6 +99,8 @@ class Resources
                 'public' => fn ($m) => route('galeri'),
                 // Saat menambah, kolom foto menerima banyak foto sekaligus; keterangan dan kategori berlaku untuk semuanya.
                 'unggah_banyak' => 'gambar',
+                // Akun komisariat/rayon hanya mengelola foto yang diunggahnya sendiri.
+                'catat_pembuat' => 'dibuat_oleh',
                 'fields' => [
                     'caption' => ['type' => 'text', 'label' => 'Keterangan foto', 'rules' => ['required', 'string', 'max:255']],
                     'kategori' => ['type' => 'select', 'label' => 'Kategori', 'options' => $list('kategori_galeri'), 'pilihan' => 'kategori_galeri', 'rules' => ['required']],
@@ -129,19 +131,21 @@ class Resources
             ],
             'kader' => [
                 'model' => Kader::class,
-                'label' => 'Kader',
+                'label' => 'Kader Aktif',
                 'singular' => 'kader',
+                'where' => ['keanggotaan' => 'kader'],
                 // Isian dari formulir publik (status "menunggu") tampil paling atas sampai disetujui.
                 'order_awal' => ['status', 'desc'],
                 'order' => ['nama', 'asc'],
                 'search' => ['nama', 'nim', 'no_wa'],
-                'columns' => ['nama' => 'Nama', 'keanggotaan' => 'Keanggotaan', 'komisariat' => 'Komisariat', 'jenjang' => 'Jenjang', 'status' => 'Status'],
-                'nilai_kolom' => ['status' => Kader::STATUS, 'keanggotaan' => Kader::KEANGGOTAAN],
+                'saring' => ['komisariat', 'rayon', 'status'],
+                'columns' => ['nama' => 'Nama', 'komisariat' => 'Komisariat', 'rayon' => 'Rayon', 'jenjang' => 'Jenjang', 'status' => 'Status', 'divalidasi_nama' => 'Divalidasi oleh'],
+                'nilai_kolom' => ['status' => Kader::STATUS],
                 'setujui' => true,
                 'public' => null,
                 'fields' => [
-                    'status' => ['type' => 'select', 'label' => 'Status', 'options' => Kader::STATUS, 'rules' => ['required'], 'help' => '"Menunggu verifikasi" berasal dari formulir publik dan belum tampil di halaman Data Kader.'],
-                    'keanggotaan' => ['type' => 'select', 'label' => 'Keanggotaan', 'options' => Kader::KEANGGOTAAN, 'rules' => ['required'], 'help' => 'Alumni: komisariat, rayon, jenjang, media sosial, hobi, minat, dan motto dikosongkan saat disimpan.'],
+                    'status' => ['type' => 'select', 'label' => 'Status', 'options' => Kader::STATUS, 'rules' => ['required'], 'help' => '"Menunggu verifikasi" berasal dari formulir publik dan belum tampil di halaman Data Kader. Mengubah ke Aktif mencatat nama Anda sebagai validator.'],
+                    'keanggotaan' => ['type' => 'select', 'label' => 'Keanggotaan', 'options' => Kader::KEANGGOTAAN, 'rules' => ['required'], 'bawaan' => 'kader', 'help' => 'Pilih Alumni untuk memindahkan data ini ke panel Data Alumni.'],
                     'nama' => ['type' => 'text', 'label' => 'Nama', 'rules' => ['required', 'string', 'max:255']],
                     'nim' => ['type' => 'text', 'label' => 'NIM', 'help' => 'Tidak wajib.', 'rules' => ['nullable', 'alpha_num', 'max:30', 'unique:kaders,nim,{id}']],
                     'tempat_lahir' => ['type' => 'text', 'label' => 'Tempat lahir', 'rules' => ['nullable', 'string', 'max:100']],
@@ -158,6 +162,27 @@ class Resources
                     'hobi' => ['type' => 'text', 'label' => 'Hobi', 'rules' => ['nullable', 'string', 'max:255']],
                     'minat_bakat' => ['type' => 'text', 'label' => 'Minat/bakat', 'rules' => ['nullable', 'string', 'max:255']],
                     'motto' => ['type' => 'text', 'label' => 'Motto', 'rules' => ['nullable', 'string', 'max:255']],
+                ],
+            ],
+            // Alumni masuk langsung tanpa validasi; hanya super admin yang melihat panel ini.
+            'alumni' => [
+                'model' => Kader::class,
+                'label' => 'Data Alumni',
+                'singular' => 'alumni',
+                'where' => ['keanggotaan' => 'alumni'],
+                'order' => ['nama', 'asc'],
+                'search' => ['nama', 'no_wa', 'kabupaten', 'kecamatan'],
+                'columns' => ['nama' => 'Nama', 'tahun_mapaba' => 'Tahun MAPABA', 'kabupaten' => 'Kab/Kota', 'no_wa' => 'Nomor WhatsApp'],
+                'public' => null,
+                'fields' => [
+                    'keanggotaan' => ['type' => 'select', 'label' => 'Keanggotaan', 'options' => Kader::KEANGGOTAAN, 'rules' => ['required'], 'bawaan' => 'alumni', 'help' => 'Pilih Kader aktif untuk memindahkan data ini ke panel Kader Aktif (lengkapi komisariat dan jenjangnya di sana).'],
+                    'nama' => ['type' => 'text', 'label' => 'Nama', 'rules' => ['required', 'string', 'max:255']],
+                    'tempat_lahir' => ['type' => 'text', 'label' => 'Tempat lahir', 'rules' => ['nullable', 'string', 'max:100']],
+                    'tanggal_lahir' => ['type' => 'date', 'label' => 'Tanggal lahir', 'rules' => ['nullable', 'date', 'before:today']],
+                    'kode_wilayah' => ['type' => 'wilayah', 'label' => 'Alamat'],
+                    'jalan' => ['type' => 'text', 'label' => 'Nama jalan', 'rules' => ['nullable', 'string', 'max:255']],
+                    'tahun_mapaba' => ['type' => 'number', 'label' => 'Tahun MAPABA', 'rules' => ['nullable', 'integer', 'min:1960', 'max:' . date('Y')]],
+                    'no_wa' => ['type' => 'text', 'label' => 'Nomor WhatsApp', 'rules' => ['nullable', 'regex:/^(\+?62|0)\s?8[\d\s-]{7,14}$/']],
                 ],
             ],
             'buku' => [
@@ -188,6 +213,6 @@ class Resources
 
     public static function keys(): array
     {
-        return ['slide', 'artikel', 'agenda', 'galeri', 'pengurus', 'kader', 'buku'];
+        return ['slide', 'artikel', 'agenda', 'galeri', 'pengurus', 'kader', 'alumni', 'buku'];
     }
 }
