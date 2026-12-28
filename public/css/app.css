@@ -722,6 +722,15 @@ tbody tr:last-child td{border-bottom:none}
 .t-utama{font-weight:600;white-space:normal;min-width:220px}
 .t-aksi{text-align:right}
 td.t-aksi{white-space:nowrap}
+/* Layar lebar: kolom aksi menempel di kanan, jadi tombol Ubah dan Hapus tetap terlihat walau tabelnya lebih lebar dari layar.
+   Di HP tidak dipakai, karena kolom yang menempel akan menutupi judul; di sana tabel tetap digeser seperti biasa. */
+@media (min-width:761px){
+  th.t-aksi,td.t-aksi{position:sticky;right:0;z-index:1}
+  td.t-aksi{background:#fff;box-shadow:-10px 0 12px -10px rgba(15,23,42,.25)}
+  tbody tr:hover td.t-aksi{background:var(--yellow-soft)}
+  tbody tr.baru-diubah td.t-aksi{animation:aksiDiubah 2.4s ease-out 1}
+}
+@keyframes aksiDiubah{0%,35%{background:var(--yellow-soft)}100%{background:#fff}}
 .aksi{display:flex;gap:14px;justify-content:flex-end;align-items:center}
 .aksi form{margin:0}
 td.t-empty{padding:36px 16px;text-align:center;color:var(--gray)}
