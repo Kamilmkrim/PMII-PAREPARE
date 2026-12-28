@@ -20,8 +20,8 @@
     @if (session('terkirim'))
       <div class="isi-kader-selesai" role="status" tabindex="-1" id="selesai">
         <span class="isi-kader-centang" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <h2>Terima kasih{{ is_string(session('terkirim')) ? ', ' . session('terkirim') : '' }}</h2>
-        <p>Data Anda sudah terkirim dan sedang menunggu diperiksa pengurus. Setelah disetujui, data Anda masuk ke database kader PC PMII Kota Parepare.</p>
+        <h2>Terima Kasih Sahabat{{ is_string(session('terkirim')) ? ' ' . session('terkirim') : '' }}</h2>
+        <p>Data Anda sudah terkirim dan sedang menunggu diperiksa pengurus. Setelah disetujui, data Anda masuk ke database PC PMII Kota Parepare.</p>
         <a class="btn btn-blue" href="{{ route('isi-kader') }}">Isi data kader lain</a>
       </div>
     @else
