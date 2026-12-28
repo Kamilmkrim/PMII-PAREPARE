@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['super' => \App\Http\Middleware\HanyaSuper::class, 'pengurus' => \App\Http\Middleware\BukanKader::class]);
+        $middleware->appendToGroup('web', \App\Http\Middleware\BuangQueryArray::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\HeaderKeamanan::class);
+        // Sandi diganti atau direset: sesi dan cookie "ingat saya" lain milik akun itu ikut keluar.
+        $middleware->appendToGroup('web', \Illuminate\Session\Middleware\AuthenticateSession::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\AkunAktif::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\HitungKunjungan::class);
     })

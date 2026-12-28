@@ -27,10 +27,26 @@ class KompresGambar
 
     public const KUALITAS_MIN = 70;
 
+    /** Jumlah piksel terbesar yang mau dibuka (lebar x tinggi), supaya kebutuhan memorinya tetap terbatas. */
+    public const PIKSEL_MAKS = 50_000_000;
+
+    /**
+     * Apakah file JPEG/WebP membawa blok metadata EXIF atau XMP. Cukup memeriksa awal file: di JPEG blok itu
+     * ada sebelum data gambar, di WebP berupa chunk "EXIF" atau "XMP ". Salah tebak hanya berarti file dikompres ulang.
+     */
+    private static function punyaMetadata(string $path): bool
+    {
+        $awal = (string) @file_get_contents($path, false, null, 0, 256 * 1024);
+
+        return str_contains($awal, "Exif\0\0") || str_contains($awal, 'http://ns.adobe.com/xap/')
+            || (str_starts_with($awal, 'RIFF') && (str_contains($awal, 'EXIF') || str_contains($awal, 'XMP ')));
+    }
+
     public static function simpan(UploadedFile $file, string $folder, int $sisi = self::SISI): string
     {
         $hasil = static::olah($file->getRealPath(), $sisi);
-        $asliPas = $hasil['asli_pas'] && $file->getSize() <= strlen($hasil['data']);
+        // File asli hanya dipakai bila tidak membawa metadata (EXIF/XMP: lokasi GPS, waktu, merek HP).
+        $asliPas = $hasil['asli_pas'] && $file->getSize() <= strlen($hasil['data']) && ! static::punyaMetadata($file->getRealPath());
 
         if ($asliPas) {
             return $file->store($folder, Media::nama());
@@ -52,6 +68,12 @@ class KompresGambar
             throw new RuntimeException('File bukan gambar yang bisa dibaca.');
         }
         [$w, $h] = $info;
+
+        // Gambar yang kecil ukuran filenya tetapi sangat besar ukuran pikselnya bisa menghabiskan memori server.
+        // Batas ini masih cukup untuk foto kamera 48 MP (8000 x 6000).
+        if ($w * $h > self::PIKSEL_MAKS) {
+            throw new RuntimeException('Ukuran gambar terlalu besar (maksimal sekitar 50 megapiksel). Kecilkan dulu lalu unggah lagi.');
+        }
 
         // Foto besar butuh memori lebar x tinggi x 4 byte (lebih untuk salinan). Naikkan batas seperlunya.
         $butuh = (int) ($w * $h * 4 * 2.5) + 64 * 1024 * 1024;

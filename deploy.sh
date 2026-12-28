@@ -35,6 +35,7 @@ main() {
 
   pasang_alamat_admin
   pakai_www
+  pakai_produksi
 
   echo "6/6 Memperbarui cache Laravel..."
   php artisan config:cache
@@ -55,6 +56,28 @@ pakai_www() {
     sed -i -E 's#^APP_URL=.*#APP_URL=https://www.pmiiparepare.id#' .env
     echo "   APP_URL diganti ke https://www.pmiiparepare.id"
   fi
+}
+
+# Nilai .env yang wajib di server: mode produksi, halaman error tanpa detail kode (APP_DEBUG=false),
+# dan cookie login hanya lewat HTTPS. .env.example berisi nilai untuk komputer sendiri, jadi .env server
+# yang disalin dari situ dibetulkan di sini setiap deploy.
+pakai_produksi() {
+  atur_env APP_ENV production
+  atur_env APP_DEBUG false
+  atur_env SESSION_SECURE_COOKIE true
+}
+
+atur_env() {
+  local kunci=$1 nilai=$2
+  if grep -qE "^${kunci}=\"?${nilai}\"?$" .env; then
+    return
+  fi
+  if grep -qE "^${kunci}=" .env; then
+    sed -i -E "s#^${kunci}=.*#${kunci}=${nilai}#" .env
+  else
+    printf '\n%s=%s\n' "$kunci" "$nilai" >> .env
+  fi
+  echo "   .env: ${kunci}=${nilai}"
 }
 
 # Alamat panel admin berupa kode acak 14 karakter di .env (ALAMAT_ADMIN). Dibuat sekali saja:

@@ -67,6 +67,15 @@ class Pilihan extends Model
     {
         $j = JenisPilihan::get($this->jenis);
 
-        return $j ? $j['model']::where($j['kolom'], $this->nama)->count() : 0;
+        if (! $j) {
+            return 0;
+        }
+        $q = $j['model']::where($j['kolom'], $this->nama);
+        // Kolom jenjang hanya menyimpan jenjang tertinggi; jenjang lain ada di daftar jenjang_formal.
+        if ($this->jenis === 'jenjang') {
+            $q->orWhere('jenjang_formal', 'like', '%' . json_encode($this->nama) . '%');
+        }
+
+        return $q->count();
     }
 }

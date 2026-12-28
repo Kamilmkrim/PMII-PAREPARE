@@ -1,9 +1,14 @@
 # BEGIN cache-pmii
-# Alamat utama situs memakai www: pmiiparepare.id dialihkan permanen (301) ke www.pmiiparepare.id,
-# halaman dan kode alamatnya tetap sama. Hanya berlaku untuk domain itu, jadi localhost tidak terpengaruh.
+# Alamat utama situs memakai www dan HTTPS: pmiiparepare.id (http atau https) dan http://www.pmiiparepare.id
+# dialihkan permanen (301) ke https://www.pmiiparepare.id, halaman dan kode alamatnya tetap sama.
+# Tanpa ini cookie login bisa terkirim tanpa enkripsi lewat http://www. Hanya berlaku untuk domain itu,
+# jadi localhost tidak terpengaruh.
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{HTTP_HOST} ^pmiiparepare\.id$ [NC]
+    RewriteRule ^ https://www.pmiiparepare.id%{REQUEST_URI} [L,R=301,NE]
+    RewriteCond %{HTTP_HOST} ^www\.pmiiparepare\.id$ [NC]
+    RewriteCond %{HTTPS} !=on
     RewriteRule ^ https://www.pmiiparepare.id%{REQUEST_URI} [L,R=301,NE]
 </IfModule>
 # Simpan file statis di browser pengunjung supaya kunjungan berikutnya tidak mengunduh ulang.

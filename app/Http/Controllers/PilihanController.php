@@ -48,10 +48,26 @@ class PilihanController extends Controller
         $indukBerubah = array_key_exists('induk_id', $data) && (int) $data['induk_id'] !== (int) $pilihan->induk_id;
 
         // Data yang memakai nama lama ikut diganti, supaya artikel/kader tidak kehilangan kategorinya.
-        DB::transaction(function () use ($pilihan, $baru, $lama) {
+        DB::transaction(function () use ($pilihan, $baru, $lama, $data, $indukBerubah) {
             $j = JenisPilihan::get($pilihan->jenis);
             $j['model']::where($j['kolom'], $lama)->update([$j['kolom'] => $baru]);
+
+            // Jenjang juga tersimpan di daftar jenjang_formal tiap kader. Tanpa ini jenjang yang diganti namanya
+            // hilang dari data kader saat kader itu disimpan lagi. Lewat query builder supaya hook model tidak jalan.
+            if ($pilihan->jenis === 'jenjang' && $lama !== $baru) {
+                DB::table('kaders')->where('jenjang_formal', 'like', '%' . json_encode($lama) . '%')->orderBy('id')
+                    ->each(function ($k) use ($lama, $baru) {
+                        $daftar = array_map(fn ($n) => $n === $lama ? $baru : $n, (array) json_decode($k->jenjang_formal, true));
+                        DB::table('kaders')->where('id', $k->id)->update(['jenjang_formal' => json_encode(array_values(array_unique($daftar)))]);
+                    });
+            }
+
             $pilihan->update(['nama' => $baru] + (array_key_exists('induk_id', $data) ? ['induk_id' => $data['induk_id']] : []));
+
+            // Rayon pindah komisariat: kader rayon itu ikut pindah, supaya akun komisariat lama tidak lagi melihatnya.
+            if ($pilihan->jenis === 'rayon' && $indukBerubah) {
+                DB::table('kaders')->where('rayon', $baru)->update(['komisariat' => Pilihan::find($data['induk_id'])?->nama]);
+            }
         });
 
         $pesan = match (true) {

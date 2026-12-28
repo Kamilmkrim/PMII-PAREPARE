@@ -102,7 +102,8 @@ const pakaiSwal = () => !!window.Swal && document.body.classList.contains('admin
 function toast(msg, jenis = 'success') {
   if (pakaiSwal()) {
     Swal.fire({
-      toast: true, position: 'top-end', icon: jenis, title: msg,
+      // titleText, bukan title: pesan bisa memuat nama dari isian publik, jadi harus tampil sebagai teks, bukan HTML.
+      toast: true, position: 'top-end', icon: jenis, titleText: msg,
       showConfirmButton: false, timer: 3200, timerProgressBar: true,
       customClass: { popup: 'swal-pmii-toast' },
       didOpen: el => { el.addEventListener('mouseenter', Swal.stopTimer); el.addEventListener('mouseleave', Swal.resumeTimer); },
@@ -309,7 +310,7 @@ document.addEventListener('click', async e => {
 async function tanya({ judul, teks, ok = 'Ya, hapus', bahaya = true }) {
   if (!pakaiSwal()) return confirm(teks);
   const hasil = await Swal.fire({
-    title: judul, text: teks, icon: bahaya ? 'warning' : 'question',
+    titleText: judul, text: teks, icon: bahaya ? 'warning' : 'question',
     showCancelButton: true, confirmButtonText: ok, cancelButtonText: 'Batal',
     reverseButtons: true, focusCancel: true, buttonsStyling: false,
     customClass: { popup: 'swal-pmii', actions: 'swal-pmii-aksi', confirmButton: 'btn ' + (bahaya ? 'btn-merah' : 'btn-blue'), cancelButton: 'btn btn-ghost' },

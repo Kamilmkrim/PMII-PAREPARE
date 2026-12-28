@@ -580,12 +580,14 @@ class AdminController extends Controller
                         break; // banyak foto: disimpan satu per satu oleh simpanBanyak()
                     }
                     if ($request->hasFile($name)) {
-                        $this->hapusGambar($item);
+                        // Foto baru diproses dulu; foto lama baru dihapus setelah berhasil, supaya unggahan yang gagal
+                        // tidak meninggalkan data yang menunjuk ke file yang sudah terhapus.
                         try {
                             $data[$name] = KompresGambar::simpan($request->file($name), $r['singular'] === 'foto' ? 'galeri' : Str::slug($r['label']), $f['sisi'] ?? KompresGambar::SISI);
                         } catch (\RuntimeException $e) {
                             throw ValidationException::withMessages([$name => $e->getMessage()]);
                         }
+                        $this->hapusGambar($item);
                     } elseif ($request->boolean('hapus_' . $name)) {
                         $this->hapusGambar($item);
                         $data[$name] = null;

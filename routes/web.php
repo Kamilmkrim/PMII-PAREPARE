@@ -25,7 +25,8 @@ Route::controller(SiteController::class)->group(function () use ($hal, $panjang)
     Route::middleware('auth')->controller(\App\Http\Controllers\KaderSayaController::class)->prefix($hal['kader'] . '/saya')->name('kader.saya')->group(function () {
         Route::get('/', 'tampil');
         Route::put('/', 'simpan')->name('.simpan');
-        Route::put('sandi', 'sandi')->name('.sandi');
+        // Dibatasi supaya sandi lama tidak bisa ditebak berulang-ulang dari sesi yang terbuka.
+        Route::put('sandi', 'sandi')->middleware('throttle:6,1')->name('.sandi');
     });
     Route::get($hal['perpus'], 'perpus')->name('perpus');
 
@@ -84,7 +85,7 @@ Route::middleware(['auth', 'pengurus', 'super'])->prefix($admin . '/pilihan')->n
 Route::middleware(['auth', 'pengurus'])->prefix($admin)->name('admin.')->controller(AdminController::class)->group(function () {
     Route::get('/', 'dashboard')->name('dashboard');
     Route::get('/akun', 'akun')->name('akun');
-    Route::put('/akun', 'simpanAkun')->name('akun.update');
+    Route::put('/akun', 'simpanAkun')->middleware('throttle:6,1')->name('akun.update');
     Route::whereIn('resource', Resources::keys())->group(function () {
         Route::get('{resource}', 'index')->name('index');
         Route::get('{resource}/baru', 'create')->name('create');

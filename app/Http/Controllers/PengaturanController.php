@@ -30,7 +30,7 @@ class PengaturanController extends Controller
         foreach ($b['fields'] as $kunci => $f) {
             $label[$nama($kunci)] = strtolower($f['label']);
             $rules[$nama($kunci)] = match ($f['type']) {
-                'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=8000,max_height=8000'],
                 'url' => ['nullable', 'url', 'max:500'],
                 'email' => ['nullable', 'email', 'max:255'],
                 'konten', 'textarea' => ['nullable', 'string', 'max:10000'],
