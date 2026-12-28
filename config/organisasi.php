@@ -16,6 +16,8 @@
 
 return [
     'nama' => 'PMII Kota Parepare',
+    // Domain email akun kader yang dibuat otomatis setelah divalidasi, misalnya muhammadrizal@pmiiparepare.id.
+    'domain_email' => 'pmiiparepare.id',
     'inisial' => 'P',
     // Gambar logo yang diunggah lewat admin (jalur di storage publik). Kosong = logo PMII bawaan di public/ikon.
     'logo' => null,
@@ -117,6 +119,7 @@ return [
         'kader' => ['judul' => 'Data Kader', 'teks' => 'Basis data kader Pengurus Cabang Pergerakan Mahasiswa Islam Indonesia Kota Parepare. Halaman ini hanya untuk pengurus yang sudah masuk.', 'gambar' => null],
         'perpus' => ['judul' => 'Perpustakaan', 'teks' => 'Koleksi buku dan bacaan yang dapat diakses oleh seluruh kader.', 'gambar' => null],
         'isi_kader' => ['judul' => 'Formulir Data Kader', 'teks' => 'Isi biodata Anda untuk basis data kader PC PMII Kota Parepare. Data diperiksa pengurus sebelum masuk ke database.', 'gambar' => null],
+        'kader_saya' => ['judul' => 'Data Pribadi Saya', 'teks' => 'Lihat dan perbarui biodata Anda sebagai kader PC PMII Kota Parepare.', 'gambar' => null],
     ],
 
     'login' => [

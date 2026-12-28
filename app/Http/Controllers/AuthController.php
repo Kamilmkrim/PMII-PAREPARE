@@ -37,6 +37,11 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        // Akun kader langsung ke data pribadinya; pengurus ke panel admin.
+        if (Auth::user()->isKader()) {
+            return redirect()->route('kader.saya')->with('toast', 'Selamat datang, Sahabat ' . Auth::user()->name . '.');
+        }
+
         return redirect()->intended(route('admin.dashboard'))->with('toast', 'Selamat datang, ' . Auth::user()->name . '.');
     }
 

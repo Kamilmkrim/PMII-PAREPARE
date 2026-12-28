@@ -21,6 +21,12 @@ Route::controller(SiteController::class)->group(function () use ($hal, $panjang)
     Route::get($hal['agenda'], 'agenda')->name('agenda');
     Route::get($hal['blog'], 'blog')->name('blog');
     Route::get($hal['kader'], 'kader')->middleware('auth')->name('kader');
+    // Akun kader: data pribadi sendiri (lihat, ubah, ganti sandi).
+    Route::middleware('auth')->controller(\App\Http\Controllers\KaderSayaController::class)->prefix($hal['kader'] . '/saya')->name('kader.saya')->group(function () {
+        Route::get('/', 'tampil');
+        Route::put('/', 'simpan')->name('.simpan');
+        Route::put('sandi', 'sandi')->name('.sandi');
+    });
     Route::get($hal['perpus'], 'perpus')->name('perpus');
 
     // Halaman detail: satu kode per data, panjangnya dibedakan per jenis supaya tidak bertabrakan.
@@ -54,20 +60,20 @@ $admin = config('alamat.admin');
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'super'])->prefix($admin . '/akun-wilayah')->name('admin.akun-wilayah')->controller(\App\Http\Controllers\AkunWilayahController::class)->group(function () {
+Route::middleware(['auth', 'pengurus', 'super'])->prefix($admin . '/akun-wilayah')->name('admin.akun-wilayah')->controller(\App\Http\Controllers\AkunWilayahController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('{pilihan}', 'store')->whereNumber('pilihan')->name('.store');
     Route::put('akun/{user}', 'update')->whereNumber('user')->name('.update');
     Route::delete('akun/{user}', 'destroy')->whereNumber('user')->name('.destroy');
 });
 
-Route::middleware(['auth', 'super'])->prefix($admin . '/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
+Route::middleware(['auth', 'pengurus', 'super'])->prefix($admin . '/teks-situs')->name('admin.teks')->controller(PengaturanController::class)->group(function () {
     Route::get('/', 'index');
     Route::put('{bagian}', 'update')->name('.update');
     Route::delete('{bagian}', 'reset')->name('.reset');
 });
 
-Route::middleware(['auth', 'super'])->prefix($admin . '/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
+Route::middleware(['auth', 'pengurus', 'super'])->prefix($admin . '/pilihan')->name('admin.pilihan')->controller(PilihanController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('/', 'store')->name('.store');
     Route::put('{pilihan}', 'update')->name('.update');
@@ -75,7 +81,7 @@ Route::middleware(['auth', 'super'])->prefix($admin . '/pilihan')->name('admin.p
     Route::delete('{pilihan}', 'destroy')->name('.destroy');
 });
 
-Route::middleware('auth')->prefix($admin)->name('admin.')->controller(AdminController::class)->group(function () {
+Route::middleware(['auth', 'pengurus'])->prefix($admin)->name('admin.')->controller(AdminController::class)->group(function () {
     Route::get('/', 'dashboard')->name('dashboard');
     Route::get('/akun', 'akun')->name('akun');
     Route::put('/akun', 'simpanAkun')->name('akun.update');
@@ -89,5 +95,6 @@ Route::middleware('auth')->prefix($admin)->name('admin.')->controller(AdminContr
         Route::delete('{resource}', 'destroyBanyak')->name('destroy.banyak');
         Route::patch('{resource}/setujui', 'setujui')->name('setujui.banyak');
         Route::patch('{resource}/{id}/setujui', 'setujui')->whereNumber('id')->name('setujui');
+        Route::patch('{resource}/{id}/sandi-kader', 'sandiKader')->whereNumber('id')->name('sandi-kader');
     });
 });

@@ -41,7 +41,7 @@ class TeksSitus
         }
 
         $halaman = [];
-        foreach (['blog' => 'Blog', 'agenda' => 'Agenda', 'galeri' => 'Galeri', 'pengurus' => 'Struktur Pengurus', 'kader' => 'Data Kader', 'perpus' => 'Perpustakaan', 'isi_kader' => 'Formulir Data Kader'] as $k => $nama) {
+        foreach (['blog' => 'Blog', 'agenda' => 'Agenda', 'galeri' => 'Galeri', 'pengurus' => 'Struktur Pengurus', 'kader' => 'Data Kader', 'perpus' => 'Perpustakaan', 'isi_kader' => 'Formulir Data Kader', 'kader_saya' => 'Data Pribadi Kader'] as $k => $nama) {
             $halaman["halaman.$k.judul"] = ['label' => "$nama: judul", 'type' => 'text'];
             $halaman["halaman.$k.teks"] = ['label' => "$nama: teks pengantar", 'type' => 'textarea'];
             $halaman["halaman.$k.gambar"] = ['label' => "$nama: gambar latar", 'type' => 'image', 'sisi' => 1920, 'help' => 'Foto mendatar. Kosong = ilustrasi.'];

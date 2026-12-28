@@ -8,6 +8,44 @@
   </div>
 </div>
 
+@if ($item->exists && $item instanceof \App\Models\Kader && $item->keanggotaan === 'kader' && $item->status === 'aktif')
+  {{-- Akun login kader: dibuat otomatis setelah divalidasi. Sandi awal bisa disalin sampai kader menggantinya sendiri. --}}
+  <section class="panel akun-kader" id="akun-kader" aria-labelledby="akun-kader-judul">
+    <div class="panel-head"><h2 id="akun-kader-judul">Akun login kader</h2></div>
+    @if ($item->akun)
+      <div class="akun-kader-baris">
+        <span class="akun-kader-label">Email</span>
+        <code>{{ $item->akun->email }}</code>
+        <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ $item->akun->email }}" data-copy-pesan="Email disalin">Salin email</button>
+      </div>
+      <div class="akun-kader-baris">
+        <span class="akun-kader-label">Sandi</span>
+        @if ($item->sandi_awal)
+          <code>{{ $item->sandi_awal }}</code>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ $item->sandi_awal }}" data-copy-pesan="Sandi disalin">Salin sandi</button>
+        @else
+          <span class="akun-kader-ket">Sudah diganti oleh kader sendiri.</span>
+        @endif
+      </div>
+      <div class="akun-kader-aksi">
+        <button class="btn btn-blue btn-sm" type="button" data-copy="Akun Data Kader PMII Kota Parepare&#10;Masuk: {{ route('login') }}&#10;Email: {{ $item->akun->email }}@if ($item->sandi_awal)&#10;Sandi: {{ $item->sandi_awal }}@endif" data-copy-pesan="Email dan sandi disalin, siap dikirim ke kader">Salin semua untuk dikirim</button>
+        <form method="POST" action="{{ route('admin.sandi-kader', [$resource, $item->id]) }}" data-confirm="Buat sandi baru untuk {{ $item->nama }}? Sandi lama langsung tidak berlaku." data-confirm-judul="Atur ulang sandi?" data-confirm-ok="Ya, buat sandi baru">
+          @csrf @method('PATCH')
+          @foreach ($daftar as $kunci => $nilaiDaftar)<input type="hidden" name="{{ in_array($kunci, ['komisariat', 'rayon', 'status'], true) ? 'saring_' . $kunci : $kunci }}" value="{{ $nilaiDaftar }}">@endforeach
+          <button class="btn btn-ghost btn-sm" type="submit">Buat sandi baru</button>
+        </form>
+      </div>
+      <p class="f-help">Kader masuk lewat halaman Log in, lalu bisa melihat Data Kader dan mengubah data pribadinya sendiri.</p>
+    @else
+      <p class="panel-empty">Akun belum dibuat.</p>
+      <form method="POST" action="{{ route('admin.sandi-kader', [$resource, $item->id]) }}">
+        @csrf @method('PATCH')
+        <button class="btn btn-blue btn-sm" type="submit">Buat akun kader</button>
+      </form>
+    @endif
+  </section>
+@endif
+
 <form class="panel admin-form" method="POST" enctype="multipart/form-data"
       action="{{ $item->exists ? route('admin.update', [$resource, $item->id]) : route('admin.store', $resource) }}">
   @csrf

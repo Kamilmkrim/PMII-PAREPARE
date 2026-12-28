@@ -24,11 +24,12 @@ class User extends Authenticatable
         'password',
         'peran',
         'pilihan_id',
+        'kader_id',
         'aktif',
     ];
 
     /** Super admin mengelola semuanya; akun komisariat dan rayon hanya melihat kader wilayahnya dan galeri miliknya. */
-    public const PERAN = ['super' => 'Super admin', 'komisariat' => 'Komisariat', 'rayon' => 'Rayon'];
+    public const PERAN = ['super' => 'Super admin', 'komisariat' => 'Komisariat', 'rayon' => 'Rayon', 'kader' => 'Kader'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -60,6 +61,18 @@ class User extends Authenticatable
         return $this->belongsTo(Pilihan::class);
     }
 
+    /** Data kader milik akun kader. */
+    public function kader()
+    {
+        return $this->belongsTo(Kader::class);
+    }
+
+    /** Akun kader tidak masuk panel admin; hanya halaman Data Kader dan data pribadinya. */
+    public function isKader(): bool
+    {
+        return $this->peran === 'kader';
+    }
+
     public function isSuper(): bool
     {
         return $this->peran === 'super';
@@ -68,7 +81,7 @@ class User extends Authenticatable
     /** Nama komisariat/rayon akun ini, misalnya "Rayon FUAD IAIN Parepare"; null untuk super admin. */
     public function wilayah(): ?string
     {
-        return $this->isSuper() ? null : $this->pilihan?->nama;
+        return in_array($this->peran, ['komisariat', 'rayon'], true) ? $this->pilihan?->nama : null;
     }
 
     /** Nama komisariat akun: komisariatnya sendiri, atau komisariat induk rayonnya. */

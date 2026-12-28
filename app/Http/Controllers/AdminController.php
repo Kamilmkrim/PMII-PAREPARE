@@ -248,6 +248,10 @@ class AdminController extends Controller
         $jumlah = $ids ? Akses::query($resource, $r)->whereIn('id', $ids)->where('status', 'menunggu')->update([
             'status' => 'aktif', 'divalidasi_oleh' => $u->id, 'divalidasi_nama' => $u->namaJejak(), 'divalidasi_pada' => now(),
         ]) : 0;
+        // Kader yang baru disetujui langsung dibuatkan akun login (update massal tidak memicu event model).
+        if ($jumlah) {
+            Akses::query($resource, $r)->whereIn('id', $ids)->where('status', 'aktif')->doesntHave('akun')->get()->each->buatAkun();
+        }
 
         $pesan = $jumlah
             ? $jumlah . ' ' . $r['singular'] . ' disetujui dan kini tampil di halaman Data Kader.'
@@ -256,6 +260,18 @@ class AdminController extends Controller
             ->with(['toast' => $pesan, 'toast_jenis' => $jumlah ? 'success' : 'info']);
 
         return $id && $jumlah ? $kembali->with('diubah', $id) : $kembali;
+    }
+
+    /** Membuat sandi baru untuk akun login kader (misalnya kader lupa sandi). Sandi tampil di formulir untuk disalin. */
+    public function sandiKader(Request $request, string $resource, int $id)
+    {
+        $r = $this->resource($resource);
+        $item = Akses::query($resource, $r)->findOrFail($id);
+        abort_unless($item instanceof Kader && $item->keanggotaan === 'kader' && $item->status === 'aktif', 404);
+        $item->aturUlangSandi();
+
+        return redirect()->to(route('admin.edit', [$resource, $id] + $this->posisiDaftar($request)) . '#akun-kader')
+            ->with('toast', 'Sandi baru dibuat. Salin dan berikan ke ' . $item->nama . '.');
     }
 
     /** Menghapus beberapa data sekaligus dari kotak centang di daftar admin. */

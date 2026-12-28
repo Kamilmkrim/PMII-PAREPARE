@@ -1020,3 +1020,22 @@ a.lencana{text-decoration:none}
   .akw-form{grid-template-columns:1fr}
   .akw-anak{margin-left:4px;padding-left:10px}
 }
+
+/* Akun login kader (admin) dan halaman data pribadi kader */
+.akun-kader{max-width:760px;margin-bottom:20px}
+.akun-kader-baris{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.akun-kader-label{width:64px;font-size:13px;font-weight:700;color:var(--gray)}
+.akun-kader-baris code{flex:1 1 200px;padding:8px 12px;border-radius:10px;background:#f1f5f9;font-size:15px;word-break:break-all}
+.akun-kader-ket{font-size:14px;color:var(--gray)}
+.akun-kader-aksi{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.akun-kader .btn{min-height:44px}
+.saya{max-width:960px;display:grid;gap:22px}
+.saya-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:0}
+.saya-info div{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.saya-info dt{font-size:13px;font-weight:700;color:var(--gray)}
+.saya-info dd{margin:0;font-weight:600}
+@media (max-width:640px){.saya-info{grid-template-columns:1fr}}
+.saya-judul{margin:0 0 6px;font-size:22px}
+.saya .isi-kader-kelompok > .f-help{margin-bottom:8px}
+.isi-kader-kelompok .f-row input[type=password]{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;outline:none}
+.isi-kader-kelompok .f-row input[type=password]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,216,.18)}

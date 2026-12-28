@@ -11,6 +11,12 @@
       @endforeach
     </div>
 
+    @if (auth()->user()->isKader())
+      <div class="bagikan-formulir">
+        <p><b>Data pribadi Anda</b> Lihat biodata lengkap Anda, perbarui alamat atau kontak, dan ganti sandi.</p>
+        <div class="bagikan-formulir-aksi"><a class="btn btn-blue btn-sm" href="{{ route('kader.saya') }}">Buka data saya</a></div>
+      </div>
+    @else
     {{-- Tautan formulir publik untuk dibagikan pengurus ke kader (grup WhatsApp dan sebagainya). --}}
     <div class="bagikan-formulir">
       <p><b>Formulir data kader</b> Bagikan tautan ini agar kader mengisi biodatanya sendiri. Isian masuk ke admin untuk diperiksa dulu.</p>
@@ -19,6 +25,7 @@
         <button class="btn btn-blue btn-sm" type="button" data-copy="{{ route('isi-kader') }}">Salin tautan</button>
       </div>
     </div>
+    @endif
 
     <form class="filters" method="GET" action="{{ route('kader') }}">
       <div class="field"><input type="search" name="cari" placeholder="Cari nama lalu Enter" value="{{ $f['cari'] }}" aria-label="Cari nama"></div>

@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['super' => \App\Http\Middleware\HanyaSuper::class]);
+        $middleware->alias(['super' => \App\Http\Middleware\HanyaSuper::class, 'pengurus' => \App\Http\Middleware\BukanKader::class]);
         $middleware->appendToGroup('web', \App\Http\Middleware\AkunAktif::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

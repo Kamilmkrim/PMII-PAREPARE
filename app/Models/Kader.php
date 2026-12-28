@@ -21,6 +21,7 @@ class Kader extends Model
 
     protected $casts = [
         'divalidasi_pada' => 'datetime',
+        'sandi_awal' => 'encrypted',
         'tanggal_lahir' => 'date:Y-m-d',
         'tahun_mapaba' => 'integer',
         'jenjang_formal' => 'array',
@@ -55,6 +56,79 @@ class Kader extends Model
             $informal = collect((array) $k->jenjang_informal)->map(fn ($j) => trim((string) $j))->filter()->unique()->values()->all();
             $k->jenjang_informal = $informal ?: null;
         });
+
+        // Setelah divalidasi, akun login kader dibuat otomatis. Pindah ke alumni: akun kadernya dihapus.
+        static::saved(function (Kader $k) {
+            if ($k->keanggotaan === 'alumni') {
+                User::where('kader_id', $k->id)->delete();
+                if ($k->sandi_awal) {
+                    $k->forceFill(['sandi_awal' => null])->saveQuietly();
+                }
+            } elseif ($k->status === 'aktif') {
+                $k->buatAkun();
+            }
+        });
+    }
+
+    /** Akun login kader (dibuat otomatis setelah divalidasi). */
+    public function akun()
+    {
+        return $this->hasOne(User::class);
+    }
+
+    /**
+     * Membuat akun login untuk kader aktif yang sudah divalidasi, bila belum ada.
+     * Email: dua kata pertama nama, huruf kecil tanpa spasi, @domain organisasi (ditambah angka bila sudah dipakai).
+     * Sandi: 10 karakter acak, disimpan terenkripsi di sandi_awal supaya pengurus bisa menyalinnya.
+     */
+    public function buatAkun(): ?User
+    {
+        if ($this->keanggotaan !== 'kader' || $this->status !== 'aktif') {
+            return null;
+        }
+        if ($ada = User::where('kader_id', $this->id)->first()) {
+            return $ada;
+        }
+
+        $domain = config('organisasi.domain_email', 'pmiiparepare.id');
+        $kata = array_slice(preg_split('/\s+/', trim(\Illuminate\Support\Str::ascii($this->nama))), 0, 2);
+        $dasar = strtolower(preg_replace('/[^a-z0-9]/i', '', implode('', $kata))) ?: 'kader';
+        $email = $dasar . '@' . $domain;
+        for ($i = 2; User::where('email', $email)->exists(); $i++) {
+            $email = $dasar . $i . '@' . $domain;
+        }
+
+        $sandi = static::sandiAcak();
+        $user = User::create(['name' => $this->nama, 'email' => $email, 'password' => $sandi, 'peran' => 'kader', 'kader_id' => $this->id, 'aktif' => true]);
+        $this->forceFill(['sandi_awal' => $sandi])->saveQuietly();
+
+        return $user;
+    }
+
+    /** Membuat sandi baru untuk akun kader (misalnya kader lupa sandi); sandi tampil lagi untuk disalin pengurus. */
+    public function aturUlangSandi(): ?string
+    {
+        $user = $this->akun ?? $this->buatAkun();
+        if (! $user) {
+            return null;
+        }
+        $sandi = static::sandiAcak();
+        $user->forceFill(['password' => $sandi])->save();
+        $this->forceFill(['sandi_awal' => $sandi])->saveQuietly();
+
+        return $sandi;
+    }
+
+    /** Sandi mudah dibaca dan diketik ulang: tanpa huruf/angka yang mirip (0/O, 1/l/I). */
+    public static function sandiAcak(int $panjang = 10): string
+    {
+        $huruf = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $hasil = '';
+        for ($i = 0; $i < $panjang; $i++) {
+            $hasil .= $huruf[random_int(0, strlen($huruf) - 1)];
+        }
+
+        return $hasil;
     }
 
     public function scopeAktif($query)
@@ -70,6 +144,9 @@ class Kader extends Model
     {
         if (! $u || $u->isSuper()) {
             return $query;
+        }
+        if ($u->peran === 'kader') {
+            return $query->where('keanggotaan', 'kader');
         }
         $kolom = ['komisariat' => 'komisariat', 'rayon' => 'rayon'][$u->peran] ?? null;
         $wilayah = $u->wilayah();

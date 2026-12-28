@@ -292,8 +292,17 @@ window.addEventListener('keydown', e => {
 document.addEventListener('click', async e => {
   const c = e.target.closest('[data-copy]');
   if (!c) return;
-  try { await navigator.clipboard.writeText(c.dataset.copy); toast('Tautan disalin'); }
-  catch { toast('Tidak bisa menyalin. Salin dari bilah alamat.'); }
+  const pesan = c.dataset.copyPesan || 'Tautan disalin';
+  try { await navigator.clipboard.writeText(c.dataset.copy); toast(pesan); return; } catch {}
+  // Cadangan untuk browser yang menolak Clipboard API: salin lewat kotak teks sementara.
+  const t = Object.assign(document.createElement('textarea'), { value: c.dataset.copy, readOnly: true });
+  t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.append(t);
+  t.select();
+  const ok = document.execCommand('copy');
+  t.remove();
+  c.focus();
+  toast(ok ? pesan : 'Tidak bisa menyalin otomatis. Pilih teksnya lalu salin manual.');
 });
 // Konfirmasi sebelum menghapus atau mengembalikan isian. Admin memakai dialog SweetAlert2;
 // tanpa SweetAlert2 jatuh ke confirm() bawaan browser.
