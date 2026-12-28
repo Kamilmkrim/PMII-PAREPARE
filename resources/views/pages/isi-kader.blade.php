@@ -62,7 +62,12 @@
           <legend>Kaderisasi</legend>
           <div class="isi-kader-grid">
             @include('partials.isian-kader', ['nama' => 'komisariat', 'label' => 'Asal komisariat', 'jenis' => 'select', 'wajib' => true, 'pilihan' => $komisariat, 'khusus' => true])
-            @include('partials.isian-kader', ['nama' => 'rayon', 'label' => 'Asal rayon', 'jenis' => 'select', 'wajib' => true, 'pilihan' => $rayon, 'khusus' => true])
+            {{-- Rayon mengikuti komisariat (lihat data-ikut di app.js). Tanpa JavaScript: rayon komisariat terpilih, atau semua rayon. --}}
+            @include('partials.isian-kader', ['nama' => 'rayon', 'label' => 'Asal rayon', 'jenis' => 'select', 'wajib' => true, 'khusus' => true,
+                'pilihan' => old('komisariat') ? ($petaRayon[old('komisariat')] ?? []) : collect($petaRayon)->flatten()->all(),
+                'petunjuk' => 'Daftar rayon mengikuti komisariat yang dipilih.',
+                'atr' => ['data-ikut' => 'f-komisariat', 'data-peta' => json_encode($petaRayon, JSON_UNESCAPED_UNICODE), 'data-wajib' => '1',
+                          'data-teks-induk' => 'Pilih komisariat dulu', 'data-teks-kosong' => 'Komisariat ini belum punya rayon']])
 
             {{-- Jenjang kaderisasi: formal (jenjang resmi, boleh lebih dari satu) dan/atau informal (ditulis sendiri, boleh lebih dari satu). --}}
             <fieldset class="jenjang isi-kader-penuh" data-khusus-kader data-jenjang @if ($galatJenis) aria-describedby="g-jenjang" @endif>

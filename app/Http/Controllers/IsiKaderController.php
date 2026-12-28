@@ -21,6 +21,7 @@ class IsiKaderController extends Controller
         return view('pages.isi-kader', [
             'komisariat' => Pilihan::daftar('komisariat'),
             'rayon' => Pilihan::daftar('rayon'),
+            'petaRayon' => Pilihan::rayonPerKomisariat(),
             'jenjang' => Pilihan::daftar('jenjang'),
             'provinsi' => Wilayah::whereNull('induk')->orderBy('nama')->get(['kode', 'nama']),
         ]);
@@ -34,7 +35,11 @@ class IsiKaderController extends Controller
         }
 
         $alumni = $request->input('keanggotaan') === 'alumni';
-        $data = $request->validate(static::aturan($alumni), static::pesan(), static::label());
+        $data = $request->validate(static::aturan($alumni, $request->input('komisariat')), static::pesan(), static::label());
+        // Komisariat yang belum punya rayon: rayon dikosongkan.
+        if (! $alumni && ! Pilihan::rayonUntuk($data['komisariat'] ?? null)) {
+            $data['rayon'] = null;
+        }
         // Jenis jenjang hanya penanda isian mana yang dipakai; yang disimpan daftar jenjangnya.
         if (! $alumni) {
             $data['jenjang_formal'] = ! empty($data['jenis_formal']) ? $data['jenjang_formal'] ?? [] : [];
@@ -80,8 +85,9 @@ class IsiKaderController extends Controller
      * Aturan isian. Kader aktif mengisi komisariat, rayon, jenjang (formal dan/atau informal), media sosial,
      * dan boleh mengisi hobi/minat/motto. Alumni cukup data diri, alamat, tahun MAPABA, dan nomor WhatsApp.
      */
-    public static function aturan(bool $alumni = false): array
+    public static function aturan(bool $alumni = false, ?string $komisariat = null): array
     {
+        $rayonKomisariat = Pilihan::rayonUntuk($komisariat);
         $tahun = (int) date('Y');
         $umum = [
             'keanggotaan' => ['required', Rule::in(array_keys(Kader::KEANGGOTAAN))],
@@ -99,7 +105,8 @@ class IsiKaderController extends Controller
 
         return $umum + [
             'komisariat' => ['required', Rule::in(Pilihan::daftar('komisariat'))],
-            'rayon' => ['required', Rule::in(Pilihan::daftar('rayon'))],
+            // Rayon wajib dan harus milik komisariat yang dipilih; komisariat tanpa rayon boleh lanjut tanpa rayon.
+            'rayon' => $rayonKomisariat ? ['required', Rule::in($rayonKomisariat)] : ['nullable'],
             'jenis_formal' => ['nullable', 'boolean', 'required_without:jenis_informal'],
             'jenis_informal' => ['nullable', 'boolean'],
             'jenjang_formal' => ['exclude_unless:jenis_formal,1', 'required', 'array', 'max:10'],
@@ -128,6 +135,7 @@ class IsiKaderController extends Controller
             'jenjang_informal.required' => 'Tulis minimal satu kaderisasi informal yang sudah diikuti.',
             'jenjang_informal.max' => 'Kaderisasi informal paling banyak 10.',
             'keanggotaan.required' => 'Pilih status: kader aktif atau alumni.',
+            'rayon.in' => 'Rayon ini bukan bagian dari komisariat yang dipilih. Pilih ulang rayon.',
         ];
     }
 

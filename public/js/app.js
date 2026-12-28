@@ -436,6 +436,34 @@ $$('[data-wilayah]').forEach(kotak => {
   }));
 });
 
+/* ==================== DROPDOWN BERTINGKAT DARI DATABASE (RAYON MENGIKUTI KOMISARIAT) ==================== */
+// select[data-ikut="id-induk"] berisi pilihan sesuai nilai induknya; peta diambil dari data-peta (JSON).
+// Induk belum dipilih: dikunci. Induk tanpa anak (komisariat tanpa rayon): dikunci dan tidak wajib, jadi tetap bisa lanjut.
+$$('select[data-ikut]').forEach(sel => {
+  const induk = document.getElementById(sel.dataset.ikut);
+  if (!induk) return;
+  let peta = {};
+  try { peta = JSON.parse(sel.dataset.peta || '{}'); } catch { return; }
+  const bintang = sel.labels?.[0]?.querySelector('.req');
+  const placeholder = sel.options[0]?.textContent || '';
+  const terapkan = () => {
+    const nilai = sel.value;
+    const daftar = induk.value ? (peta[induk.value] || []) : null;
+    let teks = placeholder;
+    if (!daftar) teks = sel.dataset.teksInduk || placeholder;
+    else if (!daftar.length) teks = sel.dataset.teksKosong || placeholder;
+    sel.replaceChildren(new Option(teks, ''), ...(daftar || []).map(n => new Option(n, n)));
+    if (daftar && daftar.includes(nilai)) sel.value = nilai;
+    const kunci = !daftar || !daftar.length;
+    sel.dataset.kunci = kunci ? '1' : '';
+    sel.disabled = kunci || !!sel.closest('[hidden]');
+    sel.required = !kunci && sel.dataset.wajib === '1';
+    if (bintang) bintang.hidden = kunci;
+  };
+  induk.addEventListener('change', terapkan);
+  terapkan();
+});
+
 /* ==================== FORMULIR KADER: STATUS, JENJANG, TAHUN ==================== */
 // Status "Alumni" menyembunyikan isian khusus kader aktif (komisariat, rayon, jenjang, media sosial, Tentang Anda).
 // Isian yang tersembunyi juga dinonaktifkan, jadi tidak ikut terkirim dan tidak menghalangi kirim.
@@ -467,7 +495,7 @@ if (formKader) {
     jenisPilih.forEach(c => { panel(c.dataset.jenisPilih).hidden = !c.checked; });
     // Kontrol di dalam bagian yang tersembunyi dinonaktifkan; yang tampil diaktifkan lagi.
     formKader.querySelectorAll('[data-khusus-kader] :is(input,select,button), [data-jenis-panel] :is(input,button)').forEach(c => {
-      c.disabled = !!c.closest('[hidden]');
+      c.disabled = !!c.closest('[hidden]') || c.dataset.kunci === '1';
     });
     if (tambahInformal) tambahInformal.hidden = daftarInformal.children.length >= MAKS_INFORMAL;
     periksaJenjang();

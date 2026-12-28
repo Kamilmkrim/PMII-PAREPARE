@@ -149,7 +149,7 @@ class Resources
                     'kode_wilayah' => ['type' => 'wilayah', 'label' => 'Alamat'],
                     'jalan' => ['type' => 'text', 'label' => 'Nama jalan', 'rules' => ['nullable', 'string', 'max:255']],
                     'komisariat' => ['type' => 'select', 'label' => 'Komisariat', 'options' => $list('komisariat'), 'pilihan' => 'komisariat', 'rules' => ['nullable']],
-                    'rayon' => ['type' => 'select', 'label' => 'Rayon', 'options' => $list('rayon'), 'pilihan' => 'rayon', 'rules' => ['nullable']],
+                    'rayon' => ['type' => 'select', 'label' => 'Rayon', 'options' => $list('rayon'), 'pilihan' => 'rayon', 'rules' => ['nullable'], 'ikut' => 'komisariat', 'peta' => Pilihan::rayonPerKomisariat(), 'help' => 'Mengikuti komisariat yang dipilih.'],
                     'jenjang_formal' => ['type' => 'centang', 'label' => 'Jenjang formal', 'options' => $list('jenjang'), 'pilihan' => 'jenjang', 'help' => 'Boleh lebih dari satu. Jenjang tertinggi tampil di halaman Data Kader.'],
                     'jenjang_informal' => ['type' => 'tags', 'label' => 'Kaderisasi informal', 'help' => 'Pisahkan dengan koma, misalnya: Sekolah Islam Gender, Pelatihan Jurnalistik', 'rules' => ['nullable', 'string', 'max:1000']],
                     'tahun_mapaba' => ['type' => 'number', 'label' => 'Tahun MAPABA', 'rules' => ['nullable', 'integer', 'min:1960', 'max:' . date('Y')]],

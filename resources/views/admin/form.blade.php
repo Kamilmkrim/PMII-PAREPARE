@@ -58,7 +58,8 @@
           <textarea id="f-{{ $name }}" name="{{ $name }}" rows="{{ $f['rows'] ?? 4 }}" @required($wajib) @if($err) aria-invalid="true" @endif>{{ $nilai }}</textarea>
           @break
         @case('select')
-          <select id="f-{{ $name }}" name="{{ $name }}" @required($wajib) @if($err) aria-invalid="true" @endif>
+          <select id="f-{{ $name }}" name="{{ $name }}" @required($wajib) @if($err) aria-invalid="true" @endif
+                  @if (!empty($f['ikut'])) data-ikut="f-{{ $f['ikut'] }}" data-peta="{{ json_encode($f['peta'], JSON_UNESCAPED_UNICODE) }}" data-wajib="0" data-teks-induk="Pilih {{ strtolower($r['fields'][$f['ikut']]['label'] ?? '') }} dulu" data-teks-kosong="Belum ada {{ strtolower($f['label']) }} untuk pilihan ini" @endif>
             <option value="">{{ isset($f['bawaan']) ? 'Otomatis' : 'Pilih ' . strtolower($f['label']) }}</option>
             @foreach ($f['options'] as $val => $teks)
               <option value="{{ $val }}" @selected((string) $nilai === (string) $val)>{{ $teks }}</option>

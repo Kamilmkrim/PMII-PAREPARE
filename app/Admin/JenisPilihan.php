@@ -19,7 +19,7 @@ class JenisPilihan
             'kategori_galeri' => ['label' => 'Kategori galeri', 'model' => Galeri::class, 'kolom' => 'kategori', 'menu' => 'galeri', 'contoh' => 'Misalnya: Kaderisasi, Aksi'],
             'kategori_buku' => ['label' => 'Kategori perpustakaan', 'model' => Buku::class, 'kolom' => 'kategori', 'menu' => 'buku', 'contoh' => 'Misalnya: Keislaman, Novel'],
             'komisariat' => ['label' => 'Komisariat', 'model' => Kader::class, 'kolom' => 'komisariat', 'menu' => 'kader', 'contoh' => 'Misalnya: Komisariat IAIN Parepare'],
-            'rayon' => ['label' => 'Rayon', 'model' => Kader::class, 'kolom' => 'rayon', 'menu' => 'kader', 'contoh' => 'Misalnya: Rayon FUAD IAIN Parepare'],
+            'rayon' => ['label' => 'Rayon', 'model' => Kader::class, 'kolom' => 'rayon', 'menu' => 'kader', 'contoh' => 'Misalnya: Rayon FUAD IAIN Parepare', 'induk' => 'komisariat'],
             'jenjang' => ['label' => 'Jenjang kaderisasi', 'model' => Kader::class, 'kolom' => 'jenjang', 'menu' => 'kader', 'contoh' => 'Misalnya: MAPABA, PKD'],
         ];
     }

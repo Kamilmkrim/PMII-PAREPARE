@@ -406,6 +406,19 @@ class AdminController extends Controller
             }
         }
 
+        // Isian yang mengikuti isian lain (rayon mengikuti komisariat): harus cocok dengan induknya.
+        foreach ($r['fields'] as $name => $f) {
+            if (empty($f['ikut']) || ! array_key_exists($name, $data)) {
+                continue;
+            }
+            $boleh = $f['peta'][$data[$f['ikut']] ?? null] ?? [];
+            if (! $boleh) {
+                $data[$name] = null;
+            } elseif (filled($data[$name]) && ! in_array($data[$name], $boleh, true)) {
+                throw ValidationException::withMessages([$name => $f['label'] . ' ini bukan bagian dari ' . strtolower($r['fields'][$f['ikut']]['label'] ?? $f['ikut']) . ' yang dipilih.']);
+            }
+        }
+
         // Isian pilihan tidak wajib yang punya nilai bawaan (misalnya ilustrasi cadangan): kosong = nilai lama atau bawaan.
         foreach ($r['fields'] as $name => $f) {
             if (isset($f['bawaan']) && array_key_exists($name, $data) && blank($data[$name])) {
