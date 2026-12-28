@@ -41,11 +41,10 @@
       @endforeach
       @auth
         {{-- Di layar HP tombol akun pindah ke sini supaya header tidak melebar. --}}
-        @if (auth()->user()->isKader())
-          <a class="menu-hp" href="{{ route('kader') }}#data-saya">Data saya</a>
-        @else
+        {{-- Akun kader sudah punya menu Kader; tombol panel admin hanya untuk pengurus. --}}
+        @unless (auth()->user()->isKader())
           <a class="menu-hp" href="{{ route('admin.dashboard') }}">Panel admin</a>
-        @endif
+        @endunless
         <form class="menu-hp" method="POST" action="{{ route('logout') }}">
           @csrf
           <button type="submit">Keluar</button>
@@ -54,11 +53,9 @@
     </nav>
     <div class="nav-right">
       @auth
-        @if (auth()->user()->isKader())
-          <a class="btn btn-outline btn-sm akun-btn" href="{{ route('kader') }}#data-saya">Data saya</a>
-        @else
+        @unless (auth()->user()->isKader())
           <a class="btn btn-outline btn-sm akun-btn" href="{{ route('admin.dashboard') }}">Admin</a>
-        @endif
+        @endunless
         <form class="akun-btn" method="POST" action="{{ route('logout') }}">
           @csrf
           <button class="btn btn-yellow btn-sm" type="submit">Keluar</button>
