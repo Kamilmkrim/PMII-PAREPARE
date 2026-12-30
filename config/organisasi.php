@@ -89,7 +89,7 @@ return [
         'profil_judul' => 'Mengenal Kami Lebih Dekat',
         'jaringan_label' => 'Jaringan kader',
         'jaringan_judul' => 'Satu cabang, :komisariat komisariat',
-        'jaringan_teks' => 'Kader PMII berhimpun di komisariat dan rayon di kampus-kampus :kota. Jumlah komisariat dan rayon mengikuti profil resmi PC PMII Kota Parepare.',
+        'jaringan_teks' => 'Kader PMII berhimpun di komisariat dan rayon di kampus-kampus :kota. Jumlah komisariat dan rayon dihitung otomatis dari daftar di panel admin.',
         'kabar_label' => 'Kabar Terbaru',
         'kabar_judul' => 'Kabar Pergerakan',
         'kabar_tombol' => 'Lihat semua artikel',
@@ -162,10 +162,7 @@ return [
         ],
     ],
 
-    // Jumlah resmi menurut profil PC PMII Parepare. Nama yang belum tercantum di sumber publik
-    // belum dimasukkan: tambahkan ke daftar 'komisariat' dan 'rayon' di bawah bila sudah pasti.
-    'jumlah_komisariat' => 4,
-    'jumlah_rayon' => 4,
+    // Isi awal daftar komisariat dan rayon. Setelah itu daftar dan jumlahnya diatur di panel admin.
     'komisariat' => ['Komisariat IAIN Parepare'],
     'rayon' => ['Rayon FUAD IAIN Parepare', 'Rayon Tarbiyah IAIN Parepare', 'Rayon FEBI IAIN Parepare'],
     'jenjang' => ['MAPABA', 'PKD', 'PKL', 'PKN'],

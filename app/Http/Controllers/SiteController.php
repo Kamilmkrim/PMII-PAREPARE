@@ -22,9 +22,9 @@ class SiteController extends Controller
             'galeri' => $this->galeriPilihan(),
             'slides' => HeroSlide::tampil()->get(),
             'stat' => [
-                // Angka resmi dari config, kecuali daftar di admin sudah lebih lengkap.
-                'komisariat' => max(config('organisasi.jumlah_komisariat', 0), count(Pilihan::daftar('komisariat'))),
-                'rayon' => max(config('organisasi.jumlah_rayon', 0), count(Pilihan::daftar('rayon'))),
+                // Mengikuti daftar di panel admin (Kategori & pilihan).
+                'komisariat' => count(Pilihan::daftar('komisariat')),
+                'rayon' => count(Pilihan::daftar('rayon')),
                 'kader' => Kader::aktif()->count(),
             ],
         ]);
